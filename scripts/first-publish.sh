@@ -36,7 +36,7 @@ if npm trust github --help >/dev/null 2>&1; then
   cat <<EOF
 Either run:
 
-  npm trust github $name --file release.yaml --repo onmax/fleetrc --env npm --allow-publish
+  npm trust github $name --file release.yaml --repo words-with-agents/fleetrc --env npm --allow-publish
 
 or, on npmjs.com, open https://www.npmjs.com/package/$name/access, and under
 Trusted publishing pick GitHub Actions and fill in:
@@ -50,7 +50,7 @@ EOF
 fi
 cat <<EOF
 
-  Organization or user: onmax
+  Organization or user: words-with-agents
   Repository:           fleetrc
   Workflow filename:    release.yaml
   Environment name:     npm

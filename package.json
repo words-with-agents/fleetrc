@@ -18,13 +18,13 @@
     "sync",
     "tailscale"
   ],
-  "homepage": "https://github.com/onmax/fleetrc#readme",
-  "bugs": "https://github.com/onmax/fleetrc/issues",
+  "homepage": "https://github.com/words-with-agents/fleetrc#readme",
+  "bugs": "https://github.com/words-with-agents/fleetrc/issues",
   "license": "MIT",
   "author": "onmax",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/onmax/fleetrc.git"
+    "url": "git+https://github.com/words-with-agents/fleetrc.git"
   },
   "bin": {
     "fleetrc": "./dist/cli.mjs"
@@ -35,6 +35,10 @@
   ],
   "type": "module",
   "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
     "./schema.json": "./schema.json",
     "./package.json": "./package.json"
   },

@@ -1,16 +1,16 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/onmax/fleetrc/main/.github/assets/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/onmax/fleetrc/main/.github/assets/banner-light.svg">
-    <img src="https://raw.githubusercontent.com/onmax/fleetrc/main/.github/assets/banner-light.png" alt="fleetrc: the same skills on every agent and every machine, synced when an agent session starts" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/words-with-agents/fleetrc/main/.github/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/words-with-agents/fleetrc/main/.github/assets/banner-light.svg">
+    <img src="https://raw.githubusercontent.com/words-with-agents/fleetrc/main/.github/assets/banner-light.png" alt="fleetrc: the same skills on every agent and every machine, synced when an agent session starts" width="100%">
   </picture>
 </h1>
 
 [![npm version](https://comark-ui.onmax.me/badge.svg?source=npm-version&package=fleetrc&icon=npm)](https://www.npmjs.com/package/fleetrc)
 [![npm downloads](https://comark-ui.onmax.me/badge.svg?source=npm-downloads&package=fleetrc&period=month&icon=npm)](https://www.npmjs.com/package/fleetrc)
-[![Release status](https://comark-ui.onmax.me/badge.svg?source=github-actions&repository=onmax%2Ffleetrc&workflow=release.yaml&icon=github)](https://github.com/onmax/fleetrc/actions/workflows/release.yaml)
+[![Release status](https://comark-ui.onmax.me/badge.svg?source=github-actions&repository=words-with-agents%2Ffleetrc&workflow=release.yaml&icon=github)](https://github.com/words-with-agents/fleetrc/actions/workflows/release.yaml)
 [![status: early](https://comark-ui.onmax.me/badge.svg?label=status&value=early)](#status)
-[![license: MIT](https://comark-ui.onmax.me/badge.svg?label=license&value=MIT)](https://github.com/onmax/fleetrc/blob/main/LICENSE)
+[![license: MIT](https://comark-ui.onmax.me/badge.svg?label=license&value=MIT)](https://github.com/words-with-agents/fleetrc/blob/main/LICENSE)
 
 One config for your agent skills across Claude Code, Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot, synced on every machine when an agent session starts. It also syncs user-level instruction files, subagents, commands, MCP servers and agent hooks.
 
@@ -19,7 +19,7 @@ One config for your agent skills across Claude Code, Codex, Gemini CLI, OpenCode
 Paste this into Claude Code, Codex or another agent:
 
 ```md
-Set up fleetrc on all my machines by following https://raw.githubusercontent.com/onmax/fleetrc/main/docs/agent-setup.md. If you can't read it, stop and ask me.
+Set up fleetrc on all my machines by following https://raw.githubusercontent.com/words-with-agents/fleetrc/main/docs/agent-setup.md. If you can't read it, stop and ask me.
 ```
 
 The agent asks which machines to include, looks at what each one has, and shows you what will go into Git and what will change on each machine before it does anything. It follows the [setup guide](./docs/agent-setup.md).
@@ -124,8 +124,24 @@ A full online `sync` also checks Git forks whose upstream is no longer a source.
 | `update <source>`                                  | Apply updates held by an `"update": "review"` source.                                                                                             |
 | `timer install\|remove\|status`                    | Install, remove or check the scheduled sync timer.                                                                                                |
 | `fleet sync\|status\|upgrade\|init\|add [host...]` | Sync, inspect, upgrade or set up SSH hosts and Tailscale `tag:<name>` peers. Accepts `--timeout <s>`.                                             |
+| `fleet run [host...] -- <command>`                 | Run a command here and on every host over SSH, each line printed after its host. Accepts `--json`, `--timeout <s>`.                               |
 | `hook install\|remove [agent]`                     | Add or remove session-start hooks for `claude-code` or `codex`.                                                                                   |
 | `self-install`                                     | Copy this fleetrc into the state folder. `init` and `fleet upgrade` run it.                                                                       |
+
+## Use from code
+
+The package also exports what other tools build on:
+
+```ts
+import { run, runOnFleet, type RunResult } from "fleetrc";
+
+// The command on every host in this machine's fleet, never on this machine.
+// undefined when fleetrc has no config here or the fleet is empty.
+const results: RunResult[] | undefined = await runOnFleet(["uname", "-a"], { timeoutMs: 30_000 });
+
+// The whole CLI, with help and error text naming the command the user typed.
+await run(process.argv.slice(3), "mytool fleet");
+```
 
 ## Config reference
 
@@ -159,4 +175,4 @@ fleetrc is at 0.1.0, so expect changes before 1.0. `hub` currently receives sync
 
 ## License
 
-[MIT](https://github.com/onmax/fleetrc/blob/main/LICENSE)
+[MIT](https://github.com/words-with-agents/fleetrc/blob/main/LICENSE)
