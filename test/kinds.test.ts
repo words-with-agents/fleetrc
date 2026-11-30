@@ -204,7 +204,7 @@ describe("rulings of the agent locations table", () => {
     );
   });
 
-  it("expands a home variable written as ~/..., and puts a relative one under home", () => {
+  it("expands home variables and resolves OpenCode's XDG root from cwd", () => {
     clear();
     process.env.CLAUDE_CONFIG_DIR = "~/claude-here";
     process.env.GROK_HOME = "rel/grok";
@@ -213,7 +213,7 @@ describe("rulings of the agent locations table", () => {
     expect(kindPath("claude-code", "instructions")).toBe(join(home, "claude-here", "CLAUDE.md"));
     expect(AGENT_KINDS["claude-code"]!.mcp!.file()).toBe(join(home, "claude-here", ".claude.json"));
     expect(kindPath("grok", "subagents")).toBe(join(home, "rel", "grok", "agents"));
-    expect(kindPath("opencode", "commands")).toBe(join(home, "cfg", "opencode", "commands"));
+    expect(kindPath("opencode", "commands")).toBe(join(process.cwd(), "cfg", "opencode", "commands"));
   });
 
   it("links skills for the Copilot CLI into $COPILOT_HOME/skills, and not ~/.agents/skills, when it is set", async () => {
@@ -305,6 +305,7 @@ describe("rulings of the agent locations table", () => {
       );
     }
     expect(env).not.toHaveProperty("XDG_CONFIG_HOME");
+    expect(env[AGENT_XDG_CONFIG_HOME]).toBe(join(foreground.cwd, "relative-config"));
     expect(xdgDir("XDG_CONFIG_HOME")).toBeUndefined();
   });
 

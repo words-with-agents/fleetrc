@@ -29,7 +29,7 @@ import {
   tildify,
   xdgDir,
 } from "@loadsheet/fleet/io";
-import { AGENT_XDG_CONFIG_HOME, currentPlace } from "./kinds.ts";
+import { AGENT_XDG_CONFIG_HOME, currentPlace, openCodeXdgOverride } from "./kinds.ts";
 import { paths, places } from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
@@ -208,16 +208,14 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     const value = process.env[key];
     if (value) env[key] = value;
   }
-  // A relative XDG folder would move with the background run's folder for `skills`: only the
-  // agent locations table, which takes it under home, gets it.
+  // Keep the launch-relative XDG folder for the agent locations table only.
   for (const key of ["XDG_CONFIG_HOME", "XDG_STATE_HOME"] as const) {
     const value = xdgDir(key);
     if (value) env[key] = value;
   }
-  const here = currentPlace();
-  const agentConfig = here.env.XDG_CONFIG_HOME;
-  if (agentConfig && !isAbsolute(agentConfig)) env[AGENT_XDG_CONFIG_HOME] = agentConfig;
-  for (const [key, value] of Object.entries(cwdAgentOverrides(here))) {
+  const agentConfig = openCodeXdgOverride();
+  if (agentConfig) env[AGENT_XDG_CONFIG_HOME] = agentConfig;
+  for (const [key, value] of Object.entries(cwdAgentOverrides(currentPlace()))) {
     if (value) env[key] = value;
     else delete env[key];
   }
