@@ -3,7 +3,6 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { parseManifest } from "../src/manifest.ts";
-import { select } from "../src/sources.ts";
 import {
   http,
   type Http,
@@ -25,18 +24,6 @@ describe("skills and hook globs", () => {
     expect(() =>
       parseManifest("m.json", { sources: [{ id: "local", local: ".", skills: "?".repeat(8193) }] }),
     ).toThrow(/sources.*skills.*8192/);
-  });
-
-  it("bounds the total matching work across candidates in a source filter", () => {
-    const manifest = parseManifest("m.json", {
-      sources: [{ id: "many", local: ".", skills: "*?".repeat(128) + "b" }],
-    });
-    const found = Array.from({ length: 256 }, (_, index) => ({
-      name: `skill-${index}`,
-      dir: ".",
-      path: "a".repeat(512) + index,
-    }));
-    expect(() => select(manifest.sources[0]!, found, [])).toThrow(/many.*skills glob.*work limit/);
   });
 });
 

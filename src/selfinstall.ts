@@ -296,7 +296,7 @@ export function stableNode(
   return execPath;
 }
 
-/** How long a build `selfInstall` replaced stays: longer than a sync may run (see sync.ts). */
+/** How long a build `selfInstall` replaced stays: longer than a sync may run (@loadsheet/fleet/sync). */
 const RETIRED_MS = 3 * 60 * 60_000;
 
 /** The folder name of a build in the state folder: from its files' hashes, so one build has one folder. */

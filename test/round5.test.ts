@@ -23,7 +23,7 @@ import { crc32 } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { fleet, formatFleet } from "../src/fleet.ts";
 import { editJsonText } from "@loadsheet/fleet/io";
-import { editManifest, isRemoteGit, loadManifest, teamGitProblem } from "../src/manifest.ts";
+import { editManifest, loadManifest } from "../src/manifest.ts";
 import {
   clone,
   isWindows,
@@ -582,35 +582,6 @@ describe("the manifest: extends objects, team git hosts, the in-place editor", (
     return path;
   }
 
-  describe("team git URLs that git reads with another host", () => {
-    // `gitHost` takes everything before the last `@` up to the first `/` as user info, but curl ends
-    // the host at `?` or `#`: git asks 127.0.0.1 for `/?@github.com/x/info/refs`, and the rule calls
-    // it github.com. (Checked by hand: `git ls-remote http://127.0.0.1:<port>?@github.com/x` reaches a
-    // server on 127.0.0.1.)
-    for (const url of [
-      "http://127.0.0.1:9418?@github.com/x.git",
-      "http://127.0.0.1#@github.com/x.git",
-      "https://127.0.0.1/?@github.com/x.git",
-      "http://127.0.0.1;@github.com/x.git",
-      "http://127.0.0.1\\@github.com/x.git",
-      "http://user\\@127.0.0.1\\@github.com/x.git",
-      "git://localhost?x@github.com/x.git",
-    ])
-      it(`R8-5. refuses ${url}, which reaches this machine`, async () => {
-        expect.soft(isRemoteGit(url)).toBe(false);
-        expect.soft(await teamGitProblem(url)).toMatch(/this machine|remote repositories/);
-      });
-  });
-
-  it("R8-5. still takes user info and a query on a host elsewhere", async () => {
-    for (const url of [
-      "https://user:token@github.com/x.git",
-      "https://github.com/x.git?ref=main",
-      "ssh://git@github.com/x.git",
-    ])
-      expect.soft(isRemoteGit(url), url).toBe(true);
-  });
-
   describe("a manifest in a folder's .fleetrc/", () => {
     it("resolves relative paths against .fleetrc/; a team named by its file keeps its extends in the file's folder", async () => {
       write("r5-folder/.fleetrc/manifest.json", {
@@ -723,24 +694,6 @@ describe("the manifest: extends objects, team git hosts, the in-place editor", (
         /r5-old has no \.fleetrc\/manifest\.json; name the manifest file as .*<file>/,
       );
     });
-  });
-
-  it("uses the transport's config for the team Git redirect check", async () => {
-    const url = "https://example.com/team.git";
-    const redirects = `[http "${url}"]\n\tfollowRedirects = true\n`;
-    const alternate = write("alternate.gitconfig", redirects);
-    const previous = process.env.GIT_CONFIG;
-    process.env.GIT_CONFIG = alternate;
-    try {
-      expect(await teamGitProblem(url, root)).toBeUndefined();
-      write("gitconfig", redirects);
-      write("alternate.gitconfig", "");
-      expect(await teamGitProblem(url, root)).toMatch(/with Git redirects disabled/);
-    } finally {
-      if (previous === undefined) delete process.env.GIT_CONFIG;
-      else process.env.GIT_CONFIG = previous;
-      write("gitconfig", "");
-    }
   });
 
   describe("extends objects", () => {

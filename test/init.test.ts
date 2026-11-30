@@ -12,7 +12,7 @@ import {
 import { basename, dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
-import type { Report } from "../src/report.ts";
+import type { Report } from "@loadsheet/fleet/sync";
 import {
   AGENT_DIRS,
   clone,

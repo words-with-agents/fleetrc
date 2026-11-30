@@ -10,7 +10,7 @@ import {
 } from "@loadsheet/fleet/hosts";
 import { dict, isRecord, readJsonOrNothing, writeJson } from "@loadsheet/fleet/io";
 import { paths, places } from "./paths.ts";
-import type { Report } from "./report.ts";
+import type { FleetrcReport } from "./report-format.ts";
 import { LEGACY_FLEET, reportVersion } from "./legacy.ts";
 
 export type FleetAction = "status" | "sync" | "upgrade" | "init";
@@ -20,6 +20,7 @@ type FleetInvocation = {
   version: string;
   dryRun?: boolean;
   setup?: InitSetup;
+  remoteCommand?: string;
 };
 
 export interface HostResult {
@@ -31,7 +32,7 @@ export interface HostResult {
   /** False when fleetrc could not try the host: ssh is not installed, or the name is not one ssh takes. */
   checked: boolean;
   /** The host's last run, fresh or from the local cache when unreachable. */
-  lastRun?: Pick<Report, "finishedAt" | "ok" | "fleetrc" | "host"> & {
+  lastRun?: Pick<FleetrcReport, "finishedAt" | "ok" | "fleetrc" | "host"> & {
     skills: number;
     held: string[];
     errors: string[];
@@ -335,14 +336,14 @@ export function resolveFleet(
   entries: readonly string[],
   addresses?: (name: string) => Promise<string[]>,
   timeoutMs = 30_000,
-  { action, version, dryRun = false, setup }: FleetInvocation = {
+  { action, version, dryRun = false, setup, remoteCommand }: FleetInvocation = {
     action: "status",
     version: "0.0.0",
   },
   coveredByTags?: Set<string>,
 ) {
   return resolveHosts(places(), entries, {
-    remoteCommand: sshRemoteCommand(action, version, dryRun, setup),
+    remoteCommand: remoteCommand ?? sshRemoteCommand(action, version, dryRun, setup),
     // Only a named host can be one of a remembered peer's destinations.
     cached: entries.some((entry) => !isTag(entry)) ? readCache() : {},
     addresses,

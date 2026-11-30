@@ -5,7 +5,7 @@
 // other change.
 import { isRecord, readJsonOrNothing } from "@loadsheet/fleet/io";
 import { paths } from "./paths.ts";
-import { skillRecord } from "./skill-record.ts";
+import { skillRecord } from "@loadsheet/fleet/sync";
 
 export interface ListedSkill {
   name: string;

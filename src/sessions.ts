@@ -10,7 +10,7 @@ import {
   writeJson,
 } from "@loadsheet/fleet/io";
 import { claudeHome, paths } from "./paths.ts";
-import type { State } from "./state.ts";
+import type { State } from "@loadsheet/fleet/sync";
 
 /**
  * A running agent that reads its skill list when its session starts, so it needs a restart to see

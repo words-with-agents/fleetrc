@@ -14,14 +14,12 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { hostname, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { changedFiles, hashDir } from "@loadsheet/fleet/io";
-import { isRemoteGit, rewriteUrl, teamUrlProblem } from "../src/manifest.ts";
-import { loadState, saveState, type State } from "../src/state.ts";
 import { LockHeldError, type readLock, takeLock } from "@loadsheet/fleet/io";
 import {
   clone,
@@ -411,43 +409,6 @@ describe("CX7. names that are Object.prototype keys", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
-
-  it("CX7. state.json keeps skills and sources named like Object.prototype keys", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fleetrc-proto-"));
-    const before = process.env.XDG_STATE_HOME;
-    process.env.XDG_STATE_HOME = dir;
-    try {
-      // Parsed, as state.json is: an object literal would read __proto__ as its prototype.
-      const state = JSON.parse(`{
-        "version": 1,
-        "sources": {
-          "__proto__": {
-            "kind": "git",
-            "skills": { "__proto__": { "hashes": { "__proto__": "h" } }, "constructor": { "hashes": {} } },
-            "pending": {}
-          }
-        },
-        "skills": { "__proto__": { "source": "__proto__", "dir": "/x", "addedAt": "t", "changedAt": "t" } }
-      }`) as State;
-      saveState(state);
-      const loaded = loadState();
-      expect(Object.keys(loaded.sources)).toEqual(["__proto__"]);
-      expect(Object.keys(loaded.sources.__proto__!.skills).sort()).toEqual([
-        "__proto__",
-        "constructor",
-      ]);
-      expect(Object.keys(loaded.sources.__proto__!.skills.__proto__!.hashes)).toEqual([
-        "__proto__",
-      ]);
-      expect(Object.keys(loaded.skills)).toEqual(["__proto__"]);
-      expect("toString" in loaded.skills).toBe(false);
-      expect("constructor" in loaded.sources).toBe(false);
-    } finally {
-      if (before === undefined) delete process.env.XDG_STATE_HOME;
-      else process.env.XDG_STATE_HOME = before;
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
 });
 
 describe("CX8. an extended manifest names only remote repositories", () => {
@@ -502,48 +463,6 @@ describe("CX8. an extended manifest names only remote repositories", () => {
     const run = await init(m, manifest);
     expect(run.warnings.join("\n")).not.toContain("ignored source");
     expect(names(m.at(".claude/skills"))).toEqual(["private"]);
-  });
-
-  it("R7-15. each spelling of a repository is remote or not, after the user's rewrites", () => {
-    const remote = [
-      "owner/repo",
-      "github:owner/repo",
-      "gitlab:group/sub/repo",
-      "https://git.example.com/team/repo.git",
-      "http://gitea.local:3000/team/repo.git",
-      "git://git.example.com/repo.git",
-      "ssh://git@git.example.com:2222/repo.git",
-      "git+ssh://git.example.com/repo.git",
-      "git@github.com:owner/repo.git",
-      "gitea:team/repo.git",
-    ];
-    const local = [
-      "/srv/git/repo.git",
-      "./repo.git",
-      "../repo.git",
-      "repo.git",
-      "C:/git/repo.git",
-      "C:\\git\\repo.git",
-      "file:///srv/git/repo.git",
-      "ext::git %G",
-      "ext::sh -c touch% /tmp/pwned",
-      "fd::3",
-      "persistent-https::https://x/y.git",
-    ];
-    for (const spec of remote) expect(isRemoteGit(spec), spec).toBe(true);
-    for (const spec of local) expect(isRemoteGit(spec), spec).toBe(false);
-    const rules = [
-      { from: "https://mirror.example/", to: "/srv/mirror/", push: false },
-      { from: "https://push.example/", to: "file:///srv/push/", push: true },
-      { from: "gh:", to: "https://github.com/", push: false },
-      { from: "https://mirror.example/remote/", to: "https://git.example.com/", push: false },
-    ];
-    expect(isRemoteGit("https://mirror.example/team.git", rules)).toBe(false);
-    // The longest prefix wins, as in git.
-    expect(isRemoteGit("https://mirror.example/remote/team.git", rules)).toBe(true);
-    expect(isRemoteGit("https://push.example/team.git", rules)).toBe(false);
-    expect(isRemoteGit("gh:owner/repo", rules)).toBe(true);
-    expect(rewriteUrl("gh:owner/repo", rules)).toBe("https://github.com/owner/repo");
   });
 
   it("CX8. the root manifest still names a repository on this machine", async () => {
@@ -933,40 +852,6 @@ describe("CX16. a team source on this machine's own network address is refused",
     expect((await m.run("init", own, "--no-hooks")).code).toBe(0);
     expect(names(m.at(".claude/skills"))).toEqual(["private"]);
   });
-
-  it("CX16. each loopback or local spelling of a host is local", () => {
-    const local = [
-      "git://localhost/repo.git",
-      "http://LOCALHOST./repo.git",
-      "https://git.localhost/repo.git",
-      "ssh://127.0.0.1/repo.git",
-      "ssh://git@127.0.0.2:22/repo.git",
-      "https://127.1/repo.git",
-      "https://2130706433/repo.git",
-      "https://0x7f000001/repo.git",
-      "ssh://[::1]/repo.git",
-      "ssh://[0:0:0:0:0:0:0:1]/repo.git",
-      "https://[::ffff:127.0.0.1]/repo.git",
-      "git://0.0.0.0/repo.git",
-      "git://[::]/repo.git",
-      "http://169.254.169.254/repo.git",
-      "http://[fe80::1]/repo.git",
-      "LOCALHOST:/repo.git",
-      "git@localhost:repo.git",
-      "git@127.0.0.1:repo.git",
-      `${hostname()}:repo.git`,
-      `https://${hostname()}/repo.git`,
-    ];
-    const remote = [
-      "https://github.com/owner/repo.git",
-      "ssh://git@10.213.47.9/repo.git",
-      "https://192.168.213.47/team/repo.git",
-      "git@git.example.com:owner/repo.git",
-      "https://localhost.example.com/repo.git",
-    ];
-    for (const spec of local) expect(isRemoteGit(spec), spec).toBe(false);
-    for (const spec of remote) expect(isRemoteGit(spec), spec).toBe(true);
-  });
 });
 
 describe("CX17. a team manifest's extends follows the team source rules", () => {
@@ -1174,34 +1059,5 @@ describe("CX18. a team index or npm registry on this machine is refused, redirec
     expect(names(m.at(".claude/skills"))).not.toContain("from-npm");
     expect(reached).toBe(false);
     expect([...run.errors, ...run.warnings].join("\n")).toMatch(/this machine/);
-  });
-
-  it("CX18. each URL a team manifest may fetch is on another machine, over http or https", () => {
-    const local = [
-      "http://127.0.0.1:8080",
-      "http://localhost/",
-      "https://LOCALHOST./skills",
-      "http://169.254.169.254/latest/meta-data",
-      "http://[::1]:4873",
-      "http://[::ffff:7f00:1]/",
-      "http://0x7f000001/",
-      "http://2130706433/",
-      "http://0.0.0.0:3000",
-      "http://[fe80::1]/",
-      // A URL parser reads the backslash as a slash, so the host is 127.0.0.1.
-      "http://127.0.0.1\\@skills.example.com/",
-      `http://${hostname()}:8080/`,
-    ];
-    const refused = ["file:///etc/skills", "ftp://skills.example.com/", "data:,{}", "not a url"];
-    const remote = [
-      "https://skills.example.com",
-      "http://user@skills.example.com:8080/",
-      "http://10.0.0.5:4873",
-      "https://192.168.1.20/",
-      "https://registry.npmjs.org",
-    ];
-    for (const url of local) expect(teamUrlProblem(url), url).toMatch(/this machine/);
-    for (const url of refused) expect(teamUrlProblem(url), url).toMatch(/http or https/);
-    for (const url of remote) expect(teamUrlProblem(url), url).toBeUndefined();
   });
 });

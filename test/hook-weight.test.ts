@@ -1,6 +1,6 @@
 // A session hook runs at the start of every agent session, so it loads little: the bin, `run` in
 // index.ts and hook.ts, which imports the rest only when it starts a sync. The core comes from
-// @loadsheet/fleet's barrels (io, definitions, hosts); vite.config.ts marks their chunks as free of
+// @loadsheet/fleet's barrels (io, definitions, hosts, sync); vite.config.ts marks their chunks as free of
 // side effects, else one name from the io barrel loads the whole of it, npm, tar and git included.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -46,7 +46,10 @@ const HOOK_MODULES = [
   "src/kinds.ts",
 ];
 
-/** Functions of the core that fetch or edit what a sync does: git, npm, tar, agent configs, ssh. */
+/**
+ * Functions of the core that fetch or edit what a sync does: git, npm, tar, agent configs, ssh, the
+ * sync engine and `skills`'s agent detection.
+ */
 const SYNC_ONLY = [
   "fetchClone",
   "withGitTree",
@@ -59,6 +62,11 @@ const SYNC_ONLY = [
   "parseMcpFile",
   "parseHookFile",
   "sshRun",
+  "withSyncLock",
+  "confirmCloneSkills",
+  "forkSkill",
+  "mergeSkill",
+  "detectAgents",
 ];
 
 describe("a session hook", () => {
