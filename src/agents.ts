@@ -1,6 +1,6 @@
 import { lstatSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { type AgentId, agentLocations } from "@loadsheet/harnesses/locations";
 import { type AgentInfo, detectAgents, getSupportedAgents } from "skills";
 import { agentKindPaths, type FileKind } from "./kinds.ts";
@@ -27,14 +27,21 @@ const skillHomeOverrides: ReadonlyMap<string, string> = new Map([
 ]);
 
 function overrideLocations(id: string) {
+  const here = place();
+  if (id === "opencode" && here.env.XDG_CONFIG_HOME?.trim()) return agentLocations(id, here);
   const key = skillHomeOverrides.get(id);
-  if (key && process.env[key]?.trim()) return agentLocations(id as AgentId, place());
+  if (key && here.env[key]?.trim()) return agentLocations(id as AgentId, here);
 }
 
 const skillPath = (path: string) => resolve(native(path));
 
 function skillDestinations(agent: AgentInfo): { dir?: string; readsShared: boolean } {
-  const skills = overrideLocations(agent.id)?.skills;
+  const locations = overrideLocations(agent.id);
+  const readsShared = agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id);
+  if (agent.id === "opencode" && locations) {
+    return { dir: join(native(locations.home), "skills"), readsShared };
+  }
+  const skills = locations?.skills;
   if (skills) {
     return {
       dir: skillPath(skills.dir),
@@ -43,7 +50,7 @@ function skillDestinations(agent: AgentInfo): { dir?: string; readsShared: boole
   }
   return {
     dir: agent.globalSkillsDir ? resolve(agent.globalSkillsDir) : undefined,
-    readsShared: agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id),
+    readsShared,
   };
 }
 
@@ -53,7 +60,10 @@ function knownSkillsDirs(): Set<string> {
     if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
     const { dir } = skillDestinations(agent);
     if (dir) dirs.add(dir);
-    if (skillHomeOverrides.has(agent.id)) {
+    if (agent.id === "opencode") {
+      const defaults = agentLocations("opencode", { home: homedir(), env: {} });
+      dirs.add(join(native(defaults.home), "skills"));
+    } else if (skillHomeOverrides.has(agent.id)) {
       const defaults = agentLocations(agent.id as AgentId, { home: homedir(), env: {} }).skills;
       if (defaults) dirs.add(skillPath(defaults.dir));
     }
@@ -66,7 +76,8 @@ async function detectedAgents(supported: readonly AgentInfo[]): Promise<AgentInf
   const detected = new Set(agents.map((agent) => agent.id));
   return supported.filter((agent) => {
     if (detected.has(agent.id)) return true;
-    if (agent.id !== "gemini-cli" && agent.id !== "github-copilot") return false;
+    if (agent.id !== "gemini-cli" && agent.id !== "github-copilot" && agent.id !== "opencode")
+      return false;
     const home = overrideLocations(agent.id)?.home;
     if (!home) return false;
     try {
