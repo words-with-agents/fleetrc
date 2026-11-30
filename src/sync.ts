@@ -74,6 +74,7 @@ import { loadState, sourceState, type State, StateFile } from "./state.ts";
 import { scheduleDrift } from "./timer.ts";
 import { version } from "./version.ts";
 import { LEGACY_MANIFEST_DIR, legacyHookEnv, legacyHookNote, legacyWarning } from "./legacy.ts";
+import { cliName } from "./name.ts";
 
 export interface SyncOptions {
   /** Fetch only this source; the others are linked from what is already on disk. */
@@ -117,7 +118,8 @@ function timerDrift(timer: { cron: string; timeZone?: string }, state: State): s
 export function manifestSpec(override?: string): string {
   if (override) return override;
   const config = readConfig();
-  if (!config) throw new ManifestError("no manifest yet: run `fleetrc init <manifest>` first");
+  if (!config)
+    throw new ManifestError(`no manifest yet: run \`${cliName()} init <manifest>\` first`);
   return config.manifest;
 }
 
