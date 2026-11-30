@@ -81,7 +81,11 @@ export function openCodeXdgOverride(env = process.env, cwd = process.cwd()): str
 /** The machine as the agent locations table reads it: the real home, environment and folder. */
 export function currentPlace(env = process.env, cwd = process.cwd()) {
   const openCodeXdg = openCodeXdgOverride(env, cwd);
-  return { home: homedir(), env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env, cwd };
+  return {
+    home: homedir(),
+    env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env,
+    cwd,
+  };
 }
 
 const writerAgents = [
