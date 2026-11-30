@@ -1,4 +1,4 @@
-import { isRecord } from "./fs.ts";
+import { isRecord } from "@loadsheet/fleet/io";
 
 export interface SkillRecord {
   source: string;

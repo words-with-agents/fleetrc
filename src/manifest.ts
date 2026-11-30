@@ -12,28 +12,37 @@ import { hostname, networkInterfaces, tmpdir } from "node:os";
 import { basename, dirname, join, normalize, sep } from "node:path";
 import { distance } from "fastest-levenshtein";
 import { getSupportedAgents } from "skills";
-import { git } from "./exec.ts";
-import { isTag, tagProblem } from "./fleet.ts";
-import { fetchClone, gitUrl, hasCachedClone, NO_GIT_REDIRECTS, splitRepoPath } from "./gitcache.ts";
 import {
   dict,
+  editJsonText,
+  fetchClone,
+  git,
+  gitUrl,
+  hasCachedClone,
   inside,
   isRecord,
+  MAX_GLOB_LENGTH,
+  nameKey,
+  NO_GIT_REDIRECTS,
   readJson,
   readJsonFile,
   readJsonOrNothing,
+  registryUrl,
   sha256,
+  sourceIdProblem,
+  splitHookPattern,
+  splitRepoPath,
+  urlOrigin,
   writeJson,
-} from "./fs.ts";
-import { MAX_GLOB_LENGTH, splitHookPattern } from "./glob.ts";
-import { editJsonText } from "./jsonedit.ts";
-import { nameKey, sourceIdProblem } from "./names.ts";
-import { registryUrl, urlOrigin } from "./npm.ts";
-import { expandPath, paths, tildify } from "./paths.ts";
+  expandPath,
+  tildify,
+} from "@loadsheet/fleet/io";
+import { isTag, tagProblem } from "@loadsheet/fleet/hosts";
+import { paths, places } from "./paths.ts";
 import { tailscaleManifest } from "./tailscale.ts";
 import { cronProblem, timeZoneProblem } from "./timer.ts";
 import { LEGACY_MANIFEST_DIR, legacyWarning } from "./legacy.ts";
-import { HOOK_DEF_AGENTS } from "./hookdefs.ts";
+import { HOOK_DEF_AGENTS } from "@loadsheet/fleet/definitions";
 import { agentsWith, defaultAgents, FILE_KINDS, ITEM_KINDS, type ItemKind } from "./kinds.ts";
 
 export type UpdateMode = "auto" | "review";
@@ -791,12 +800,23 @@ function repoIdentity(spec: string): string | undefined {
     : `${user === undefined ? "" : `${user}@`}${host}:${path}`;
 }
 
+/** `fetchClone` with fleetrc's places: what fetches a manifest's repository. */
+type Checkout = (
+  url: string,
+  ref: string | undefined,
+  root: string,
+  options?: Parameters<typeof fetchClone>[4],
+) => ReturnType<typeof fetchClone>;
+
+const fetchManifestClone: Checkout = (url, ref, root, options) =>
+  fetchClone(places(), url, ref, root, options);
+
 interface LocateOptions {
   offline?: boolean;
   readOnly?: boolean;
   cacheRoot?: string;
   base?: string;
-  checkout?: typeof fetchClone;
+  checkout?: Checkout;
 }
 
 function checkoutUrls(url: string): string[] {
@@ -896,13 +916,13 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
       const stagingRoot = slotRoot(root, staging);
       const stagingUrls = urls.filter((alias) => active.get(checkoutKey(alias, ref)) !== staging);
       const cacheUrl = cachedUrl(stagingUrls, ref, stagingRoot);
-      const candidate = await fetchClone(url, ref, stagingRoot, {
+      const candidate = await fetchClone(places(), url, ref, stagingRoot, {
         ...options,
         cacheUrl,
       });
       for (const alias of urls) slots.delete(checkoutKey(alias, ref));
       if (previous) {
-        const current = await fetchClone(url, ref, slotRoot(root, previous.slot), {
+        const current = await fetchClone(places(), url, ref, slotRoot(root, previous.slot), {
           offline: true,
           cacheUrl: previous.cacheUrl,
         }).catch(() => undefined);
@@ -933,9 +953,9 @@ export function manifestCheckoutRoute(spec: string, base?: string) {
     config.tailscale === true &&
     !policyCacheRoots(savedSpec).includes(root);
   const fallback = slots.get("*") ?? (slots.size || isolated ? "a" : "shared");
-  const checkout: typeof fetchClone = (url, ref, _cacheRoot, options) => {
+  const checkout: Checkout = (url, ref, _cacheRoot, options) => {
     const { slot, cacheUrl } = checkoutRoute(checkoutUrls(url), ref, root, slots, fallback)!;
-    return fetchClone(url, ref, slotRoot(root, slot), { ...options, cacheUrl });
+    return fetchClone(places(), url, ref, slotRoot(root, slot), { ...options, cacheUrl });
   };
   return {
     checkout,
@@ -975,7 +995,7 @@ async function locate(
     readOnly = false,
     cacheRoot = join(paths.cache(), "manifests"),
     base = process.cwd(),
-    checkout = fetchClone,
+    checkout = fetchManifestClone,
     team,
   }: LocateOptions & { team?: { within: string } } = {},
 ): Promise<{ file: string; root: string }> {

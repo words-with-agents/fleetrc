@@ -52,10 +52,11 @@ export default defineConfig({
   // Every dependency is bundled, so dist/cli.mjs runs on its own: the timer runs a copy of it from
   // the state folder, away from node_modules. dist/index.mjs, the library, shares its chunks.
   pack: {
-    noExternal: ["skills", "@vite-hub/schedule", "@loadsheet/harnesses"],
+    noExternal: ["skills", "@vite-hub/schedule", "@loadsheet/fleet", "@loadsheet/harnesses"],
     deps: {
       onlyBundle: [
         "skills",
+        "@loadsheet/fleet",
         "@loadsheet/harnesses",
         "yaml",
         "nostics",
@@ -63,20 +64,19 @@ export default defineConfig({
         "@vite-hub/schedule",
         "@vite-hub/runtime",
         "cron-schedule",
-        "jsonc-parser",
-        "smol-toml",
         "fastest-levenshtein",
       ],
     },
     define,
-    plugins: [
-      {
-        // The bundler marks where each module came from with its install path; for the table
-        // that path names the package, so dist/ keeps no `@loadsheet` text, in a comment or not.
-        name: "no-loadsheet-region-comments",
-        renderChunk: (code) => code.replace(/^\/\/ node_modules\/.*@loadsheet.*\n/gmu, ""),
-      },
-    ],
+    // The core comes from @loadsheet/fleet's io, definitions and hosts entries, each a barrel of
+    // chunks that run nothing when loaded. Its package.json doesn't say so, and without this a
+    // module that imports one name from a barrel loads every chunk the barrel names: the session
+    // hook would load tar, git and npm (test/hook-weight.test.ts).
+    treeshake: {
+      moduleSideEffects: [
+        { test: /[\\/]@loadsheet[\\/]fleet[\\/]dist[\\/][^\\/]+\.mjs$/, sideEffects: false },
+      ],
+    },
     // index is the library (src/index.ts), with types; cli is the bin.
     entry: { index: "src/index.ts", cli: "src/entry.ts" },
     dts: { entry: "src/index.ts" },
@@ -90,6 +90,8 @@ export default defineConfig({
     include: ["test/**/*.test.ts"],
     // Scheduler commands that tests run in-process go to a fake too (test/guard).
     setupFiles: ["test/guard/scheduler-guard.mjs"],
+    // Through Vite, so a test can mock a chunk inside the core's build (test/core-exec.ts).
+    server: { deps: { inline: ["@loadsheet/fleet"] } },
     // End-to-end tests run the built CLI against real git and HTTP.
     testTimeout: 120_000,
     hookTimeout: 120_000,

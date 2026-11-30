@@ -19,10 +19,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { changedFiles, hashDir } from "../src/fs.ts";
+import { changedFiles, hashDir } from "@loadsheet/fleet/io";
 import { isRemoteGit, rewriteUrl, teamUrlProblem } from "../src/manifest.ts";
 import { loadState, saveState, type State } from "../src/state.ts";
-import { type LockHolder, LockHeldError, takeLock } from "../src/lock.ts";
+import { LockHeldError, type readLock, takeLock } from "@loadsheet/fleet/io";
 import {
   clone,
   http,
@@ -42,6 +42,7 @@ import {
   skills,
   writeFiles,
 } from "./fixture.ts";
+import { places } from "../src/paths.ts";
 
 /** Runs init with --json: its sync report, with the plan's warnings added. */
 async function init(m: Machine, manifest: string): Promise<Report> {
@@ -265,7 +266,8 @@ describe("CX3. fork, adopt and init write only inside the personal clone", () =>
 describe("CX4. stale lock takeover admits one sync", () => {
   /** Lock texts for fake syncs; pid 1 left the stale lock and is gone. */
   const holder = (pid: number) => JSON.stringify({ pid, started: 1, at: Date.now() });
-  const staleBecause = (lock: LockHolder) => (lock.pid === 1 ? "its sync is gone" : undefined);
+  const staleBecause = (lock: NonNullable<ReturnType<typeof readLock>>["holder"]) =>
+    lock.pid === 1 ? "its sync is gone" : undefined;
   let dir: string;
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -281,7 +283,7 @@ describe("CX4. stale lock takeover admits one sync", () => {
     const holders: number[] = [];
     const attempt = (pid: number, step?: () => void) => {
       try {
-        takeLock(file, holder(pid), { staleBecause, step });
+        takeLock(places(), file, holder(pid), { staleBecause, step });
         holders.push(pid);
       } catch (error) {
         if (!(error instanceof LockHeldError)) throw error;
@@ -401,7 +403,7 @@ describe("CX7. names that are Object.prototype keys", () => {
     const dir = mkdtempSync(join(tmpdir(), "fleetrc-proto-"));
     try {
       writeFiles(dir, { ["__proto__"]: "a", constructor: "b", "x/toString": "c" });
-      const hashes = hashDir(dir);
+      const hashes = hashDir(places(), dir);
       expect(Object.keys(hashes).sort()).toEqual(["__proto__", "constructor", "x/toString"]);
       expect(changedFiles({}, hashes)).toEqual(["__proto__", "constructor", "x/toString"]);
       expect(changedFiles(hashes, {})).toEqual(["__proto__", "constructor", "x/toString"]);

@@ -17,13 +17,24 @@ import {
   unlinkSync,
 } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
-import { dict, inside, isErrno, lstat, sha256 } from "./fs.ts";
-import { globBase, globFilter, GlobWorkLimitError } from "./glob.ts";
+import {
+  dict,
+  errorText,
+  globBase,
+  globFilter,
+  GlobWorkLimitError,
+  inside,
+  isErrno,
+  linkTarget,
+  lstat,
+  nameKey,
+  samePath,
+  segmentProblem,
+  sha256,
+  tildify,
+} from "@loadsheet/fleet/io";
 import { type FileKind, isFileKind, ITEM_KINDS, type ItemKind, kindPath } from "./kinds.ts";
-import { errorText, linkTarget, samePath } from "./linker.ts";
 import type { Source } from "./manifest.ts";
-import { nameKey, segmentProblem } from "./names.ts";
-import { tildify } from "./paths.ts";
 import type { FileLink, State } from "./state.ts";
 
 /** An agent an item goes to, and for subagents and commands, its path inside that kind's folder. */

@@ -171,6 +171,8 @@ fleetrc is at 0.1.0, so expect changes before 1.0. `hub` currently receives sync
 
 **Develop.** Run `pnpm install` and `pnpm ready` to format, build, check and test.
 
+The core that reads and writes files, defines MCP servers and hooks, and reaches ssh hosts is `@loadsheet/fleet` (its `io`, `definitions` and `hosts` entries), from the [loadsheet](https://github.com/words-with-agents/loadsheet) repository, bundled into `dist/` at build time. The CLI modules in `src/` are copies of loadsheet's `packages/fleet/src/*.ts`, which is where to change them: `node scripts/sync-from-loadsheet.ts <loadsheet checkout>` copies them here, and `--check` fails while `src/` differs.
+
 ## License
 
 [MIT](https://github.com/words-with-agents/fleetrc/blob/main/LICENSE)

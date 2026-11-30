@@ -11,38 +11,47 @@ import { hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setImmediate as yieldToWatchdog } from "node:timers/promises";
 import { agentTargets, formerTargets } from "./agents.ts";
-import { UserError } from "./errors.ts";
-import { checkForks, unresolvedFiles } from "./edits.ts";
-import { exec, stopAll } from "./exec.ts";
-import { syncEntries } from "./entrysync.ts";
-import { adoptFileCopyEdits, itemId, itemName, itemPath, linkFiles, parseItemId } from "./files.ts";
-import { ITEM_KINDS } from "./kinds.ts";
 import {
   changedFiles,
+  type DesiredLink,
   dict,
+  errorText,
+  exec,
+  globFilter,
+  GlobWorkLimitError,
   hashDir,
   inside,
   isRecord,
   isRunning,
   jsonTempWriter,
   linkOnPath,
+  linkTargetDir,
+  LOCK_MAX_AGE_MS,
+  LockHeldError,
+  lockText,
   lstat,
+  recordFile,
   moveDir,
+  nameKey,
   readJsonOrNothing,
+  readLock,
+  readTargetManifest,
   resolvedHashes,
   sameTree,
-  tempOwner,
-  writeJson,
-} from "./fs.ts";
-import { globFilter, GlobWorkLimitError, splitHookPattern } from "./glob.ts";
-import {
-  type DesiredLink,
-  errorText,
-  linkTargetDir,
-  MANIFEST_FILE,
-  readTargetManifest,
+  splitHookPattern,
+  stopAll,
+  takeLock,
   type TargetReport,
-} from "./linker.ts";
+  tempOwner,
+  UserError,
+  writeJson,
+  tildify,
+} from "@loadsheet/fleet/io";
+import { activeMergeRecovery, checkForks, unresolvedFiles } from "./edits.ts";
+import { recordHosts } from "@loadsheet/fleet/hosts";
+import { syncEntries } from "./entrysync.ts";
+import { adoptFileCopyEdits, itemId, itemName, itemPath, linkFiles, parseItemId } from "./files.ts";
+import { ITEM_KINDS } from "./kinds.ts";
 import {
   checkedOutPath,
   DEFAULT_MANIFEST,
@@ -58,11 +67,9 @@ import {
   tailnetManifestSpec,
   writeConfig,
 } from "./manifest.ts";
-import { nameKey } from "./names.ts";
-import { paths, tildify } from "./paths.ts";
-import { LOCK_MAX_AGE_MS, LockHeldError, lockText, readLock, takeLock } from "./lock.ts";
+import { paths, places } from "./paths.ts";
 import type { HookRun, Report } from "./report.ts";
-import { CLAUDE_PLUGIN_NAME } from "./hookdefs.ts";
+import { claudePluginName } from "@loadsheet/fleet/definitions";
 import {
   failedResult,
   prefetchGitSources,
@@ -141,7 +148,7 @@ function acquireLock(command = "sync"): { release: () => void; note?: string } {
   const release = () => {
     if (readLock(file)?.text === mine) rmSync(file, { force: true });
   };
-  return { release, note: takeLock(file, mine) };
+  return { release, note: takeLock(places(), file, mine) };
 }
 
 /** How long a command waits for a running sync to let go of the lock; FLEETRC_LOCK_WAIT_MS sets it, for tests. */
@@ -565,6 +572,12 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
     prefetch = prefetchGitSources(loaded.sources.filter(fetchedNow), cacheDir, dryRun);
     for (const source of loaded.sources) {
       await yieldToWatchdog();
+      try {
+        checkStoreRecovery(source.id);
+      } catch (error) {
+        results.push({ ...failedResult(source, errorText(error)), skills: lastLinked(source.id) });
+        continue;
+      }
       const before = state.sources[source.id];
       if (before && isVendoredKind(before.kind) && !isVendoredKind(source.kind)) {
         // Linked in place now: the vendored copies go, and edited ones are kept in the backup.
@@ -623,13 +636,18 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
       warnings.push(
         `kept ${missing.join(", ")} as last synced, because ${loaded.failed.join(", ")} did not load`,
       );
-    } else if (!dryRun) {
+    } else {
       for (const id of missing)
         try {
-          warnings.push(
-            ...retireStore(id, state, backupRoot, `${id} is no longer in the manifest`),
-          );
+          checkStoreRecovery(id);
+          if (!dryRun)
+            warnings.push(
+              ...retireStore(id, state, backupRoot, `${id} is no longer in the manifest`),
+            );
         } catch (error) {
+          keepFiles.add(id);
+          for (const skill of lastLinked(id))
+            carried.push({ name: skill.name, target: skill.dir, source: id });
           warnings.push(
             `${id} is no longer in the manifest, but its store stays: ${errorText(error)}`,
           );
@@ -654,7 +672,7 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
       for (const skill of result.skills) {
         if (preview?.omit(skill.dir)) continue;
         // ~/.claude/skills/fleetrc is the plugin that carries Claude Code's hooks (entrysync.ts).
-        if (nameKey(skill.name) === nameKey(CLAUDE_PLUGIN_NAME)) {
+        if (nameKey(skill.name) === nameKey(claudePluginName(places()))) {
           warnings.push(
             `${result.id}: the skill ${skill.name} is not linked: fleetrc keeps that name for the plugin that carries Claude Code's hooks`,
           );
@@ -714,7 +732,7 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
     // One folder that can't be written must not stop the others.
     const linkInto = (dir: string, links: DesiredLink[]): TargetReport => {
       try {
-        return linkTargetDir(dir, links, { copy: options.copy, dryRun });
+        return linkTargetDir(places(), dir, links, { copy: options.copy, dryRun });
       } catch (error) {
         return {
           dir,
@@ -744,12 +762,12 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
     const current = new Set(targets.map((target) => real(target.dir)));
     for (const dir of formerTargets(targets)) {
       if (!lstat(dir)?.isDirectory() || current.has(real(dir))) continue;
-      if (!existsSync(join(dir, MANIFEST_FILE))) continue;
+      if (!existsSync(join(dir, recordFile(places())))) continue;
       const former = linkInto(dir, []);
       former.former = true;
       targetReports.push(former);
-      if (!dryRun && Object.keys(readTargetManifest(dir).links).length === 0)
-        rmSync(join(dir, MANIFEST_FILE), { force: true });
+      if (!dryRun && Object.keys(readTargetManifest(places(), dir).links).length === 0)
+        rmSync(join(dir, recordFile(places())), { force: true });
     }
 
     doing = "linking files into agent folders";
@@ -943,6 +961,8 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
     report.finishedAt = new Date().toISOString();
     if (!dryRun) {
       writeJson(paths.lastRun(), report);
+      // The fleet as this sync read it, for programs that run on its hosts without reading the manifest.
+      recordHosts(places(), loaded.root.fleet);
       if (loaded.root.report) {
         const run = await exec(loaded.root.report.run, [], {
           shell: true,
@@ -984,19 +1004,20 @@ function adoptCopyEdits(
 ): string[] {
   const said: string[] = [];
   for (const dir of dirs) {
-    if (!existsSync(join(dir, MANIFEST_FILE))) continue;
+    if (!existsSync(join(dir, recordFile(places())))) continue;
     try {
-      const manifest = readTargetManifest(dir);
+      const manifest = readTargetManifest(places(), dir);
       let changed = false;
       for (const [name, record] of Object.entries(manifest.links)) {
         if (record.kind !== "copy" || !record.hashes) continue;
         const copy = join(dir, name);
         try {
           if (!lstat(copy)?.isDirectory() || !lstat(record.target)?.isDirectory()) continue;
-          const now = hashDir(copy);
+          const now = hashDir(places(), copy);
           const files = changedFiles(record.hashes, now);
           if (files.length === 0) continue;
-          if (!sameTree(resolvedHashes(record.target, record.root), record.hashes)) continue;
+          if (!sameTree(resolvedHashes(places(), record.target, record.root), record.hashes))
+            continue;
           // A link moves as the file it points to, and a linked SKILL.md in place stays a link.
           if (files.some((file) => lstat(join(record.target, file))?.isSymbolicLink())) continue;
           // An edit goes into the source folder itself, never through a link on the way to it:
@@ -1038,12 +1059,31 @@ function adoptCopyEdits(
           );
         }
       }
-      if (changed) writeJson(join(dir, MANIFEST_FILE), manifest);
+      if (changed) writeJson(join(dir, recordFile(places())), manifest);
     } catch (error) {
       errors.push(`${tildify(dir)}: could not adopt copied edits: ${errorText(error)}`);
     }
   }
   return said;
+}
+
+function checkStoreRecovery(id: string) {
+  const store = paths.store(id);
+  for (const kind of [undefined, ...ITEM_KINDS]) {
+    const parent = kind === undefined ? join(store, "live") : join(store, kind, "live");
+    if (!existsSync(parent)) continue;
+    for (const name of readdirSync(parent)) {
+      const live = join(parent, name);
+      if (!lstat(live)?.isDirectory()) continue;
+      const recovery = activeMergeRecovery(live);
+      if (recovery !== undefined) {
+        const item = kind === undefined ? name : itemId(kind, itemPath(name));
+        throw new UserError(
+          `${item} has an interrupted merge at ${recovery}; restore ${id} to the manifest if removed, then run \`${cliName()} merge ${item}\` before syncing this source`,
+        );
+      }
+    }
+  }
 }
 
 /**
@@ -1079,10 +1119,10 @@ function retireStore(id: string, state: State, backupRoot: string, why: string):
       const live = join(liveDir, name);
       if (!lstat(live)?.isDirectory()) continue;
       const record = Object.hasOwn(part.records, name) ? part.records[name] : undefined;
-      const files = record ? changedFiles(record.hashes, hashDir(live)) : [];
+      const files = record ? changedFiles(record.hashes, hashDir(places(), live)) : [];
       if (record && files.length === 0) continue;
       const to = join(part.backup, name);
-      moveDir(live, to);
+      moveDir(places(), live, to);
       said.push(
         record
           ? `${why}; ${part.name(name)} had local edits (${files.join(", ")}), so it was moved to ${tildify(to)}`

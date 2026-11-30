@@ -17,23 +17,29 @@ import { mkdtempSync, realpathSync, rmdirSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import {
-  editConfigFile,
-  type KeyEdit,
-  lockFile,
-  readConfigFile,
-  readText,
-  replaceIfUnchanged,
-  valueAt,
-} from "./configfile.ts";
-import {
   decideEntry,
+  dict,
+  editConfigFile,
   type EntryDecision,
   type EntryRecord,
+  git,
+  GitError,
   hashValue,
+  isRecord,
+  type KeyEdit,
+  listFiles,
+  lockFile,
+  lstat,
+  readConfigFile,
+  readText,
+  readTomlTable,
+  replaceIfUnchanged,
   sameValue,
-} from "./entries.ts";
-import { UserError } from "./errors.ts";
-import { git, GitError } from "./exec.ts";
+  setTomlTable,
+  UserError,
+  valueAt,
+  tildify,
+} from "@loadsheet/fleet/io";
 import {
   type FileEntry,
   findFileItems,
@@ -42,11 +48,10 @@ import {
   pathsLister,
   treeLister,
 } from "./files.ts";
-import { dict, isRecord, listFiles, lstat } from "./fs.ts";
 import {
-  CLAUDE_PLUGIN_NAME,
   claudePluginFiles,
-  HOOK_MARK,
+  claudePluginName,
+  hookMark,
   codexHooksWith,
   grokHookFiles,
   HOOK_DEF_AGENTS,
@@ -54,10 +59,6 @@ import {
   type HookEvents,
   HookFileError,
   parseHookFile,
-} from "./hookdefs.ts";
-import { AGENT_KINDS, type McpCell } from "./kinds.ts";
-import { isVendored, loadManifest, type Source } from "./manifest.ts";
-import {
   MCP_AGENTS,
   type McpAgent,
   type McpEntry,
@@ -65,10 +66,11 @@ import {
   McpFileError,
   type McpServer,
   parseMcpFile,
-} from "./mcp.ts";
-import { claudeHome, paths, tildify } from "./paths.ts";
+} from "@loadsheet/fleet/definitions";
+import { AGENT_KINDS, type McpCell } from "./kinds.ts";
+import { isVendored, loadManifest, type Source } from "./manifest.ts";
+import { claudeHome, paths, places } from "./paths.ts";
 import { loadState, type OwnedEntry, type State } from "./state.ts";
-import { readTomlTable, setTomlTable } from "./tomledit.ts";
 
 export interface EntriesReport {
   /** Entries fleetrc owns after this sync. */
@@ -175,7 +177,7 @@ function collect(
         }
         let parsed;
         try {
-          parsed = parseMcpFile(entry.text, at);
+          parsed = parseMcpFile(places(), entry.text, at);
         } catch (error) {
           if (!(error instanceof McpFileError)) throw error;
           defs.warnings.push(`${error.message}; its MCP servers stay as last synced`);
@@ -386,7 +388,7 @@ function syncHookProfile(
   const prefix = `agentHooks/${agent}/`;
   const dir =
     agent === "claude-code"
-      ? join(claudeHome(), "skills", CLAUDE_PLUGIN_NAME)
+      ? join(claudeHome(), "skills", claudePluginName(places()))
       : cell?.style === "files"
         ? cell.dir()
         : undefined;
@@ -572,6 +574,7 @@ function mergeMcp(
   if (cell.format !== "toml") {
     let done: { name: string; decision: EntryDecision }[] = [];
     const result = editConfigFile(
+      places(),
       file,
       (root) => {
         done = [];
@@ -624,6 +627,7 @@ function mergeMcp(
       const decision = decide(name, readTomlTable(snapshot ?? "", table, name));
       if (writes(decision) || decision.action === "prune") {
         const edited = setTomlTable(
+          places(),
           text,
           table,
           name,
@@ -641,7 +645,7 @@ function mergeMcp(
     }
     if (text !== (snapshot ?? "") && !dryRun) {
       const mode = snapshot === undefined ? 0o600 : statSync(target).mode & 0o7777;
-      if (!replaceIfUnchanged(target, snapshot, text, mode)) {
+      if (!replaceIfUnchanged(places(), target, snapshot, text, mode)) {
         ledger.skip(
           file,
           `${tildify(file)} changed while fleetrc was editing it, so nothing was written; fleetrc will try again on the next sync`,
@@ -677,7 +681,7 @@ const PLUGIN_MANIFEST = ".claude-plugin/plugin.json";
  * definition is left.
  */
 function claudePlugin(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun: boolean) {
-  const dir = join(claudeHome(), "skills", CLAUDE_PLUGIN_NAME);
+  const dir = join(claudeHome(), "skills", claudePluginName(places()));
   const prefix = "agentHooks/claude-code/";
   const recorded = ledger.ids(prefix);
   // The plugin is one folder for every source: when one of its sources did not sync, it stays.
@@ -688,7 +692,7 @@ function claudePlugin(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun
   )
     return;
   const definitions = hookDefinitions("claude-code", chosen, defs);
-  const files = claudePluginFiles(definitions);
+  const files = claudePluginFiles(places(), definitions);
   const sources = Object.keys(definitions).sort();
   const rels = [
     ...new Set([...Object.keys(files), ...recorded.map((id) => id.slice(prefix.length))]),
@@ -703,7 +707,7 @@ function claudePlugin(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun
   }
   // A folder of that name holding a file fleetrc never wrote, such as a skill's SKILL.md, is
   // someone else's.
-  const strangers = stat ? listFiles(dir).filter((rel) => !rels.includes(rel)) : [];
+  const strangers = stat ? listFiles(places(), dir).filter((rel) => !rels.includes(rel)) : [];
   const managed = recorded.some((id) =>
     ledger.record(id, join(dir, ...id.slice(prefix.length).split("/"))),
   );
@@ -751,7 +755,7 @@ function claudePlugin(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun
       try {
         if (writes(decision) || decision.action === "prune") {
           const saved = writes(decision)
-            ? replaceIfUnchanged(path, snapshot, decision.value as string, 0o644)
+            ? replaceIfUnchanged(places(), path, snapshot, decision.value as string, 0o644)
             : readText(path) === snapshot;
           if (!saved) {
             cleanupBlocked = true;
@@ -782,7 +786,7 @@ function ownedGroups(root: Record<string, unknown> | undefined) {
   for (const [event, groups] of Object.entries(hooks)) {
     if (!Array.isArray(groups)) continue;
     for (const [index, group] of groups.entries()) {
-      const owner = isRecord(group) ? group[HOOK_MARK] : undefined;
+      const owner = isRecord(group) ? group[hookMark(places())] : undefined;
       if (typeof owner !== "string" || owner === "") continue;
       const key = `${owner}/${event}`;
       if (!owned.has(key)) owned.set(key, []);
@@ -842,7 +846,7 @@ function matchCodexGroups(
 
 /**
  * Codex's hooks: matcher groups in `$CODEX_HOME/hooks.json`, each marked with its definition's
- * name (hookdefs.ts). Codex keys each hook's approval by its place in the file, so no group moves;
+ * name (definitions/hooks.ts). Codex keys each hook's approval by its place in the file, so no group moves;
  * a group written new or changed waits for approval in /hooks.
  */
 function codexHooks(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun: boolean) {
@@ -856,6 +860,7 @@ function codexHooks(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun: 
   let done: { id: string; decision: EntryDecision; source: string }[] = [];
   let refused: string | undefined;
   const result = editConfigFile(
+    places(),
     file,
     (root) => {
       done = [];
@@ -893,7 +898,7 @@ function codexHooks(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun: 
           continue;
         }
         const want = (definitions[name]?.[event] ?? []).map((group) => ({
-          [HOOK_MARK]: name,
+          [hookMark(places())]: name,
           ...group,
         }));
         const list: unknown[] = [];
@@ -917,7 +922,7 @@ function codexHooks(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun: 
       }
       let next;
       try {
-        next = codexHooksWith(root, desired, ordinals);
+        next = codexHooksWith(places(), root, desired, ordinals);
       } catch (error) {
         if (!(error instanceof HookFileError)) throw error;
         refused = `${tildify(file)}: ${error.message}`;
@@ -1014,6 +1019,7 @@ function markedHooks(
   let done: { id: string; decision: EntryDecision; source: string }[] = [];
   let refused: string | undefined;
   const result = editConfigFile(
+    places(),
     file,
     (root) => {
       done = [];
@@ -1029,7 +1035,7 @@ function markedHooks(
         if (!Array.isArray(items)) continue;
         lists[event] = items;
         items.forEach((item, index) => {
-          const owner = isRecord(item) ? item[HOOK_MARK] : undefined;
+          const owner = isRecord(item) ? item[hookMark(places())] : undefined;
           if (typeof owner !== "string" || owner === "") return;
           const key = `${owner}/${event}`;
           owned.set(key, [...(owned.get(key) ?? []), index]);
@@ -1060,7 +1066,7 @@ function markedHooks(
         const list = lists[event] ?? [];
         const have = owned.get(key) ?? [];
         const want = (definitions[name]?.[event] ?? []).map((item) => ({
-          [HOOK_MARK]: name,
+          [hookMark(places())]: name,
           ...item,
         }));
         const entryId = (slot: number) => `${prefix}${key}/${slot}`;
@@ -1152,7 +1158,7 @@ function grokHooks(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun: b
   const files = new Map<string, { source: string; text: string }>();
   for (const [name, events] of Object.entries(definitions))
     try {
-      for (const [file, text] of Object.entries(grokHookFiles({ [name]: events })))
+      for (const [file, text] of Object.entries(grokHookFiles(places(), { [name]: events })))
         files.set(file, { source: name, text });
     } catch (error) {
       if (!(error instanceof HookFileError)) throw error;
@@ -1179,7 +1185,7 @@ function grokHooks(chosen: boolean, defs: Definitions, ledger: Ledger, dryRun: b
       });
       if (!dryRun) {
         if (writes(decision)) {
-          if (!replaceIfUnchanged(path, current, decision.value as string, 0o644)) {
+          if (!replaceIfUnchanged(places(), path, current, decision.value as string, 0o644)) {
             ledger.skip(
               path,
               `${tildify(path)} changed while fleetrc was writing it; fleetrc will try again on the next sync`,

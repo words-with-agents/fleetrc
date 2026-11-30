@@ -14,10 +14,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, describe, expect, it } from "vite-plus/test";
-import { jsonTemp } from "../src/fs.ts";
-import { whereabouts } from "../src/process.ts";
-import { LockHeldError, takeLock } from "../src/lock.ts";
+import { describe, expect, it } from "vite-plus/test";
+import { jsonTemp } from "./core.ts";
 import { sweepJsonTemps } from "../src/sync.ts";
 import {
   cli,
@@ -40,89 +38,6 @@ async function init(m: Machine, manifest: string, ...args: string[]) {
   expect(run.code, run.stdout + run.stderr).toBe(0);
   return run;
 }
-
-describe("R7-3. a sync lock taken on another machine or in another container", () => {
-  let dir: string;
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
-  const lockFile = () => {
-    dir = mkdtempSync(join(tmpdir(), "fleetrc-lock-"));
-    return join(dir, "sync.lock");
-  };
-  const mine = () => JSON.stringify({ pid: process.pid, at: Date.now() });
-  // A pid that runs nothing here: what another machine's sync looks like from this one.
-  const elsewherePid = 2 ** 22 - 3;
-
-  it("is held while its pid runs nothing here, and the error names the machine", () => {
-    const file = lockFile();
-    const here = whereabouts();
-    writeFileSync(
-      file,
-      JSON.stringify({
-        pid: elsewherePid,
-        started: Date.now(),
-        at: Date.now(),
-        host: "laptop",
-        boot: "b",
-        uptime: 1,
-      }),
-    );
-    expect(here.host).not.toBe("laptop");
-    expect(() => takeLock(file, mine())).toThrow(`(pid ${elsewherePid} on laptop)`);
-  });
-
-  it.runIf(process.platform === "linux")(
-    "is held when the same host name runs it in another pid namespace (a container)",
-    () => {
-      const file = lockFile();
-      const here = whereabouts();
-      writeFileSync(
-        file,
-        JSON.stringify({
-          pid: elsewherePid,
-          started: Date.now(),
-          at: Date.now(),
-          ...here,
-          ns: "pid:[1]",
-        }),
-      );
-      expect(() => takeLock(file, mine())).toThrow(LockHeldError);
-    },
-  );
-
-  it("is broken once it is more than two hours old", () => {
-    const file = lockFile();
-    writeFileSync(
-      file,
-      JSON.stringify({
-        pid: elsewherePid,
-        at: Date.now() - 3 * 3_600_000,
-        host: "laptop",
-        boot: "b",
-        uptime: 1,
-      }),
-    );
-    expect(takeLock(file, mine())).toContain("on laptop took it more than two hours ago");
-  });
-
-  it.runIf(process.platform === "linux")(
-    "on this machine, a lock from before a restart is broken",
-    () => {
-      const file = lockFile();
-      const here = whereabouts();
-      writeFileSync(
-        file,
-        JSON.stringify({
-          pid: process.ppid,
-          started: 0,
-          at: Date.now(),
-          ...here,
-          boot: "an-earlier-boot",
-        }),
-      );
-      expect(takeLock(file, mine())).toContain("the machine restarted");
-    },
-  );
-});
 
 describe("temporary files of state.json on a HOME other machines share", () => {
   it("go when this host wrote them and their process is gone, or when they are over an hour old", async () => {

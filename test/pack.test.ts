@@ -29,10 +29,20 @@ describe("packed tarball", () => {
       readdirSync(join(project, "node_modules")).filter((name) => !name.startsWith(".")),
     ).toEqual(["fleetrc"]);
 
-    // The agent locations table is bundled in, not imported at run time.
+    // The core (@loadsheet/fleet) and the agent locations table are bundled in, types too: no
+    // file imports them at run time, statically or with import().
     const dist = join(project, "node_modules", "fleetrc", "dist");
-    for (const file of readdirSync(dist).filter((name) => /\.m?[jt]s$/.test(name)))
-      expect(readFileSync(join(dist, file), "utf8"), file).not.toContain("@loadsheet");
+    const specifiers = readdirSync(dist)
+      .filter((name) => /\.m?[jt]s$/.test(name))
+      .flatMap((file) =>
+        [
+          ...readFileSync(join(dist, file), "utf8").matchAll(
+            /(?:\bfrom|\bimport|\brequire)\s*\(?\s*(["'`])([^"'`]+)\1/g,
+          ),
+        ].map((match) => `${file}: ${match[2]}`),
+      );
+    expect(specifiers.length).toBeGreaterThan(0);
+    expect(specifiers.filter((found) => found.includes(": @loadsheet/"))).toEqual([]);
 
     const npx = (...args: string[]) => npm(project, "exec", "--offline", "--", "fleetrc", ...args);
     expect(npx("--version").trim()).toBe(version);

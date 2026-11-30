@@ -18,9 +18,19 @@ import {
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { hashDir, isErrno, lstat, sameTree, sha256 } from "./fs.ts";
-import { removeLink } from "./linker.ts";
-import { LOCATION_ENV, paths, tildify, xdgDir } from "./paths.ts";
+import { cwdAgentOverrides } from "@loadsheet/harnesses/locations";
+import {
+  hashDir,
+  isErrno,
+  lstat,
+  removeLink,
+  sameTree,
+  sha256,
+  tildify,
+  xdgDir,
+} from "@loadsheet/fleet/io";
+import { currentPlace } from "./kinds.ts";
+import { paths, places } from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -188,16 +198,22 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     "APPDATA",
     "LOCALAPPDATA",
     "SSH_AUTH_SOCK",
+    "CLAUDE_CONFIG_DIR",
+    "COPILOT_HOME",
+    "GROK_HOME",
+    "PI_CODING_AGENT_DIR",
+    "XDG_CONFIG_HOME",
     ...__SKILLS_AGENT_ENV__,
-    ...LOCATION_ENV,
   ])) {
     const value = process.env[key];
     if (value) env[key] = value;
   }
-  for (const key of ["XDG_CONFIG_HOME", "XDG_STATE_HOME"] as const) {
-    const value = xdgDir(key);
+  for (const [key, value] of Object.entries(cwdAgentOverrides(currentPlace()))) {
     if (value) env[key] = value;
+    else delete env[key];
   }
+  const state = xdgDir("XDG_STATE_HOME");
+  if (state) env.XDG_STATE_HOME = state;
   return env;
 }
 
@@ -307,7 +323,7 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   const build = join(app, id);
   mkdirSync(app, { recursive: true });
   // An unchanged copy stays as it is: the timer may be running it right now.
-  if (dist !== build && !sameTree(hashes, hashDir(build))) {
+  if (dist !== build && !sameTree(hashes, hashDir(places(), build))) {
     const temp = join(app, `.${id}.${process.pid}.tmp`);
     rmSync(temp, { recursive: true, force: true });
     mkdirSync(temp);

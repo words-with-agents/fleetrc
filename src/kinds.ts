@@ -3,9 +3,9 @@
 // (entrysync.ts). Each cell is the agent's documented user-level location; a cell the vendor's
 // docs do not confirm is left out.
 import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { type AgentId, agentLocations } from "@loadsheet/harnesses/locations";
-import { native, place } from "./paths.ts";
+import { homedir } from "node:os";
+import { normalize } from "node:path";
+import { agentLocations } from "@loadsheet/harnesses/locations";
 
 /** Kinds of single files a source can provide, besides skills. */
 export const FILE_KINDS = ["instructions", "subagents", "commands"] as const;
@@ -51,92 +51,82 @@ export type AgentHooksCell =
       file: () => string;
       format: "json" | "jsonc";
       /** Top-level keys a file fleetrc creates starts with. */
-      seed?: Record<string, unknown>;
+      seed?: Readonly<Record<string, unknown>>;
     }
   | { style: "files"; dir: () => string; prefix: string };
 
 export interface AgentKinds {
   /** The agent's config folder, with the overrides the agent and `skills` honor. */
   home: () => string;
-  /** The instruction file, relative to `home`. */
-  instructions?: string;
-  /** The subagents folder, relative to `home`. */
-  subagents?: string;
-  /** The commands folder, relative to `home`. */
-  commands?: string;
+  instructions?: () => string;
+  subagents?: () => string;
+  commands?: () => string;
   mcp?: McpCell;
   agentHooks?: AgentHooksCell;
 }
 
-/** The kinds of file fleetrc links into each agent, by `skills` agent id: the table holds more than fleetrc writes. */
-const LINKED: Readonly<Record<string, readonly FileKind[]>> = {
-  "claude-code": ["instructions", "subagents", "commands"],
-  codex: ["instructions", "subagents"],
-  grok: ["instructions", "subagents"],
-  "gemini-cli": ["instructions", "subagents", "commands"],
-  opencode: ["instructions", "subagents", "commands"],
-  cursor: ["subagents"],
-  "github-copilot": ["instructions", "subagents"],
-};
+export const currentPlace = () => ({ home: homedir(), env: process.env, cwd: process.cwd() });
 
-const locations = (id: AgentId) => agentLocations(id, place());
+const writerAgents = [
+  "claude-code",
+  "codex",
+  "grok",
+  "gemini-cli",
+  "opencode",
+  "cursor",
+  "github-copilot",
+] as const;
 
-/** The file of a cell that lists several, as fleetrc picks: the last one that exists, else the first. */
-const pickFile = (files: readonly string[]) =>
-  native([...files].reverse().find((file) => existsSync(native(file))) ?? files[0]!);
-
-/** `path` relative to the agent's home, as the cells below keep it. */
-const underHome = (home: string, path: string) => path.slice(home.length + 1);
-
-function cellsOf(id: AgentId): AgentKinds {
-  // The shape of the table's cells does not depend on the machine, so a probe place gives it.
-  const probe = agentLocations(id, { home: "/probe", env: {} });
-  const linked = LINKED[id]!;
-  const kinds: AgentKinds = { home: () => native(locations(id).home) };
-  const rel = (path: string | undefined) => (path ? underHome(probe.home, path) : undefined);
-  if (linked.includes("instructions") && probe.instructions)
-    kinds.instructions = rel(probe.instructions.file);
-  if (linked.includes("subagents") && probe.subagents) kinds.subagents = rel(probe.subagents.dir);
-  if (linked.includes("commands") && probe.commands) kinds.commands = rel(probe.commands.dir);
-  const mcp = probe.mcp;
-  if (mcp) {
-    kinds.mcp = {
-      file: () => pickFile(locations(id).mcp!.files),
-      format: mcp.format,
-      key: mcp.key,
-    };
-  }
-  const hooks = probe.hooks;
-  if (hooks?.style === "plugin") kinds.agentHooks = { style: "plugin" };
-  else if (hooks?.style === "file") {
-    kinds.agentHooks = {
-      style: "file",
-      file: () => native((locations(id).hooks as typeof hooks).file),
-    };
-  } else if (hooks?.style === "entries") {
-    kinds.agentHooks = {
-      style: "entries",
-      file: () => native((locations(id).hooks as typeof hooks).file),
-      format: hooks.format,
-      ...(hooks.seed ? { seed: hooks.seed as Record<string, unknown> } : {}),
-    };
-  } else if (hooks?.style === "files") {
-    kinds.agentHooks = {
-      style: "files",
-      dir: () => native((locations(id).hooks as typeof hooks).dir),
-      prefix: hooks.prefix,
-    };
-  }
-  return kinds;
+function writerKinds(id: (typeof writerAgents)[number]): AgentKinds {
+  const locations = () => agentLocations(id, currentPlace());
+  const { instructions, subagents, commands, mcp, hooks } = locations();
+  const agentHooks: AgentHooksCell | undefined =
+    hooks &&
+    (() => {
+      switch (hooks.style) {
+        case "plugin":
+          return hooks;
+        case "files":
+          return {
+            ...hooks,
+            dir: () => {
+              const current = locations().hooks;
+              return normalize(current?.style === "files" ? current.dir : hooks.dir);
+            },
+          };
+        case "file":
+        case "entries":
+          return {
+            ...hooks,
+            file: () => {
+              const current = locations().hooks;
+              return normalize(current?.style === hooks.style ? current.file : hooks.file);
+            },
+          };
+      }
+    })();
+  return {
+    home: () => normalize(locations().home),
+    ...(instructions && { instructions: () => normalize(locations().instructions!.file) }),
+    ...(subagents && { subagents: () => normalize(locations().subagents!.dir) }),
+    ...(commands && id !== "grok" && { commands: () => normalize(locations().commands!.dir) }),
+    ...(mcp && {
+      mcp: {
+        format: mcp.format,
+        key: mcp.key,
+        file: () => {
+          const files = locations().mcp!.files;
+          return normalize(files.findLast((file) => existsSync(file)) ?? files[0]!);
+        },
+      },
+    }),
+    ...(agentHooks && { agentHooks }),
+  };
 }
 
-/**
- * The agents fleetrc links files into, by `skills` agent id, with the paths of the agent locations
- * table of loadsheet's harnesses package, read on each call so an environment
- * variable set later still counts.
- */
+/** The agents fleetrc links non-skill files into, by `skills` agent id. */
 export const AGENT_KINDS: Readonly<Record<string, AgentKinds>> = Object.fromEntries(
-  Object.keys(LINKED).map((id) => [id, cellsOf(id as AgentId)]),
+  writerAgents.map((id) => [id, writerKinds(id)]),
 );
 
 /**
@@ -157,8 +147,7 @@ export const agentsWith = (kind: FileKind): string[] =>
  */
 export function kindPath(agent: string, kind: FileKind): string | undefined {
   const cell = Object.hasOwn(AGENT_KINDS, agent) ? AGENT_KINDS[agent]! : undefined;
-  const rel = cell?.[kind];
-  return cell && rel ? join(cell.home(), rel) : undefined;
+  return cell?.[kind]?.();
 }
 
 /** Each kind `agent` reads, with its path, for `fleetrc agents`. */
