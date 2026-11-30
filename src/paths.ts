@@ -4,15 +4,22 @@ import { basename, dirname, isAbsolute, join, normalize, resolve } from "node:pa
 import { agentLocations } from "@loadsheet/harnesses/locations";
 import { isRecord, readJsonOrNothing } from "./fs.ts";
 
-/** The machine as the agent locations table (loadsheet's harnesses package) reads it: the real home, environment and folder. */
-export const place = (env = process.env, cwd = process.cwd()) => ({
-  home: homedir(),
-  env: env[AGENT_XDG_CONFIG_HOME] ? { ...env, XDG_CONFIG_HOME: env[AGENT_XDG_CONFIG_HOME] } : env,
-  cwd,
-});
-
-/** A relative XDG override captured for agent locations only, not for `skills` or fleetrc. */
+/** An XDG override captured for OpenCode only, not for `skills` or fleetrc. */
 export const AGENT_XDG_CONFIG_HOME = "FLEETRC_AGENT_XDG_CONFIG_HOME";
+
+/** OpenCode interprets a relative XDG root from its launch directory, not from home. */
+export function openCodeXdgOverride(env = process.env, cwd = process.cwd()): string | undefined {
+  const saved = env[AGENT_XDG_CONFIG_HOME];
+  if (saved) return resolve(homedir(), saved);
+  const raw = env.XDG_CONFIG_HOME;
+  return raw?.trim() && !isAbsolute(raw) ? resolve(cwd, raw) : undefined;
+}
+
+/** The machine as the agent locations table (loadsheet's harnesses package) reads it: the real home, environment and folder. */
+export function place(env = process.env, cwd = process.cwd()) {
+  const openCodeXdg = openCodeXdgOverride(env, cwd);
+  return { home: homedir(), env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env, cwd };
+}
 
 /** A path the table spelled with `/`, in this platform's spelling. */
 export const native = (path: string) => normalize(path);
