@@ -52,10 +52,11 @@ export default defineConfig({
   // Every dependency is bundled, so dist/cli.mjs runs on its own: the timer runs a copy of it from
   // the state folder, away from node_modules. dist/index.mjs, the library, shares its chunks.
   pack: {
-    noExternal: ["skills", "@vite-hub/schedule"],
+    noExternal: ["skills", "@vite-hub/schedule", "@loadsheet/harnesses"],
     deps: {
       onlyBundle: [
         "skills",
+        "@loadsheet/harnesses",
         "yaml",
         "nostics",
         "tar",
@@ -68,6 +69,14 @@ export default defineConfig({
       ],
     },
     define,
+    plugins: [
+      {
+        // The bundler marks where each module came from with its install path; for the table
+        // that path names the package, so dist/ keeps no `@loadsheet` text, in a comment or not.
+        name: "no-loadsheet-region-comments",
+        renderChunk: (code) => code.replace(/^\/\/ node_modules\/.*@loadsheet.*\n/gmu, ""),
+      },
+    ],
     // index is the library (src/index.ts), with types; cli is the bin.
     entry: { index: "src/index.ts", cli: "src/entry.ts" },
     dts: { entry: "src/index.ts" },

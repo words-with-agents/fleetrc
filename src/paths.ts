@@ -1,9 +1,22 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, normalize, resolve } from "node:path";
+import { agentLocations } from "@loadsheet/harnesses/locations";
 import { isRecord, readJsonOrNothing } from "./fs.ts";
 
-export const claudeHome = () => process.env.CLAUDE_CONFIG_DIR?.trim() || join(homedir(), ".claude");
+/** The machine as the agent locations table (loadsheet's harnesses package) reads it: the real home, environment and folder. */
+export const place = () => ({ home: homedir(), env: process.env, cwd: process.cwd() });
+
+/** A path the table spelled with `/`, in this platform's spelling. */
+export const native = (path: string) => normalize(path);
+
+/**
+ * Variables the table reads to place an agent's folder that `skills` does not know, so the timer
+ * passes them on beside the ones `skills` reads.
+ */
+export const LOCATION_ENV = ["COPILOT_HOME", "GEMINI_CLI_HOME"] as const;
+
+export const claudeHome = () => native(agentLocations("claude-code", place()).home);
 
 /** `~` and `~/x` become paths in the home directory; relative paths resolve against `base`. */
 export function expandPath(path: string, base = process.cwd()): string {

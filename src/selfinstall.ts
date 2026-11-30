@@ -20,7 +20,7 @@ import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "no
 import { fileURLToPath } from "node:url";
 import { hashDir, isErrno, lstat, sameTree, sha256 } from "./fs.ts";
 import { removeLink } from "./linker.ts";
-import { paths, tildify, xdgDir } from "./paths.ts";
+import { LOCATION_ENV, paths, tildify, xdgDir } from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -189,6 +189,7 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     "LOCALAPPDATA",
     "SSH_AUTH_SOCK",
     ...__SKILLS_AGENT_ENV__,
+    ...LOCATION_ENV,
   ])) {
     const value = process.env[key];
     if (value) env[key] = value;

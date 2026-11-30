@@ -1,9 +1,11 @@
 import { lstatSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
+import { agentLocations } from "@loadsheet/harnesses/locations";
 import { type AgentInfo, detectAgents, getSupportedAgents } from "skills";
 import { agentKindPaths, type FileKind } from "./kinds.ts";
 import type { Manifest } from "./manifest.ts";
+import { native, place } from "./paths.ts";
 
 export interface AgentTarget {
   /** Global skills folder. */
@@ -15,11 +17,20 @@ export interface AgentTarget {
 }
 
 /** The folder every universal agent reads, and Codex's own. */
-export const sharedSkillsDir = () => resolve(join(homedir(), ".agents", "skills"));
+export const sharedSkillsDir = () => resolve(native(agentLocations("codex", place()).skills!.dir));
 
 /** A universal agent that also reads ~/.agents/skills, so linking its own folder too shows each skill twice. */
 const readsSharedDir = (agent: AgentInfo) =>
   agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id);
+
+/**
+ * The folder moved off its default by a variable the table reads but `skills` does not: the
+ * Copilot CLI reads `$COPILOT_HOME/skills`, and ~/.agents/skills only when `COPILOT_HOME` is unset.
+ */
+const movedSkillsDir = (agent: AgentInfo): string | undefined =>
+  agent.id === "github-copilot" && process.env.COPILOT_HOME?.trim()
+    ? resolve(native(agentLocations("github-copilot", place()).skills!.dir))
+    : undefined;
 
 /**
  * The global skills folders of the manifest's agents, one entry per folder. `all` means every
@@ -41,13 +52,16 @@ export async function agentTargets(agents: Manifest["agents"]): Promise<AgentTar
   }
   const shared = sharedSkillsDir();
   const sharing = chosen.some(
-    (agent) => agent.globalSkillsDir && resolve(agent.globalSkillsDir) === shared,
+    (agent) =>
+      agent.globalSkillsDir && !movedSkillsDir(agent) && resolve(agent.globalSkillsDir) === shared,
   );
   const byDir = new Map<string, AgentTarget>();
   const folders = agentFolders();
   for (const agent of chosen) {
     if (!agent.globalSkillsDir) continue;
-    const named = sharing && readsSharedDir(agent) ? shared : resolve(agent.globalSkillsDir);
+    const named =
+      movedSkillsDir(agent) ??
+      (sharing && readsSharedDir(agent) ? shared : resolve(agent.globalSkillsDir));
     // A folder that links to another agent folder is that folder: link into it once.
     const dir = folders.get(named) ?? named;
     const target = byDir.get(dir) ?? { dir, agents: [] };
@@ -119,8 +133,7 @@ export function formerTargets(targets: readonly AgentTarget[]): string[] {
 }
 
 /** Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. */
-export const codexLegacyDir = () =>
-  join(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "skills");
+export const codexLegacyDir = () => native(agentLocations("codex", place()).skills!.also![0]!);
 
 export interface AgentRow {
   id: string;
@@ -146,7 +159,9 @@ export async function agentRows(agents?: Manifest["agents"]): Promise<AgentRow[]
   return getSupportedAgents().map((agent) => ({
     id: agent.id,
     name: agent.name,
-    ...(agent.globalSkillsDir ? { dir: resolve(agent.globalSkillsDir) } : {}),
+    ...(agent.globalSkillsDir
+      ? { dir: movedSkillsDir(agent) ?? resolve(agent.globalSkillsDir) }
+      : {}),
     detected: detected.has(agent.id),
     ...(() => {
       const target = targets.find((candidate) => candidate.agents.includes(agent.id));

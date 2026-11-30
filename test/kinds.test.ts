@@ -3,7 +3,8 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { agentKindPaths, agentsWith, defaultAgents, kindPath } from "../src/kinds.ts";
+import { agentTargets } from "../src/agents.ts";
+import { AGENT_KINDS, agentKindPaths, agentsWith, defaultAgents, kindPath } from "../src/kinds.ts";
 import { parseManifest } from "../src/manifest.ts";
 
 const OVERRIDES = [
@@ -11,6 +12,7 @@ const OVERRIDES = [
   "CODEX_HOME",
   "GROK_HOME",
   "COPILOT_HOME",
+  "GEMINI_CLI_HOME",
   "XDG_CONFIG_HOME",
 ];
 const saved = Object.fromEntries(OVERRIDES.map((name) => [name, process.env[name]]));
@@ -65,6 +67,49 @@ describe("kindPath", () => {
     expect(kindPath("toString", "instructions")).toBeUndefined();
     clear();
     expect(agentKindPaths("cursor")).toEqual({ subagents: join(homedir(), ".cursor", "agents") });
+  });
+});
+
+describe("rulings of the agent locations table", () => {
+  it("moves Gemini CLI's home with GEMINI_CLI_HOME, as Gemini CLI does", () => {
+    clear();
+    process.env.GEMINI_CLI_HOME = "/x/gemini";
+    expect(kindPath("gemini-cli", "instructions")).toBe(join("/x/gemini", ".gemini", "GEMINI.md"));
+    expect(kindPath("gemini-cli", "commands")).toBe(join("/x/gemini", ".gemini", "commands"));
+    expect(AGENT_KINDS["gemini-cli"]!.mcp!.file()).toBe(
+      join("/x/gemini", ".gemini", "settings.json"),
+    );
+    const hooks = AGENT_KINDS["gemini-cli"]!.agentHooks;
+    expect(hooks?.style === "entries" && hooks.file()).toBe(
+      join("/x/gemini", ".gemini", "settings.json"),
+    );
+  });
+
+  it("expands a home variable written as ~/..., and puts a relative one under home", () => {
+    clear();
+    process.env.CLAUDE_CONFIG_DIR = "~/claude-here";
+    process.env.GROK_HOME = "rel/grok";
+    process.env.XDG_CONFIG_HOME = "cfg";
+    const home = homedir();
+    expect(kindPath("claude-code", "instructions")).toBe(join(home, "claude-here", "CLAUDE.md"));
+    expect(AGENT_KINDS["claude-code"]!.mcp!.file()).toBe(join(home, "claude-here", ".claude.json"));
+    expect(kindPath("grok", "subagents")).toBe(join(home, "rel", "grok", "agents"));
+    expect(kindPath("opencode", "commands")).toBe(join(home, "cfg", "opencode", "commands"));
+  });
+
+  it("links skills for the Copilot CLI into $COPILOT_HOME/skills, and not ~/.agents/skills, when it is set", async () => {
+    clear();
+    const home = homedir();
+    const shared = join(home, ".agents", "skills");
+    expect(await agentTargets(["github-copilot", "codex"])).toEqual([
+      { dir: shared, agents: ["codex", "github-copilot"] },
+    ]);
+    process.env.COPILOT_HOME = "/x/copilot";
+    const targets = await agentTargets(["github-copilot", "codex"]);
+    expect(targets.find((t) => t.agents.includes("github-copilot"))?.dir).toBe(
+      join("/x/copilot", "skills"),
+    );
+    expect(targets.find((t) => t.agents.includes("codex"))?.dir).toBe(shared);
   });
 });
 
