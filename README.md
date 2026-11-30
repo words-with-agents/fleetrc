@@ -1,16 +1,14 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/words-with-agents/fleetrc/main/.github/assets/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/words-with-agents/fleetrc/main/.github/assets/banner-light.svg">
-    <img src="https://raw.githubusercontent.com/words-with-agents/fleetrc/main/.github/assets/banner-light.png" alt="fleetrc: the same skills on every agent and every machine, synced when an agent session starts" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.svg" />
+    <img alt="fleetrc" src=".github/assets/wordmark.svg" height="56" />
   </picture>
 </h1>
 
-[![npm version](https://comark-ui.onmax.me/badge.svg?source=npm-version&package=fleetrc&icon=npm)](https://www.npmjs.com/package/fleetrc)
+[![npm version](https://comark-ui.onmax.me/badge.svg?source=npm-version&package=fleetrc&label=fleetrc&icon=npm)](https://www.npmjs.com/package/fleetrc)
 [![npm downloads](https://comark-ui.onmax.me/badge.svg?source=npm-downloads&package=fleetrc&period=month&icon=npm)](https://www.npmjs.com/package/fleetrc)
-[![Release status](https://comark-ui.onmax.me/badge.svg?source=github-actions&repository=words-with-agents%2Ffleetrc&workflow=release.yaml&icon=github)](https://github.com/words-with-agents/fleetrc/actions/workflows/release.yaml)
-[![status: early](https://comark-ui.onmax.me/badge.svg?label=status&value=early)](#status)
-[![license: MIT](https://comark-ui.onmax.me/badge.svg?label=license&value=MIT)](https://github.com/words-with-agents/fleetrc/blob/main/LICENSE)
+[![CI](https://comark-ui.onmax.me/badge.svg?source=github-actions&repository=words-with-agents%2Ffleetrc&workflow=ci.yml&icon=github)](https://github.com/words-with-agents/fleetrc/actions/workflows/ci.yml)
+[![license: MIT](https://comark-ui.onmax.me/badge.svg?label=license&value=MIT)](./LICENSE)
 
 One config for your agent skills across Claude Code, Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot, synced on every machine when an agent session starts. It also syncs user-level instruction files, subagents, commands, MCP servers and agent hooks.
 
