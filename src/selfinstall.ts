@@ -18,9 +18,10 @@ import {
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cwdAgentOverrides } from "@loadsheet/harnesses/locations";
 import { hashDir, isErrno, lstat, sameTree, sha256 } from "./fs.ts";
 import { removeLink } from "./linker.ts";
-import { LOCATION_ENV, paths, tildify, xdgDir } from "./paths.ts";
+import { LOCATION_ENV, paths, place, tildify, xdgDir } from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -188,17 +189,16 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     "APPDATA",
     "LOCALAPPDATA",
     "SSH_AUTH_SOCK",
+    "XDG_CONFIG_HOME",
     ...__SKILLS_AGENT_ENV__,
     ...LOCATION_ENV,
   ])) {
     const value = process.env[key];
     if (value) env[key] = value;
   }
-  for (const key of ["XDG_CONFIG_HOME", "XDG_STATE_HOME"] as const) {
-    const value = xdgDir(key);
-    if (value) env[key] = value;
-  }
-  return env;
+  const state = xdgDir("XDG_STATE_HOME");
+  if (state) env.XDG_STATE_HOME = state;
+  return { ...env, ...cwdAgentOverrides(place()) };
 }
 
 /** The Node.js that fleetrc needs: `engines` in package.json and src/entry.ts. */
