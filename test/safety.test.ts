@@ -2,14 +2,7 @@
 // machines, a sync that never ends, a skill whose folder links fan out, a lost install record, and
 // a self-install under a running build. Every run uses the fixture's temporary HOME.
 import { spawn } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import {

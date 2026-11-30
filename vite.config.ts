@@ -5,9 +5,9 @@ import { defineConfig } from "vite-plus";
 
 /**
  * Facts from the agent table of `skills` that its public API leaves out, read at build time so a
- * new agent in `skills` needs no change here. `skills` comes bundled in @loadsheet/fleet's sync
- * entry, so the table is read from that build: the copy fleetrc runs. A build whose table this can't
- * find fails.
+ * new agent in `skills` needs no change here. `skills` is a dependency of @loadsheet/fleet, so it
+ * resolves from there: the copy the build bundles. A `skills` whose table this can't find fails the
+ * build.
  * - `__SKILLS_AGENT_ENV__`: the environment variables that place agents' folders, such as
  *   CODEX_HOME and GROK_HOME. The timer passes them on, so a scheduled sync links the folders the
  *   installing shell would.
@@ -15,13 +15,15 @@ import { defineConfig } from "vite-plus";
  *   ~/.agents/skills (`globalReadsCanonical: false`), such as Antigravity.
  */
 function skillsAgentTable() {
-  const dist = dirname(createRequire(import.meta.url).resolve("@loadsheet/fleet/sync"));
-  const files = readdirSync(dist)
-    .filter((name) => name.endsWith(".mjs"))
-    .map((name) => readFileSync(join(dist, name), "utf8"));
+  const core = createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json");
+  const dist = dirname(createRequire(core).resolve("skills"));
+  const files = [dist, join(dist, "_chunks")].flatMap((dir) =>
+    readdirSync(dir)
+      .filter((name) => name.endsWith(".mjs"))
+      .map((name) => readFileSync(join(dir, name), "utf8")),
+  );
   for (const code of files) {
-    // The bundler may rename homedir to homedir$1.
-    const start = code.search(/\nconst home = homedir(?:\$\d+)?\(\);/);
+    const start = code.indexOf("const home = homedir();");
     const table = code.indexOf("\nconst agents = {", start);
     const end = code.indexOf("\n};\n", table);
     if (start === -1 || table === -1 || end === -1) continue;
@@ -41,7 +43,7 @@ function skillsAgentTable() {
     };
   }
   throw new Error(
-    "vite.config.ts: no agent table of `skills` in @loadsheet/fleet's dist; update skillsAgentTable()",
+    "vite.config.ts: no agent table in the dist of skills; update skillsAgentTable()",
   );
 }
 
@@ -51,14 +53,21 @@ export default defineConfig({
   define,
   // ESM only, for Node, and publint fails the build on a broken package.json.
   // Every dependency is bundled, so dist/cli.mjs runs on its own: the timer runs a copy of it from
-  // the state folder, away from node_modules. dist/index.mjs, the library, shares its chunks.
+  // the state folder, away from node_modules. dist/index.mjs, the library, shares its chunks. The
+  // core keeps its own dependencies external, so they are bundled here: tar, skills, jsonc-parser
+  // and smol-toml from @loadsheet/fleet, and what @loadsheet/harnesses imports.
   pack: {
     noExternal: ["@vite-hub/schedule", "@loadsheet/fleet", "@loadsheet/harnesses"],
     deps: {
       onlyBundle: [
         "@loadsheet/fleet",
         "@loadsheet/harnesses",
+        "skills",
+        "yaml",
         "nostics",
+        "tar",
+        "jsonc-parser",
+        "smol-toml",
         "@vite-hub/schedule",
         "@vite-hub/runtime",
         "cron-schedule",
@@ -66,16 +75,9 @@ export default defineConfig({
       ],
     },
     define,
-    // The core comes from @loadsheet/fleet's io, definitions, hosts and sync entries, each a barrel
-    // of chunks that run nothing when loaded; `skills` comes bundled in the sync entry. Its
-    // package.json doesn't say so, and without this a module that imports one name from a barrel
-    // loads every chunk the barrel names: the session hook would load the sync engine, tar, git and
-    // npm (test/hook-weight.test.ts).
-    treeshake: {
-      moduleSideEffects: [
-        { test: /[\\/]@loadsheet[\\/]fleet[\\/]dist[\\/][^\\/]+\.mjs$/, sideEffects: false },
-      ],
-    },
+    // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
+    // leaves out; its ESM build bundles.
+    alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
     // index is the library (src/index.ts), with types; cli is the bin.
     entry: { index: "src/index.ts", cli: "src/entry.ts" },
     dts: { entry: "src/index.ts" },

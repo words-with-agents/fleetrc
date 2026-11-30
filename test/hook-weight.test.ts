@@ -1,7 +1,8 @@
 // A session hook runs at the start of every agent session, so it loads little: the bin, `run` in
 // index.ts and hook.ts, which imports the rest only when it starts a sync. The core comes from
-// @loadsheet/fleet's barrels (io, definitions, hosts, sync); vite.config.ts marks their chunks as free of
-// side effects, else one name from the io barrel loads the whole of it, npm, tar and git included.
+// @loadsheet/fleet's entries (io, definitions, hosts, sync), which the bundler splits only at module
+// boundaries: a hook module that imports one name from a chunk loads the whole chunk, npm, tar and
+// git included if they share it.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
