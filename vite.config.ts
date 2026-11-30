@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { defineConfig } from "vite-plus";
@@ -49,6 +49,27 @@ function skillsAgentTable() {
 
 const define = skillsAgentTable();
 
+/**
+ * `skills` has no fetch option, so the core scopes its checks (size caps, digests, a team manifest's
+ * host rules, the sync's signal) to one source through `skillsFetch`. This points the `fetch(` calls
+ * of the bundled `skills` at it. Left out, `skills` would read indexes through the global fetch,
+ * outside those checks.
+ */
+function skillsFetchBinding() {
+  const core = dirname(createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json"));
+  const adapter = join(core, "dist", "sync", "skills-fetch.mjs");
+  if (!existsSync(adapter))
+    throw new Error("vite.config.ts: no dist/sync/skills-fetch.mjs in @loadsheet/fleet");
+  return {
+    name: "fleetrc-skills-fetch",
+    transform(code: string, id: string) {
+      if (!/[\\/]node_modules[\\/]skills[\\/]dist[\\/].*\.mjs$/.test(id)) return;
+      if (!/\bfetch\(/.test(code)) return;
+      return `import { skillsFetch as fetch } from ${JSON.stringify(adapter)};\n${code}`;
+    },
+  };
+}
+
 /** A module of @loadsheet/fleet's build, such as dist/io/lock.mjs, and its path below dist. */
 const CORE_MODULE = /@loadsheet[\\/]fleet[\\/]dist[\\/](.+)\.mjs$/;
 
@@ -90,6 +111,7 @@ export default defineConfig({
       ],
     },
     define,
+    plugins: [skillsFetchBinding()],
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
