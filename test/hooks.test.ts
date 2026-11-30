@@ -784,6 +784,43 @@ describe("init, status and doctor with the hooks or the timer", () => {
 });
 
 describe("the hooks on shared and upgraded machines", () => {
+  it("keeps OpenCode instructions and skills in the captured XDG home during background sync", async () => {
+    const m = machine({ agents: false });
+    m.env.XDG_CONFIG_HOME = "relative-config";
+    const opencode = m.at("relative-config", "opencode");
+    mkdirSync(opencode, { recursive: true });
+    const source = m.at("source");
+    writeFiles(source, {
+      "AGENTS.md": "OpenCode instructions\n",
+      "skills/example/SKILL.md": skillMd("example"),
+    });
+    const manifest = m.manifest({
+      agents: "all",
+      sources: [
+        { id: "local", local: source, skills: "skills/*", instructions: { opencode: "AGENTS.md" } },
+      ],
+    });
+    const init = await m.run("init", manifest);
+    expect(init.code, init.stderr).toBe(0);
+    const instructions = join(opencode, "AGENTS.md");
+    expect(read(instructions)).toBe("OpenCode instructions\n");
+    const skill = join(opencode, "skills", "example", "SKILL.md");
+    expect(read(skill)).toBe(skillMd("example"));
+    const saved = JSON.parse(read(join(m.stateDir, "hook-env.json"))) as Record<string, string>;
+    expect(saved).not.toHaveProperty("XDG_CONFIG_HOME");
+    expect(saved).toHaveProperty("FLEETRC_AGENT_XDG_CONFIG_HOME", "relative-config");
+    rmSync(join(opencode, "skills", "example"), { recursive: true });
+    const run = spawnSync(process.execPath, [cli, "sync"], {
+      cwd: m.stateDir,
+      env: { ...m.env, XDG_CONFIG_HOME: undefined, ...saved },
+      encoding: "utf8",
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(read(instructions)).toBe("OpenCode instructions\n");
+    expect(read(skill)).toBe(skillMd("example"));
+    expect(existsSync(m.at(".config", "opencode"))).toBe(false);
+  });
+
   it("keeps relative XDG paths away from background skill detection", async () => {
     const m = machine();
     m.env.XDG_CONFIG_HOME = "relative-config";

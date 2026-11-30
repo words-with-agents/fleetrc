@@ -23,12 +23,18 @@ const skillLocations = (agent: AgentInfo) =>
   isAgentId(agent.id) ? agentLocations(agent.id, currentPlace()).skills : undefined;
 
 const skillDir = (agent: AgentInfo) => {
+  const here = currentPlace();
+  if (agent.id === "opencode" && here.env.XDG_CONFIG_HOME?.trim())
+    return resolve(agentLocations("opencode", here).home, "skills");
   const dir = skillLocations(agent)?.dir ?? agent.globalSkillsDir;
   return dir ? resolve(dir) : undefined;
 };
 
 const readsSharedDir = (agent: AgentInfo, shared: string) => {
-  const locations = skillLocations(agent);
+  const locations =
+    agent.id === "opencode" && currentPlace().env.XDG_CONFIG_HOME?.trim()
+      ? undefined
+      : skillLocations(agent);
   if (locations) return locations.also?.some((dir) => resolve(dir) === shared);
   return agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id);
 };
@@ -44,8 +50,9 @@ function knownSkillsDirs(): Set<string> {
     if (dir) dirs.add(dir);
     if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
     if (isAgentId(agent.id)) {
-      const defaults = agentLocations(agent.id, { home: homedir(), env: {} }).skills;
-      if (defaults) dirs.add(resolve(defaults.dir));
+      const defaults = agentLocations(agent.id, { home: homedir(), env: {} });
+      if (defaults.skills) dirs.add(resolve(defaults.skills.dir));
+      if (agent.id === "opencode") dirs.add(resolve(defaults.home, "skills"));
     }
   }
   return dirs;
@@ -55,6 +62,7 @@ function knownSkillsDirs(): Set<string> {
 const UNSEEN_HOMES: Readonly<Record<string, string>> = {
   "gemini-cli": "GEMINI_CLI_HOME",
   "github-copilot": "COPILOT_HOME",
+  opencode: "XDG_CONFIG_HOME",
   pi: "PI_CODING_AGENT_DIR",
 };
 
@@ -64,10 +72,15 @@ async function detectedAgents(supported: readonly AgentInfo[]): Promise<AgentInf
   const detected = new Set(agents.map((agent) => agent.id));
   return supported.filter((agent) => {
     if (detected.has(agent.id)) return true;
+    const here = currentPlace();
     const key = UNSEEN_HOMES[agent.id];
-    if (!key || !process.env[key]?.trim() || !isAgentId(agent.id)) return false;
-    const home = agentLocations(agent.id, currentPlace()).home;
-    return statSync(resolve(home), { throwIfNoEntry: false })?.isDirectory() ?? false;
+    if (!key || !here.env[key]?.trim() || !isAgentId(agent.id)) return false;
+    const home = agentLocations(agent.id, here).home;
+    try {
+      return statSync(resolve(home)).isDirectory();
+    } catch {
+      return false;
+    }
   });
 }
 
