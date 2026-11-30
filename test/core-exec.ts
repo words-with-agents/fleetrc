@@ -1,6 +1,7 @@
-// The core's `exec`, faked in-process. @loadsheet/fleet's entries call exec in a shared chunk of
-// its build, never through the io entry, so a test that fakes it mocks that chunk. Only calls from
-// other chunks, such as the hosts entry's ssh and tailscale, go through the mock:
+// The core's `exec`, faked in-process. @loadsheet/fleet builds one file per module, and its modules
+// import exec from the one that defines it (dist/io/exec.mjs), never through the io entry, so a test
+// that fakes it mocks that file. Calls from every other module, such as the hosts entry's ssh and
+// tailscale, go through the mock; `git` and `gitOut`, defined beside exec, do not:
 //
 //   const { execChunk, routeExec } = await vi.hoisted(() => import("./core-exec.ts"));
 //   vi.mock(execChunk, routeExec);

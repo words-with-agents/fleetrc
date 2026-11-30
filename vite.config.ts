@@ -49,6 +49,21 @@ function skillsAgentTable() {
 
 const define = skillsAgentTable();
 
+/** A module of @loadsheet/fleet's build, such as dist/io/lock.mjs, and its path below dist. */
+const CORE_MODULE = /@loadsheet[\\/]fleet[\\/]dist[\\/](.+)\.mjs$/;
+
+/** A module of a package @loadsheet/fleet depends on, such as tar, and that package's name. */
+const CORE_DEPENDENCY = (() => {
+  const manifest = createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json");
+  const { dependencies = {} } = JSON.parse(readFileSync(manifest, "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  const names = Object.keys(dependencies).map((name) =>
+    name.replaceAll(/[.+?^${}()|[\]\\]/g, "\\$&"),
+  );
+  return new RegExp(`node_modules[\\\\/](${names.join("|")})[\\\\/]`);
+})();
+
 export default defineConfig({
   define,
   // ESM only, for Node, and publint fails the build on a broken package.json.
@@ -78,6 +93,24 @@ export default defineConfig({
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
+    // Each module of the core gets a chunk of its own, as in the core's build. Left to itself, the
+    // bundler puts every module that an entry's barrel imports in one chunk with what the hook
+    // imports statically, so a session hook would load the lock and linker it imports only when it
+    // starts a sync (test/hook-weight.test.ts). The packages the core depends on get a chunk each,
+    // with what they import: in a chunk that also imports the core's modules, such as tar beside
+    // the manifest code, a module like dist/io/tar.mjs would run before the package it reads.
+    outputOptions: {
+      codeSplitting: {
+        groups: [
+          {
+            test: CORE_MODULE,
+            name: (id) => CORE_MODULE.exec(id)![1]!.replaceAll(/[\\/]/g, "-"),
+            includeDependenciesRecursively: false,
+          },
+          { test: CORE_DEPENDENCY, name: (id) => CORE_DEPENDENCY.exec(id)![1]! },
+        ],
+      },
+    },
     // index is the library (src/index.ts), with types; cli is the bin.
     entry: { index: "src/index.ts", cli: "src/entry.ts" },
     dts: { entry: "src/index.ts" },
