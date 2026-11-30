@@ -32,6 +32,16 @@ const movedSkillsDir = (agent: AgentInfo): string | undefined =>
     ? resolve(native(agentLocations("github-copilot", place()).skills!.dir))
     : undefined;
 
+function knownSkillsDirs(): Set<string> {
+  const dirs = new Set<string>();
+  for (const agent of getSupportedAgents()) {
+    if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
+    const moved = movedSkillsDir(agent);
+    if (moved) dirs.add(moved);
+  }
+  return dirs;
+}
+
 /**
  * The global skills folders of the manifest's agents, one entry per folder. `all` means every
  * agent `skills` detects on this machine. Codex reads `~/.agents/skills` (its folder in `skills`)
@@ -97,9 +107,7 @@ const isLink = (path: string) => {
  * agent owns (a dotfiles repository) is not in the map.
  */
 export function agentFolders(): Map<string, string> {
-  const all = new Set([sharedSkillsDir(), resolve(codexLegacyDir())]);
-  for (const agent of getSupportedAgents())
-    if (agent.globalSkillsDir) all.add(resolve(agent.globalSkillsDir));
+  const all = new Set([sharedSkillsDir(), resolve(codexLegacyDir()), ...knownSkillsDirs()]);
   const realFolders = new Map<string, string>();
   for (const dir of all) {
     if (isLink(dir)) continue;
@@ -126,10 +134,7 @@ export const aliasOf = (dir: string): string | undefined => agentFolders().get(r
  */
 export function formerTargets(targets: readonly AgentTarget[]): string[] {
   const current = new Set(targets.map((target) => target.dir));
-  const dirs = new Set<string>();
-  for (const agent of getSupportedAgents())
-    if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
-  return [...dirs].filter((dir) => !current.has(dir)).sort();
+  return [...knownSkillsDirs()].filter((dir) => !current.has(dir)).sort();
 }
 
 /** Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. */

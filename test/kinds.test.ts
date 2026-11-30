@@ -3,7 +3,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { agentTargets } from "../src/agents.ts";
+import { agentTargets, formerTargets } from "../src/agents.ts";
 import { AGENT_KINDS, agentKindPaths, agentsWith, defaultAgents, kindPath } from "../src/kinds.ts";
 import { parseManifest } from "../src/manifest.ts";
 
@@ -106,10 +106,11 @@ describe("rulings of the agent locations table", () => {
     ]);
     process.env.COPILOT_HOME = "/x/copilot";
     const targets = await agentTargets(["github-copilot", "codex"]);
-    expect(targets.find((t) => t.agents.includes("github-copilot"))?.dir).toBe(
-      join("/x/copilot", "skills"),
-    );
+    const custom = join("/x/copilot", "skills");
+    expect(targets.find((t) => t.agents.includes("github-copilot"))?.dir).toBe(custom);
     expect(targets.find((t) => t.agents.includes("codex"))?.dir).toBe(shared);
+    expect(formerTargets(targets)).not.toContain(custom);
+    expect(formerTargets(await agentTargets(["codex"]))).toContain(custom);
   });
 });
 
