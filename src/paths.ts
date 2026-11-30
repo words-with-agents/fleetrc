@@ -18,7 +18,11 @@ export function openCodeXdgOverride(env = process.env, cwd = process.cwd()): str
 /** The machine as the agent locations table (loadsheet's harnesses package) reads it: the real home, environment and folder. */
 export function place(env = process.env, cwd = process.cwd()) {
   const openCodeXdg = openCodeXdgOverride(env, cwd);
-  return { home: homedir(), env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env, cwd };
+  return {
+    home: homedir(),
+    env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env,
+    cwd,
+  };
 }
 
 /** A path the table spelled with `/`, in this platform's spelling. */
