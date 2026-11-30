@@ -6,14 +6,22 @@
 // The top-level modules of `packages/fleet/src` are fleetrc's CLI. They import the core (io,
 // definitions, hosts) through its barrels, which fleetrc imports from the `@loadsheet/fleet`
 // package instead, so the copy rewrites `./io/index.ts` to `@loadsheet/fleet/io` and so on. A
-// file in src/ that loadsheet's copy lacks is a difference too: list a deliberate one in
-// FLEETRC_ONLY, with why.
+// file in src/ that loadsheet's copy lacks is a difference too. fleetrc is these modules' home
+// now, so a file it has changed since the copy, or added, goes in FLEETRC_ONLY with why: the copy
+// leaves it alone and --check skips it.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const CORE = ["io", "definitions", "hosts"];
-/** Files in src/ that loadsheet's copy doesn't have, by name, with why fleetrc keeps them. */
-const FLEETRC_ONLY: Record<string, string> = {};
+/** Files in src/ that are fleetrc's own, not loadsheet's copy, by name, with why. */
+const FLEETRC_ONLY: Record<string, string> = {
+  "agents.ts":
+    "detects Gemini, Copilot and Pi homes `skills` can't see, and counts default folders as former targets",
+  "kinds.ts":
+    "currentPlace reads FLEETRC_AGENT_XDG_CONFIG_HOME, the relative XDG_CONFIG_HOME the timer saves",
+  "selfinstall.ts":
+    "timerEnv keeps a relative XDG_CONFIG_HOME out of the background env, saved for the table only",
+};
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -44,6 +52,7 @@ const tsFiles = (dir: string) =>
 const theirs = tsFiles(from);
 const problems: string[] = [];
 for (const file of theirs) {
+  if (file in FLEETRC_ONLY) continue;
   const text = rewrite(file, readFileSync(join(from, file), "utf8"));
   const path = join(to, file);
   const ours = existsSync(path) ? readFileSync(path, "utf8") : undefined;

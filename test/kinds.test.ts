@@ -1,12 +1,23 @@
 // Where each agent reads an instruction file, subagents and commands, and the manifest keys that
 // send files there.
-import { homedir } from "node:os";
-import { join, resolve, win32 } from "node:path";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join, normalize, resolve, win32 } from "node:path";
+import { xdgDir } from "@loadsheet/fleet/io";
 import { agentLocations } from "@loadsheet/harnesses/locations";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { agentTargets, formerTargets } from "../src/agents.ts";
-import { AGENT_KINDS, agentKindPaths, agentsWith, defaultAgents, kindPath } from "../src/kinds.ts";
+import { agentFolders, agentRows, agentTargets, formerTargets } from "../src/agents.ts";
+import {
+  AGENT_KINDS,
+  AGENT_XDG_CONFIG_HOME,
+  agentKindPaths,
+  agentsWith,
+  currentPlace,
+  defaultAgents,
+  kindPath,
+} from "../src/kinds.ts";
 import { parseManifest } from "../src/manifest.ts";
+import { timerEnv } from "../src/selfinstall.ts";
 
 const OVERRIDES = [
   "CLAUDE_CONFIG_DIR",
@@ -15,6 +26,7 @@ const OVERRIDES = [
   "GEMINI_CLI_HOME",
   "COPILOT_HOME",
   "XDG_CONFIG_HOME",
+  AGENT_XDG_CONFIG_HOME,
 ];
 const saved = Object.fromEntries(OVERRIDES.map((name) => [name, process.env[name]]));
 afterEach(() => {
@@ -218,5 +230,90 @@ describe("rulings of the agent locations table", () => {
     expect(targets.find((t) => t.agents.includes("codex"))?.dir).toBe(shared);
     expect(formerTargets(targets)).not.toContain(custom);
     expect(formerTargets(await agentTargets(["codex"]))).toContain(custom);
+  });
+
+  it("keeps Gemini's custom skills separate even when Codex is selected", async () => {
+    clear();
+    process.env.GEMINI_CLI_HOME = "gemini-profile";
+    const dir = join(process.cwd(), "gemini-profile", ".gemini", "skills");
+    expect(await agentTargets(["gemini-cli"])).toEqual([{ dir, agents: ["gemini-cli"] }]);
+    const targets = await agentTargets(["codex", "gemini-cli"]);
+    expect(targets).toContainEqual({ dir, agents: ["gemini-cli"] });
+    expect(formerTargets(targets)).not.toContain(dir);
+    expect(formerTargets(await agentTargets(["codex"]))).toContain(dir);
+  });
+
+  it("uses the same resolved skills and config homes for Claude and Grok", async () => {
+    clear();
+    process.env.CLAUDE_CONFIG_DIR = "~/claude-profile";
+    process.env.GROK_HOME = "grok-profile";
+    const targets = await agentTargets(["claude-code", "grok"]);
+    expect(targets).toContainEqual({
+      dir: join(homedir(), "claude-profile", "skills"),
+      agents: ["claude-code"],
+    });
+    expect(targets).toContainEqual({
+      dir: join(homedir(), "grok-profile", "skills"),
+      agents: ["grok"],
+    });
+  });
+
+  it("detects custom-only Gemini and Copilot homes and discovers their skill aliases", async () => {
+    clear();
+    const root = mkdtempSync(join(tmpdir(), "fleetrc-agent-homes-"));
+    try {
+      process.env.GEMINI_CLI_HOME = join(root, "gemini");
+      process.env.COPILOT_HOME = join(root, "copilot");
+      const gemini = join(process.env.GEMINI_CLI_HOME, ".gemini", "skills");
+      const copilot = join(process.env.COPILOT_HOME, "skills");
+      mkdirSync(gemini, { recursive: true });
+      mkdirSync(process.env.COPILOT_HOME);
+      symlinkSync(gemini, copilot, process.platform === "win32" ? "junction" : "dir");
+      expect(agentFolders().get(copilot)).toBe(gemini);
+      expect(await agentTargets("all")).toContainEqual({
+        dir: gemini,
+        agents: expect.arrayContaining(["gemini-cli", "github-copilot"]),
+        aliases: [copilot],
+      });
+      const rows = await agentRows("all");
+      expect(rows.find(({ id }) => id === "gemini-cli")).toMatchObject({
+        detected: true,
+        dir: gemini,
+        linkedInto: gemini,
+      });
+      expect(rows.find(({ id }) => id === "github-copilot")).toMatchObject({
+        detected: true,
+        dir: copilot,
+        linkedInto: gemini,
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("saves the same agent homes for background sync from a different directory", () => {
+    clear();
+    process.env.CODEX_HOME = "codex-profile";
+    process.env.GEMINI_CLI_HOME = "gemini-profile";
+    process.env.XDG_CONFIG_HOME = "relative-config";
+    const foreground = currentPlace();
+    const env = timerEnv(undefined, process.execPath);
+    const background = currentPlace(env, join(foreground.cwd, "state"));
+    for (const id of ["codex", "gemini-cli", "opencode"] as const) {
+      expect(normalize(agentLocations(id, background).home)).toBe(
+        normalize(agentLocations(id, foreground).home),
+      );
+    }
+    expect(env).not.toHaveProperty("XDG_CONFIG_HOME");
+    expect(xdgDir("XDG_CONFIG_HOME")).toBeUndefined();
+  });
+
+  it("only saves configured cwd-relative overrides", () => {
+    clear();
+    const env = timerEnv(undefined, process.execPath);
+    expect(env).not.toHaveProperty("CODEX_HOME");
+    expect(env).not.toHaveProperty("GEMINI_CLI_HOME");
+    process.env.GEMINI_CLI_HOME = "gemini-profile";
+    expect(timerEnv(undefined, process.execPath)).not.toHaveProperty("CODEX_HOME");
   });
 });

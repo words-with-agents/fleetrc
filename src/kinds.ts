@@ -65,7 +65,18 @@ export interface AgentKinds {
   agentHooks?: AgentHooksCell;
 }
 
-export const currentPlace = () => ({ home: homedir(), env: process.env, cwd: process.cwd() });
+/**
+ * A relative `XDG_CONFIG_HOME` the timer saves for the agent locations table only: `skills` would
+ * take it from the background run's folder, and fleetrc ignores a relative one, as the XDG spec says.
+ */
+export const AGENT_XDG_CONFIG_HOME = "FLEETRC_AGENT_XDG_CONFIG_HOME";
+
+/** The machine as the agent locations table reads it: the real home, environment and folder. */
+export const currentPlace = (env = process.env, cwd = process.cwd()) => ({
+  home: homedir(),
+  env: env[AGENT_XDG_CONFIG_HOME] ? { ...env, XDG_CONFIG_HOME: env[AGENT_XDG_CONFIG_HOME] } : env,
+  cwd,
+});
 
 const writerAgents = [
   "claude-code",
