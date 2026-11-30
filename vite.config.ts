@@ -50,7 +50,7 @@ export default defineConfig({
   define,
   // ESM only, for Node, and publint fails the build on a broken package.json.
   // Every dependency is bundled, so dist/cli.mjs runs on its own: the timer runs a copy of it from
-  // the state folder, away from node_modules.
+  // the state folder, away from node_modules. dist/index.mjs, the library, shares its chunks.
   pack: {
     noExternal: ["skills", "@vite-hub/schedule"],
     deps: {
@@ -68,7 +68,9 @@ export default defineConfig({
       ],
     },
     define,
-    entry: { cli: "src/entry.ts" },
+    // index is the library (src/index.ts), with types; cli is the bin.
+    entry: { index: "src/index.ts", cli: "src/entry.ts" },
+    dts: { entry: "src/index.ts" },
     format: ["esm"],
     platform: "node",
     fixedExtension: true,

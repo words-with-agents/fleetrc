@@ -29,6 +29,7 @@ import {
   commandLine,
   fleet,
   type FleetAction,
+  fleetRun,
   fleetEntryProblem,
   fleetSuggestions,
   formatFleet,
@@ -82,6 +83,7 @@ import { staleSessions } from "./sessions.ts";
 import { loadState } from "./state.ts";
 import { LockHeldError } from "./lock.ts";
 import { manifestSpec, sync, type SyncOptions, withSyncLock } from "./sync.ts";
+import { cliName } from "./name.ts";
 import {
   foreignTimer,
   foreignTimerResource,
@@ -163,8 +165,9 @@ const COMMANDS: Record<string, Command> = {
   init: {
     usage: "init [manifest]",
     summary: "Point this machine at a manifest, migrate the folders, install the session hooks",
-    details:
-      "The manifest is a repository (owner/repo, github:owner/repo, gitlab:group/repo or a git URL ending in .git, read for its .fleetrc/manifest.json), <repo>//<file>, or a file or folder on this machine (a folder means its .fleetrc/manifest.json). Without one, init uses the configured manifest again. The session hooks go into Claude Code and Codex where they are installed (see `fleetrc hook --help`); a machine that had the timer keeps it.",
+    get details() {
+      return `The manifest is a repository (owner/repo, github:owner/repo, gitlab:group/repo or a git URL ending in .git, read for its .fleetrc/manifest.json), <repo>//<file>, or a file or folder on this machine (a folder means its .fleetrc/manifest.json). Without one, init uses the configured manifest again. The session hooks go into Claude Code and Codex where they are installed (see \`${cliName()} hook --help\`); a machine that had the timer keeps it.`;
+    },
     options: [...SYNC_OPTIONS, "timer", "no-hooks", "force"],
   },
   status: {
@@ -242,10 +245,10 @@ const COMMANDS: Record<string, Command> = {
     options: ["dry-run", "json", "manifest"],
   },
   fleet: {
-    usage: "fleet sync|status|upgrade|init|add [host|tag:<name>...]",
+    usage: "fleet sync|status|upgrade|init|add|run [host|tag:<name>...] [-- <command>...]",
     summary: "Run on the manifest's machines over SSH, or add machines to it",
     details:
-      "fleet sync and fleet status take host names to run on fewer machines than the manifest lists. A tag:<name> stands for every machine on your tailnet with that Tailscale tag, as `tailscale status` lists them when the command runs. fleet add with no host suggests machines and tags on your tailnet. fleet upgrade installs this version on every host with npx. fleet init <host|tag:<name>...> sets new machines up from this one: on each, it runs `npx fleetrc init` with this machine's manifest, which must be in a repository, then adds the hosts to the fleet; --copy, --no-copy, --timer, --no-hooks and --force go to each host's init, and --force also sets up a host that has another manifest.",
+      "fleet sync and fleet status take host names to run on fewer machines than the manifest lists. A tag:<name> stands for every machine on your tailnet with that Tailscale tag, as `tailscale status` lists them when the command runs. fleet add with no host suggests machines and tags on your tailnet. fleet upgrade installs this version on every host with npx. fleet init <host|tag:<name>...> sets new machines up from this one: on each, it runs `npx fleetrc init` with this machine's manifest, which must be in a repository, then adds the hosts to the fleet; --copy, --no-copy, --timer, --no-hooks and --force go to each host's init, and --force also sets up a host that has another manifest. fleet run [host|tag:<name>...] -- <command> runs the command on this machine and over ssh on every host, and prints what each one wrote, line by line after its name; --json prints [{host, reachable, exitCode, stdout}] instead. Each host's stderr goes to stderr after its name.",
     options: [
       "dry-run",
       "json",
@@ -282,30 +285,31 @@ const optionLine = (name: Option) => {
   return `  ${`${short}--${name}${arg}`.padEnd(18)} ${text}`;
 };
 
-const USAGE = [
-  "Usage: fleetrc [command] [options]",
-  "",
-  "Keeps the same skills in every agent's skills folder, from the sources a manifest lists.",
-  "",
-  "Commands:",
-  ...Object.values(COMMANDS).map((entry) =>
-    entry.usage.length < 25
-      ? `  ${entry.usage.padEnd(24)} ${entry.summary}`
-      : `  ${entry.usage}\n  ${"".padEnd(24)} ${entry.summary}`,
-  ),
-  "",
-  "Options:",
-  ...(
-    ["offline", "dry-run", "json", "copy", "no-copy", "manifest", "version", "help"] as const
-  ).map(optionLine),
-  "",
-  "`fleetrc <command> --help` shows a command's options.",
-].join("\n");
+const usageText = () =>
+  [
+    `Usage: ${cliName()} [command] [options]`,
+    "",
+    "Keeps the same skills in every agent's skills folder, from the sources a manifest lists.",
+    "",
+    "Commands:",
+    ...Object.values(COMMANDS).map((entry) =>
+      entry.usage.length < 25
+        ? `  ${entry.usage.padEnd(24)} ${entry.summary}`
+        : `  ${entry.usage}\n  ${"".padEnd(24)} ${entry.summary}`,
+    ),
+    "",
+    "Options:",
+    ...(
+      ["offline", "dry-run", "json", "copy", "no-copy", "manifest", "version", "help"] as const
+    ).map(optionLine),
+    "",
+    `\`${cliName()} <command> --help\` shows a command's options.`,
+  ].join("\n");
 
 function commandHelp(name: string): string {
   const entry = COMMANDS[name]!;
   return [
-    `Usage: fleetrc ${entry.usage}${entry.options.length ? " [options]" : ""}`,
+    `Usage: ${cliName()} ${entry.usage}${entry.options.length ? " [options]" : ""}`,
     "",
     entry.summary,
     ...(entry.details ? ["", entry.details] : []),
@@ -316,42 +320,41 @@ function commandHelp(name: string): string {
 /** Commands that only read, where a dry run would be the same as the real thing. */
 const READ_ONLY = new Set(["status", "list", "agents", "doctor", "diff"]);
 
+/** The arguments after the program name, as `cli` got them. */
+let argv: readonly string[] = [];
+
 /** --json on the command line, read before (or without) parsing it. */
 const jsonRequested = () => {
-  const args = process.argv.slice(2);
-  const end = args.indexOf("--");
-  return (end < 0 ? args : args.slice(0, end)).includes("--json");
+  const end = argv.indexOf("--");
+  return (end < 0 ? argv : argv.slice(0, end)).includes("--json");
 };
 
 /**
- * One line on stderr and exit code 2, for a command line fleetrc can't run. Under --json,
+ * One line on stderr and exit code 2, for a command line this CLI can't run. Under --json,
  * stdout gets the error as a document too.
  */
 function usageError(message: string): never {
   if (jsonRequested()) console.log(JSON.stringify({ ok: false, error: message }, null, 2));
-  console.error(`fleetrc: ${message}`);
+  console.error(`${cliName()}: ${message}`);
   process.exit(2);
 }
 
-let args;
-try {
-  args = parseArgs({
+const parse = (args: string[]) =>
+  parseArgs({
+    args,
     allowPositionals: true,
     options: Object.fromEntries(
       Object.entries(OPTIONS).map(([name, { help: _help, ...option }]) => [name, option]),
     ) as { [name in Option]: Omit<(typeof OPTIONS)[name], "help"> },
   });
-} catch (error) {
-  // Node's message goes on about positionals after its first sentence.
-  const said = (error as Error).message.split("\n")[0]!.replace(/(\.) .*/, "$1");
-  usageError(`${said} See \`fleetrc --help\`.`);
-}
-const { values, positionals } = args;
-const [command = "sync", ...rest] = positionals;
-const dryRun = values["dry-run"] ?? false;
-const json = values.json ?? false;
 
-process.env.DO_NOT_TRACK ??= "1";
+// The command line `cli` runs, parsed.
+let values: ReturnType<typeof parse>["values"];
+let positionals: string[];
+let command: string;
+let rest: string[];
+let dryRun: boolean;
+let json: boolean;
 
 /** Human lines: on stdout, or on stderr under --json, so stdout holds only the JSON document. */
 function say(...lines: string[]) {
@@ -361,7 +364,7 @@ function say(...lines: string[]) {
 const emit = (value: unknown) => console.log(JSON.stringify(value, null, 2));
 
 function usage(message: string): never {
-  usageError(`${message}; see \`fleetrc ${command} --help\``);
+  usageError(`${message}; see \`${cliName()} ${command} --help\``);
 }
 
 function one(name: string): string {
@@ -519,7 +522,7 @@ async function followLauncherNode(node: string): Promise<string[]> {
     settings = (await loadManifest(manifestSpec(values.manifest), { offline: true })).root.timer;
   } catch (error) {
     return [
-      `the timer still runs ${timer.node}, and the manifest to install it again does not load (${(error as Error).message.split("\n")[0]}); run \`fleetrc timer install\``,
+      `the timer still runs ${timer.node}, and the manifest to install it again does not load (${(error as Error).message.split("\n")[0]}); run \`${cliName()} timer install\``,
     ];
   }
   const result = await installTimer(settings);
@@ -645,7 +648,7 @@ async function status() {
     return 0;
   }
   say(
-    `manifest: ${config?.manifest ?? "none; run `fleetrc init <manifest>`"}${config?.tailscale ? " (from the tailnet policy)" : ""}`,
+    `manifest: ${config?.manifest ?? `none; run \`${cliName()} init <manifest>\``}${config?.tailscale ? " (from the tailnet policy)" : ""}`,
   );
   if (!report) say("no sync has run on this machine yet");
   else
@@ -966,7 +969,7 @@ function addHooks(
   const lines = formatHookChanges(changes, "install", dryRun);
   if (changes.every((change) => change.skipped))
     lines.push(
-      "no Claude Code or Codex here, so no session hook starts a sync; install one of them and run `fleetrc hook install`, or on a machine where no agent runs, `fleetrc timer install`",
+      `no Claude Code or Codex here, so no session hook starts a sync; install one of them and run \`${cliName()} hook install\`, or on a machine where no agent runs, \`${cliName()} timer install\``,
     );
   return { lines, changes, code: changes.some((change) => change.error) ? 1 : 0 };
 }
@@ -994,7 +997,7 @@ async function init() {
     else if (named) throw new UserError(found.error);
     else if (config) {
       given = config.manifest;
-      say(`fleetrc: keeping ${given}: ${found.error}`);
+      say(`${cliName()}: keeping ${given}: ${found.error}`);
     } else
       usage(
         `init needs a manifest: a path, a repository such as owner/repo (its .fleetrc/manifest.json), or <repo>//<file> such as github:org/agents//team.json; with none, it asks the tailnet policy, but ${found.error}`,
@@ -1124,17 +1127,27 @@ function checkFleetArgs(action: string | undefined) {
     (name) => values[name],
   );
   if (action !== "init" && initOnly.length > 0) usage(`only fleet init takes --${initOnly[0]}`);
-  if (!["sync", "status", "upgrade", "init", "add"].includes(action ?? ""))
-    usage("fleet takes sync, status, upgrade, init or add");
-  if (dryRun && (action === "status" || action === "upgrade"))
+  if (!["sync", "status", "upgrade", "init", "add", "run"].includes(action ?? ""))
+    usage("fleet takes sync, status, upgrade, init, add or run");
+  if (dryRun && (action === "status" || action === "upgrade" || action === "run"))
     usageError(
       action === "status"
         ? "fleet status changes nothing, so it has no --dry-run"
-        : "fleet upgrade has no --dry-run; `fleetrc fleet status` shows each host's version",
+        : action === "run"
+          ? "fleet run has no --dry-run"
+          : `fleet upgrade has no --dry-run; \`${cliName()} fleet status\` shows each host's version`,
     );
+  if (action === "run" && commandAfterDashes().length === 0)
+    usage("fleet run takes the command to run after --, as in fleet run -- uname -a");
 }
 
-async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "add") {
+/** The words after the first `--`: the command `fleet run` runs. */
+const commandAfterDashes = () => {
+  const at = argv.indexOf("--");
+  return at < 0 ? [] : argv.slice(at + 1);
+};
+
+async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "add" | "run") {
   if (action === "init") copyMode();
   const loaded = await loadManifest(manifestSpec(values.manifest), { offline: true });
   if (action === "add") {
@@ -1154,11 +1167,11 @@ async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "ad
         .map(([tag, machines]) => ({ tag, machines }));
       if (json) emit({ suggestions, tags });
       else if (suggestions.length === 0 && tags.length === 0)
-        say("no tailnet machines to suggest; name hosts: fleetrc fleet add <host>...");
+        say(`no tailnet machines to suggest; name hosts: ${cliName()} fleet add <host>...`);
       else {
         if (suggestions.length > 0)
           say(
-            "machines on your tailnet; add the ones you want with `fleetrc fleet add <host>...`:",
+            `machines on your tailnet; add the ones you want with \`${cliName()} fleet add <host>...\`:`,
             ...suggestions.map(
               (peer) =>
                 `  ${peer.host}${peer.online ? "" : " (offline)"}${peer.dns ? `  ${peer.dns}` : ""}`,
@@ -1166,7 +1179,7 @@ async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "ad
           );
         if (tags.length > 0)
           say(
-            "tags on your tailnet; `fleetrc fleet add tag:<name>` adds every machine with the tag, now and later:",
+            `tags on your tailnet; \`${cliName()} fleet add tag:<name>\` adds every machine with the tag, now and later:`,
             ...tags.map(
               ({ tag, machines }) => `  ${tag}  (${machines} machine${machines === 1 ? "" : "s"})`,
             ),
@@ -1195,8 +1208,10 @@ async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "ad
     return 0;
   }
   if (action === "init") return fleetInit(loaded);
+  if (action === "run") return fleetRunCommand(loaded);
   const entries = rest.length > 1 ? rest.slice(1) : loaded.root.fleet;
-  if (entries.length === 0) usage("the manifest has no fleet; add hosts with `fleetrc fleet add`");
+  if (entries.length === 0)
+    usage(`the manifest has no fleet; add hosts with \`${cliName()} fleet add\``);
   const bad = entries.filter(isTag).flatMap((entry) => tagProblem(entry) ?? []);
   if (bad.length > 0) usage(bad.join("; "));
   if (action === "upgrade" && !process.env.FLEETRC_PACKAGE) {
@@ -1216,6 +1231,48 @@ async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "ad
   return results.some(failed) ? 1 : 0;
 }
 
+/**
+ * `fleet run [host|tag:...] -- <command>`: the command on this machine and on every host. Exits 1
+ * when a host is unreachable, or a command timed out or exited nonzero, as fleet status does.
+ */
+async function fleetRunCommand(loaded: Awaited<ReturnType<typeof loadManifest>>) {
+  const words = commandAfterDashes() as [string, ...string[]];
+  // Every positional after -- is a word of the command; the ones before it are hosts.
+  const named = rest.slice(1, rest.length - words.length);
+  // With an empty fleet and no hosts named, the command runs on this machine alone.
+  const entries = named.length > 0 ? named : loaded.root.fleet;
+  const bad = entries.filter(isTag).flatMap((entry) => tagProblem(entry) ?? []);
+  if (bad.length > 0) usage(bad.join("; "));
+  const timeout = fleetTimeout(30_000);
+  const { targets, self } = await fleetTargets(entries, timeout, "status");
+  // Hosts named on the command line narrow the run to them, as for fleet sync, and a tag named
+  // there takes in this machine when Tailscale gives it that tag.
+  const tagged = (tag: string) => self?.tags.some((own) => own.toLowerCase() === tag.toLowerCase());
+  const results = await fleetRun(targets, words, timeout, {
+    here: named.length === 0 || named.some((entry) => isTag(entry) && tagged(entry)),
+  });
+  const lines = (host: string, text: string) =>
+    text === "" ? "" : `${text.replace(/\r?\n$/, "").replace(/(?<=^|\n)/g, `${host}: `)}\n`;
+  for (const { host, stderr } of results) process.stderr.write(lines(host, stderr));
+  if (json)
+    emit(
+      results.map(({ host, reachable, exitCode, stdout, error }) => ({
+        host,
+        reachable,
+        exitCode,
+        stdout,
+        error,
+      })),
+    );
+  else
+    for (const { host, stdout, exitCode, error } of results) {
+      process.stdout.write(lines(host, stdout));
+      if (error !== undefined) say(`${host}: ${error}`);
+      else if (exitCode !== 0) say(`${host}: exited ${exitCode}`);
+    }
+  return results.every((result) => result.exitCode === 0) ? 0 : 1;
+}
+
 /** --timeout in milliseconds, else `fallback`. */
 function fleetTimeout(fallback: number): number {
   const timeout = values.timeout ? Number(values.timeout) * 1000 : fallback;
@@ -1230,13 +1287,13 @@ async function fleetTargets(
   action: FleetAction,
   setup?: InitSetup,
 ) {
-  const { targets, warnings, enrollment } = await resolveFleet(entries, undefined, timeout, {
+  const { targets, warnings, enrollment, self } = await resolveFleet(entries, undefined, timeout, {
     action,
     version,
     dryRun,
     setup,
   });
-  for (const warning of warnings) console.error(`fleetrc: warning: ${warning}`);
+  for (const warning of warnings) console.error(`${cliName()}: warning: ${warning}`);
   if (dryRun)
     for (const tag of new Set(
       targets.flatMap((target) => (target.error ? [] : (target.via ?? []))),
@@ -1247,7 +1304,7 @@ async function fleetTargets(
           .map((target) => `${target.host}${target.offline ? " (offline)" : ""}`)
           .join(", ")}`,
       );
-  return { targets, enrollment };
+  return { targets, enrollment, self };
 }
 
 /**
@@ -1428,13 +1485,15 @@ async function merge() {
 /**
  * Whether `command` moves the old name's install to fleetrc's names first (migrate.ts): every one
  * that changes things, so none writes a new install beside the old one, and every fleet action but
- * status, so `fleet upgrade` can start the rollout from a machine that has only the old install.
+ * status and run, so `fleet upgrade` can start the rollout from a machine that has only the old
+ * install.
  * `timer status` only reads, and a session hook moves it itself (hook.ts).
  */
 const migrating = (command: string, action: string | undefined) =>
   !READ_ONLY.has(command) &&
   !(command === "hook" && action !== "install" && action !== "remove") &&
-  !((command === "fleet" || command === "timer") && action === "status");
+  !((command === "fleet" || command === "timer") && action === "status") &&
+  !(command === "fleet" && action === "run");
 
 async function main(): Promise<number> {
   if (values.version) {
@@ -1442,14 +1501,14 @@ async function main(): Promise<number> {
     return 0;
   }
   if (positionals.length === 0 && values.help) {
-    console.log(USAGE);
+    console.log(usageText());
     return 0;
   }
   const entry = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
   if (!entry) {
     const near = closest(command, Object.keys(COMMANDS));
     usageError(
-      `unknown command "${command}"${near ? `; did you mean "${near}"?` : "."} \`fleetrc --help\` lists the commands`,
+      `unknown command "${command}"${near ? `; did you mean "${near}"?` : "."} \`${cliName()} --help\` lists the commands`,
     );
   }
   if (values.help) {
@@ -1463,7 +1522,7 @@ async function main(): Promise<number> {
     if (!allowed.includes(name) && name !== "help")
       usageError(
         name !== "dry-run"
-          ? `${command} does not take --${name}; see \`fleetrc ${command} --help\``
+          ? `${command} does not take --${name}; see \`${cliName()} ${command} --help\``
           : READ_ONLY.has(command)
             ? `${command} changes nothing, so it has no --dry-run`
             : `${command} has no --dry-run`,
@@ -1592,21 +1651,43 @@ function gitProblem(error: GitError): string {
   return `git ${verb ?? ""} failed: ${said.at(-1) ?? `exit ${error.result.code}`}`;
 }
 
-main().then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (error: unknown) => {
-    const { message, expected } = explain(error);
-    // Under --json, a failure is a document too.
-    if (json) emit({ ok: false, error: message });
-    const at = process.env.FLEETRC_TIMER ? `${new Date().toISOString()} ` : "";
-    if (expected) console.error(`${at}fleetrc: ${message}`);
-    else if (process.env.FLEETRC_DEBUG) console.error(error);
-    else
-      console.error(
-        `${at}fleetrc: unexpected error: ${message}\n  run again with FLEETRC_DEBUG=1 for the stack trace, and report it at https://github.com/onmax/fleetrc/issues`,
-      );
-    process.exitCode = 1;
-  },
-);
+/**
+ * Runs the command line `args` (the arguments after the program name) and sets process.exitCode;
+ * a command line it can't run exits with code 2.
+ */
+export async function cli(args: readonly string[]): Promise<void> {
+  argv = args;
+  let parsed;
+  try {
+    parsed = parse([...args]);
+  } catch (error) {
+    // Node's message goes on about positionals after its first sentence.
+    const said = (error as Error).message.split("\n")[0]!.replace(/(\.) .*/, "$1");
+    usageError(`${said} See \`${cliName()} --help\`.`);
+  }
+  ({ values, positionals } = parsed);
+  [command = "sync", ...rest] = positionals;
+  dryRun = values["dry-run"] ?? false;
+  json = values.json ?? false;
+
+  process.env.DO_NOT_TRACK ??= "1";
+
+  await main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      const { message, expected } = explain(error);
+      // Under --json, a failure is a document too.
+      if (json) emit({ ok: false, error: message });
+      const at = process.env.FLEETRC_TIMER ? `${new Date().toISOString()} ` : "";
+      if (expected) console.error(`${at}${cliName()}: ${message}`);
+      else if (process.env.FLEETRC_DEBUG) console.error(error);
+      else
+        console.error(
+          `${at}${cliName()}: unexpected error: ${message}\n  run again with FLEETRC_DEBUG=1 for the stack trace, and report it at https://github.com/words-with-agents/fleetrc/issues`,
+        );
+      process.exitCode = 1;
+    },
+  );
+}
