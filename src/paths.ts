@@ -5,7 +5,14 @@ import { agentLocations } from "@loadsheet/harnesses/locations";
 import { isRecord, readJsonOrNothing } from "./fs.ts";
 
 /** The machine as the agent locations table (loadsheet's harnesses package) reads it: the real home, environment and folder. */
-export const place = () => ({ home: homedir(), env: process.env, cwd: process.cwd() });
+export const place = (env = process.env, cwd = process.cwd()) => ({
+  home: homedir(),
+  env: env[AGENT_XDG_CONFIG_HOME] ? { ...env, XDG_CONFIG_HOME: env[AGENT_XDG_CONFIG_HOME] } : env,
+  cwd,
+});
+
+/** A relative XDG override captured for agent locations only, not for `skills` or fleetrc. */
+export const AGENT_XDG_CONFIG_HOME = "FLEETRC_AGENT_XDG_CONFIG_HOME";
 
 /** A path the table spelled with `/`, in this platform's spelling. */
 export const native = (path: string) => normalize(path);

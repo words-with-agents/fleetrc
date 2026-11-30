@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { agentFolders, agentRows, agentTargets, formerTargets } from "../src/agents.ts";
 import { AGENT_KINDS, agentKindPaths, agentsWith, defaultAgents, kindPath } from "../src/kinds.ts";
 import { parseManifest } from "../src/manifest.ts";
-import { native, place, xdgDir } from "../src/paths.ts";
+import { AGENT_XDG_CONFIG_HOME, native, place, xdgDir } from "../src/paths.ts";
 import { timerEnv } from "../src/selfinstall.ts";
 
 const OVERRIDES = [
@@ -18,6 +18,7 @@ const OVERRIDES = [
   "COPILOT_HOME",
   "GEMINI_CLI_HOME",
   "XDG_CONFIG_HOME",
+  AGENT_XDG_CONFIG_HOME,
 ];
 const saved = Object.fromEntries(OVERRIDES.map((name) => [name, process.env[name]]));
 afterEach(() => {
@@ -183,14 +184,23 @@ describe("rulings of the agent locations table", () => {
     process.env.XDG_CONFIG_HOME = "relative-config";
     const foreground = place();
     const env = timerEnv(undefined, process.execPath);
-    const background = { ...foreground, cwd: join(foreground.cwd, "state"), env };
+    const background = place(env, join(foreground.cwd, "state"));
     for (const id of ["codex", "gemini-cli", "opencode"] as const) {
       expect(native(agentLocations(id, background).home)).toBe(
         native(agentLocations(id, foreground).home),
       );
     }
-    expect(env.XDG_CONFIG_HOME).toBe("relative-config");
+    expect(env).not.toHaveProperty("XDG_CONFIG_HOME");
     expect(xdgDir("XDG_CONFIG_HOME")).toBeUndefined();
+  });
+
+  it("only saves configured cwd-relative overrides", () => {
+    clear();
+    const env = timerEnv(undefined, process.execPath);
+    expect(env).not.toHaveProperty("CODEX_HOME");
+    expect(env).not.toHaveProperty("GEMINI_CLI_HOME");
+    process.env.GEMINI_CLI_HOME = "gemini-profile";
+    expect(timerEnv(undefined, process.execPath)).not.toHaveProperty("CODEX_HOME");
   });
 });
 

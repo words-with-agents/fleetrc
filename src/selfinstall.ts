@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { cwdAgentOverrides } from "@loadsheet/harnesses/locations";
 import { hashDir, isErrno, lstat, sameTree, sha256 } from "./fs.ts";
 import { removeLink } from "./linker.ts";
-import { LOCATION_ENV, paths, place, tildify, xdgDir } from "./paths.ts";
+import { AGENT_XDG_CONFIG_HOME, LOCATION_ENV, paths, place, tildify, xdgDir } from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -189,16 +189,24 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     "APPDATA",
     "LOCALAPPDATA",
     "SSH_AUTH_SOCK",
-    "XDG_CONFIG_HOME",
     ...__SKILLS_AGENT_ENV__,
     ...LOCATION_ENV,
   ])) {
+    if (key === "XDG_CONFIG_HOME" || key === "XDG_STATE_HOME") continue;
     const value = process.env[key];
     if (value) env[key] = value;
   }
-  const state = xdgDir("XDG_STATE_HOME");
-  if (state) env.XDG_STATE_HOME = state;
-  return { ...env, ...cwdAgentOverrides(place()) };
+  for (const key of ["XDG_CONFIG_HOME", "XDG_STATE_HOME"] as const) {
+    const value = xdgDir(key);
+    if (value) env[key] = value;
+  }
+  const here = place();
+  const agentConfig = here.env.XDG_CONFIG_HOME;
+  if (agentConfig && !isAbsolute(agentConfig)) env[AGENT_XDG_CONFIG_HOME] = agentConfig;
+  for (const [key, value] of Object.entries(cwdAgentOverrides(here))) {
+    if (value !== undefined) env[key] = value;
+  }
+  return env;
 }
 
 /** The Node.js that fleetrc needs: `engines` in package.json and src/entry.ts. */

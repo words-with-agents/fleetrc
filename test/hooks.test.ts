@@ -783,6 +783,27 @@ describe("init, status and doctor with the hooks or the timer", () => {
 });
 
 describe("the hooks on shared and upgraded machines", () => {
+  it("keeps relative XDG paths away from background skill detection", async () => {
+    const m = machine();
+    m.env.XDG_CONFIG_HOME = "relative-config";
+    const goose = m.at(".config", "goose");
+    mkdirSync(goose, { recursive: true });
+    const manifest = m.manifest({ agents: "all", sources: [] });
+    const init = await m.run("init", manifest);
+    expect(init.code, init.stderr).toBe(0);
+    const saved = JSON.parse(read(join(m.stateDir, "hook-env.json"))) as Record<string, string>;
+    expect(saved).not.toHaveProperty("XDG_CONFIG_HOME");
+    const run = spawnSync(process.execPath, [cli, "agents", "--manifest", manifest, "--json"], {
+      cwd: m.stateDir,
+      env: { ...m.env, XDG_CONFIG_HOME: undefined, ...saved },
+      encoding: "utf8",
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(JSON.parse(run.stdout)).toContainEqual(
+      expect.objectContaining({ id: "goose", detected: true, dir: join(goose, "skills") }),
+    );
+  });
+
   it("self-install over a bare shell keeps the saved hook environment, putting the new node's folder before the old", async () => {
     if (isWindows) return;
     const m = machine();
