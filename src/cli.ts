@@ -1088,10 +1088,13 @@ async function init() {
   writeFileSync(pending, withTimer ? "timer\n" : "");
   const applied = await cloneBeforeAdopt(plan);
   route.retain();
-  applied.push(...applyPlan(plan));
   // Naming the manifest the tailnet gave, as `fleet init --timer` does on a host, keeps following it.
   const stillFollowing =
-    config?.tailscale === true && (await sameManifestHere(plan.manifestSpec, config.manifest));
+    config?.tailscale === true &&
+    (values.offline
+      ? plan.manifestSpec === config.manifest
+      : await sameManifestHere(plan.manifestSpec, config.manifest));
+  applied.push(...applyPlan(plan));
   updateConfig({ tailscale: fromTailnet || stillFollowing || undefined });
   if (fromTailnet)
     applied.push("the manifest is the one the tailnet policy names; each sync asks again");
