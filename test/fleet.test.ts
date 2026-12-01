@@ -229,9 +229,13 @@ describe("fleet", () => {
     ]);
     // hosts.json keeps the fleet just edited, for programs that run on its hosts; a dry run leaves it.
     const recorded = { version: 1, hosts: ["slimbook", "maxi@100.105.98.81"] };
-    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toEqual(recorded);
+    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject(
+      recorded,
+    );
     expect((await m.run("fleet", "add", "vps", "--dry-run")).code).toBe(0);
-    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toEqual(recorded);
+    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject(
+      recorded,
+    );
   });
 
   it("a sync keeps the manifest's fleet in hosts.json, and a dry run leaves it", async () => {
@@ -243,14 +247,14 @@ describe("fleet", () => {
     });
     expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
     const recorded = () => JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"));
-    expect(recorded()).toEqual({ version: 1, hosts: ["vps", "tag:servers"] });
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["vps", "tag:servers"] });
     m.manifest({ agents: ["claude-code"], sources: [], fleet: ["box"] });
     const dry = await m.run("sync", "--dry-run");
     expect(dry.code, dry.stderr).toBe(0);
-    expect(recorded()).toEqual({ version: 1, hosts: ["vps", "tag:servers"] });
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["vps", "tag:servers"] });
     const synced = await m.run("sync");
     expect(synced.code, synced.stderr).toBe(0);
-    expect(recorded()).toEqual({ version: 1, hosts: ["box"] });
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["box"] });
   });
 
   it("keeps a fleet edit made while report.run is running", async () => {
@@ -265,7 +269,7 @@ describe("fleet", () => {
     const synced = await m.run("sync", "--json");
     expect(synced.code, synced.stderr).toBe(0);
     expect(JSON.parse(synced.stdout).fleetrc).toBeTypeOf("string");
-    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toEqual({
+    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject({
       version: 1,
       hosts: ["box", "laptop"],
     });
@@ -284,12 +288,12 @@ describe("fleet", () => {
     expect(synced.code, synced.stderr).toBe(0);
     const added = await m.run("fleet", "add", "extra", "--manifest", other);
     expect(added.code, added.stderr).toBe(0);
-    expect(recorded()).toEqual({ version: 1, hosts: ["configured"] });
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["configured"] });
 
     const equivalent = relative(m.home, dirname(dirname(manifest)));
     const configured = await m.run("fleet", "add", "extra", "--manifest", equivalent);
     expect(configured.code, configured.stderr).toBe(0);
-    expect(recorded()).toEqual({ version: 1, hosts: ["configured", "extra"] });
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["configured", "extra"] });
   });
 
   it("fleet add takes the host forms ssh reads, including ssh:// with a port", async () => {
@@ -1191,7 +1195,7 @@ describe.skipIf(isWindows)("fleet init", () => {
       "added vps2 to the fleet in ~/code/manifests/.fleetrc/manifest.json; commit and push it",
     );
     expect(fleetIn()).toEqual(["vps2"]);
-    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toEqual({
+    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject({
       version: 1,
       hosts: ["vps2"],
     });

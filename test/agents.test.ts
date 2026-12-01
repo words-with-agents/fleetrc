@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
+import type { FleetrcReport } from "../src/report-format.ts";
 import {
   type Machine,
   isLink,
@@ -371,11 +372,11 @@ describe("agents", () => {
   it("finishes removing a former Grok copy that a stopped sync left moved aside", async () => {
     const { m, former } = await stoppedMidRemoval();
 
-    const preview = await m.json("sync", "--no-copy", "--dry-run");
+    const preview = await m.json<FleetrcReport>("sync", "--no-copy", "--dry-run");
     expect(preview.ok, preview.errors.join("\n")).toBe(true);
     expect(existsSync(join(former, ".pruning-Ab12Cd", "copy", "SKILL.md"))).toBe(true);
 
-    const report = await m.json("sync", "--no-copy");
+    const report = await m.json<FleetrcReport>("sync", "--no-copy");
     expect(report.ok, report.errors.join("\n")).toBe(true);
     expect(readdirSync(former)).toEqual([]);
   });
@@ -384,12 +385,35 @@ describe("agents", () => {
     const { m, former } = await stoppedMidRemoval();
     writeFiles(join(former, ".pruning-Ab12Cd", "copy"), { "mine.txt": "mine" });
 
-    const report = await m.json("sync", "--no-copy");
+    const report = await m.json<FleetrcReport>("sync", "--no-copy");
     expect(report.ok, report.errors.join("\n")).toBe(true);
     expect(JSON.stringify(report)).toContain("changed since");
     expect(readdirSync(former)).toEqual(["note"]);
     expect(readFileSync(join(former, "note", "mine.txt"), "utf8")).toBe("mine");
     expect(existsSync(join(former, "note", "SKILL.md"))).toBe(true);
+  });
+
+  it("leaves what took the name since, when it finishes a removal a stopped sync began", async () => {
+    const { m, former } = await stoppedMidRemoval();
+    // The same skill again, put there by hand: the record is for the copy that was moved.
+    writeFiles(former, { "note/SKILL.md": skillMd("note") });
+
+    const report = await m.json("sync", "--no-copy");
+    expect(report.ok, report.errors.join("\n")).toBe(true);
+    expect(readdirSync(former)).toEqual(["note"]);
+    expect(readFileSync(join(former, "note", "SKILL.md"), "utf8")).toBe(skillMd("note"));
+  });
+
+  it("puts a moved-aside former Grok copy back while Grok still needs it there", async () => {
+    const { m, former } = await stoppedMidRemoval();
+    // A folder of the user's own blocks the replacement, so the former copy is the one in use.
+    mkdirSync(m.at(".agents/skills/note"), { recursive: true });
+
+    const report = await m.json("sync", "--no-copy");
+    expect(report.errors.join("\n")).not.toContain(".grok");
+    expect(names(former)).toEqual(["note"]);
+    expect(readFileSync(join(former, "note", "SKILL.md"), "utf8")).toBe(skillMd("note"));
+    expect(readdirSync(former).some((name) => name.startsWith(".pruning-"))).toBe(false);
   });
 
   it("puts back a former copy whose rename was interrupted, and keeps it while migration is blocked", async () => {
