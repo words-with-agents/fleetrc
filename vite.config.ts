@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 
 /**
@@ -87,6 +89,29 @@ function skillsFetchBinding() {
   };
 }
 
+/** Carry the base's cleanup recovery into ac12c61 until the engine ships it. */
+function coreFormerCopyRecovery() {
+  const recovery = fileURLToPath(new URL("./src/former-copy-recovery.ts", import.meta.url));
+  return {
+    name: "fleetrc-core-former-copy-recovery",
+    transform(code: string, id: string) {
+      if (!/@loadsheet[\\/]fleet[\\/]dist[\\/]sync[\\/]sync\.mjs$/.test(id)) return;
+      if (
+        createHash("sha256").update(code).digest("hex") !==
+        "e78b4abffabf70a312c1f9625345fd07c34135a47df0784b2d50c794ce1a993d"
+      ) {
+        throw new Error("Review or remove the former-copy recovery backport for the new core");
+      }
+      const start = code.indexOf("/**\n* Deletes the copy");
+      const end = code.indexOf("/** Follow each component:", start);
+      const patched = (code.slice(0, start) + code.slice(end))
+        .replace("const keep = (name) => {", "const keep = (name, copy = join(dir, name)) => {")
+        .replace("usable(dir, name) &&", 'usable(copy, ".") &&');
+      return `import { pruneFormerTarget } from ${JSON.stringify(recovery)};\n${patched}`;
+    },
+  };
+}
+
 /** A module of @loadsheet/fleet's build, such as dist/io/lock.mjs, and its path below dist. */
 const CORE_MODULE = /@loadsheet[\\/]fleet[\\/]dist[\\/](.+)\.mjs$/;
 
@@ -128,7 +153,7 @@ export default defineConfig({
       ],
     },
     define,
-    plugins: [skillsFetchBinding(), coreNotices()],
+    plugins: [skillsFetchBinding(), coreNotices(), coreFormerCopyRecovery()],
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
