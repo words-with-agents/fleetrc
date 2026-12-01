@@ -167,11 +167,11 @@ importers:
   .:
     devDependencies:
       '@loadsheet/fleet':
-        specifier: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@d36d768
-        version: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@d36d768
+        specifier: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@ed1bd34
+        version: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@ed1bd34
       '@loadsheet/harnesses':
-        specifier: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@d36d768
-        version: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@d36d768(typescript@7.0.2)
+        specifier: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@ed1bd34
+        version: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@ed1bd34(typescript@7.0.2)
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -390,23 +390,23 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@loadsheet/fleet@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@d36d768':
-    resolution: {integrity: sha512-KsRDLMpAV598s4B6SnGNjXt1rpDOHUhjufdHASI04Qmc2UnJQGuX+hUBxuoLerFW6KLJMV4t5qlbPi7VfPpVuw==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@d36d768}
+  '@loadsheet/fleet@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@ed1bd34':
+    resolution: {integrity: sha512-8ZojUudFKcHE/IAuO6P5i4MwKtDwfLfp92iQ/KhR1B4EDnScS4p+B69+QywSV5q6ZscIXjox/6RpzgBnNw98YQ==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@ed1bd34}
     version: 0.1.7
     engines: {node: '>=22.20.0'}
 
-  '@loadsheet/harnesses@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@d36d768':
-    resolution: {integrity: sha512-3h8iEEfy1dxh3ia0lF8FL72cAyBzd5EcnHZ3LBm+eSZoJwDvdbJT5h77EwilCdY9GulYSoCIXivizUmDbuyoVQ==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@d36d768}
+  '@loadsheet/harnesses@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@ed1bd34':
+    resolution: {integrity: sha512-Xr5MYnwHt90UEnbofUhDD/1gjfPu+GblaNhvblaDyGUNXdwVdIHZxFILwIN3vtssIshbQ1CztIYbhQLHMcpqfQ==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@ed1bd34}
     version: 0.1.7
     engines: {node: '>=22.12.0'}
 
-  '@loadsheet/kit@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@d36d768':
-    resolution: {integrity: sha512-+Wc0jJeEum2GXGUAKtvUShQmUl/ze2OWv4ikgbEsm8WQeP3twYKPIuWhe5zImWq2SqzNw4Octmx57F34lU3oGg==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@d36d768}
+  '@loadsheet/kit@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@ed1bd34':
+    resolution: {integrity: sha512-gJHkcqRDWWWE5WTwt/jJKqnHotC5jMvS3YuYwjI4NS2gaPjR/IdI5gZHjd2aR8CoyMoFEpP/Gma3bkI6mFa37g==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@ed1bd34}
     version: 0.1.7
     engines: {node: '>=22.12.0'}
 
-  '@loadsheet/schema@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@d36d768':
-    resolution: {integrity: sha512-hRL5xNUCCRrRDMCAJXYw3sQKmgOI7Jzu/YNl6dHkdatDACS/Xc5aW82GgIj2RrYOsYMA4o9a9NuXEPfql2qSUw==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@d36d768}
+  '@loadsheet/schema@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@ed1bd34':
+    resolution: {integrity: sha512-hRL5xNUCCRrRDMCAJXYw3sQKmgOI7Jzu/YNl6dHkdatDACS/Xc5aW82GgIj2RrYOsYMA4o9a9NuXEPfql2qSUw==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@ed1bd34}
     version: 0.1.7
     engines: {node: '>=22.12.0'}
 
@@ -1720,17 +1720,17 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@loadsheet/fleet@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@d36d768':
+  '@loadsheet/fleet@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@ed1bd34':
     dependencies:
       jsonc-parser: 3.3.1
       skills: 1.9.0
       smol-toml: 1.9.1
       tar: 7.5.23
 
-  '@loadsheet/harnesses@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@d36d768(typescript@7.0.2)':
+  '@loadsheet/harnesses@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@ed1bd34(typescript@7.0.2)':
     dependencies:
-      '@loadsheet/kit': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@d36d768(typescript@7.0.2)
-      '@loadsheet/schema': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@d36d768(typescript@7.0.2)
+      '@loadsheet/kit': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@ed1bd34(typescript@7.0.2)
+      '@loadsheet/schema': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@ed1bd34(typescript@7.0.2)
       tinyaml: 0.1.2
     transitivePeerDependencies:
       - eslint
@@ -1738,13 +1738,13 @@ snapshots:
       - vite-doctor
       - yaml-eslint-parser
 
-  '@loadsheet/kit@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@d36d768(typescript@7.0.2)':
+  '@loadsheet/kit@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@ed1bd34(typescript@7.0.2)':
     dependencies:
-      '@loadsheet/schema': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@d36d768(typescript@7.0.2)
+      '@loadsheet/schema': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@ed1bd34(typescript@7.0.2)
     transitivePeerDependencies:
       - typescript
 
-  '@loadsheet/schema@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@d36d768(typescript@7.0.2)':
+  '@loadsheet/schema@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@ed1bd34(typescript@7.0.2)':
     dependencies:
       valibot: 1.5.0(typescript@7.0.2)
     transitivePeerDependencies:
