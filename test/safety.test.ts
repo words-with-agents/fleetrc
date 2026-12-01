@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  statSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -288,6 +289,22 @@ describe("R7-22. self-install under a running build", () => {
     }
     return join(dir, "cli.mjs");
   }
+
+  it("copies the third-party notices with the build, and leaves an unchanged copy alone", async () => {
+    const m = machine();
+    expect((await node(m, cli, "self-install")).code).toBe(0);
+    const app = join(m.stateDir, "app");
+    const id = /^import "\.\/([0-9a-f]{12})\/cli\.mjs";$/m.exec(read(join(app, "cli.mjs")))?.[1];
+    const notices = join(app, id!, "third-party");
+    expect(readdirSync(notices).sort()).toEqual(
+      readdirSync(join(dirname(cli), "third-party")).sort(),
+    );
+    expect(readdirSync(join(notices, "yaml")).length).toBeGreaterThan(0);
+
+    const before = statSync(join(app, id!)).ino;
+    expect((await node(m, cli, "self-install")).code).toBe(0);
+    expect(statSync(join(app, id!)).ino).toBe(before);
+  });
 
   it("runs started from the installed copy keep working while builds replace each other", async () => {
     const m = machine();

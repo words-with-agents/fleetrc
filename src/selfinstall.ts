@@ -302,6 +302,9 @@ const buildId = (hashes: Record<string, string>) => sha256(JSON.stringify(hashes
 
 const BUILD = /^[0-9a-f]{12}$/;
 
+/** The folder of a build that holds the notices of the code bundled into it. */
+const NOTICES = "third-party";
+
 /**
  * Copies the running build (one bundled file plus chunks) into the state folder and writes
  * launchers, so scheduled runs never depend on the npx cache or on PATH.
@@ -315,13 +318,15 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   const dist = dirname(fileURLToPath(import.meta.url));
   const app = paths.app();
   const node = stableNode();
-  // The build is the files beside this one: dist/'s one folder holds the third-party notices of the
-  // npm package, which a run never reads. (Run from the layout before
-  // builds had folders, they are app/'s own files, beside the folders of other builds.)
-  const files = readdirSync(dist, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
-    .map((entry) => entry.name)
-    .sort();
+  // The build is the files beside this one, and the third-party notices of the code bundled into
+  // them, which stay with every copy. (Run from the layout before builds had folders, the files
+  // are app/'s own, beside the folders of other builds.)
+  const files = [
+    ...readdirSync(dist, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+      .map((entry) => entry.name),
+    ...Object.keys(hashDir(places(), join(dist, NOTICES))).map((name) => `${NOTICES}/${name}`),
+  ].sort();
   const hashes = Object.fromEntries(
     files.map((name) => [name, sha256(readFileSync(join(dist, name)))]),
   );
@@ -333,7 +338,10 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
     const temp = join(app, `.${id}.${process.pid}.tmp`);
     rmSync(temp, { recursive: true, force: true });
     mkdirSync(temp);
-    for (const name of files) copyFileSync(join(dist, name), join(temp, name));
+    for (const name of files) {
+      mkdirSync(dirname(join(temp, name)), { recursive: true });
+      copyFileSync(join(dist, name), join(temp, name));
+    }
     rmSync(build, { recursive: true, force: true });
     renameSync(temp, build);
   }
