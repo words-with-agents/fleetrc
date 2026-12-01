@@ -18,9 +18,18 @@ import {
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cwdAgentOverrides } from "@loadsheet/harnesses/locations";
 import { hashDir, isErrno, lstat, sameTree, sha256 } from "./fs.ts";
 import { removeLink } from "./linker.ts";
-import { paths, tildify, xdgDir } from "./paths.ts";
+import {
+  AGENT_XDG_CONFIG_HOME,
+  LOCATION_ENV,
+  openCodeXdgOverride,
+  paths,
+  place,
+  tildify,
+  xdgDir,
+} from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -189,13 +198,20 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     "LOCALAPPDATA",
     "SSH_AUTH_SOCK",
     ...__SKILLS_AGENT_ENV__,
+    ...LOCATION_ENV,
   ])) {
+    if (key === "XDG_CONFIG_HOME" || key === "XDG_STATE_HOME") continue;
     const value = process.env[key];
     if (value) env[key] = value;
   }
   for (const key of ["XDG_CONFIG_HOME", "XDG_STATE_HOME"] as const) {
     const value = xdgDir(key);
     if (value) env[key] = value;
+  }
+  const agentConfig = openCodeXdgOverride();
+  if (agentConfig) env[AGENT_XDG_CONFIG_HOME] = agentConfig;
+  for (const [key, value] of Object.entries(cwdAgentOverrides(place()))) {
+    if (value !== undefined) env[key] = value;
   }
   return env;
 }

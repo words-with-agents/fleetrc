@@ -10,6 +10,7 @@ const REFUSED = "tests never reach this machine's real scheduler";
 describe("scheduler guard", () => {
   it("init --timer reaches only the fake scheduler, which refuses the timer", async () => {
     const m = machine({ scheduler: "refuse" });
+    delete m.env.CODEX_HOME;
     const manifest = m.manifest({ agents: ["claude-code"], sources: [] });
     const init = await m.run("init", manifest, "--timer");
     expect(init.code).toBe(1);
