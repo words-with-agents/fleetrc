@@ -66,16 +66,18 @@ describe("kindPath", () => {
     process.env.GEMINI_CLI_HOME = "relative/gemini";
     process.env.COPILOT_HOME = "/x/copilot";
     process.env.XDG_CONFIG_HOME = "/x/config";
-    expect(kindPath("claude-code", "instructions")).toBe(join("/x/claude", "CLAUDE.md"));
-    expect(kindPath("codex", "subagents")).toBe(join("/x/codex", "agents"));
-    expect(kindPath("grok", "subagents")).toBe(join("/x/grok", "agents"));
+    expect(kindPath("claude-code", "instructions")).toBe(join(resolve("/x/claude"), "CLAUDE.md"));
+    expect(kindPath("codex", "subagents")).toBe(join(resolve("/x/codex"), "agents"));
+    expect(kindPath("grok", "subagents")).toBe(join(resolve("/x/grok"), "agents"));
     const gemini = resolve("relative/gemini/.gemini");
     expect(kindPath("gemini-cli", "instructions")).toBe(join(gemini, "GEMINI.md"));
     expect(AGENT_KINDS["gemini-cli"]!.mcp?.file()).toBe(join(gemini, "settings.json"));
     expect(kindPath("github-copilot", "instructions")).toBe(
-      join("/x/copilot", "copilot-instructions.md"),
+      join(resolve("/x/copilot"), "copilot-instructions.md"),
     );
-    expect(kindPath("opencode", "commands")).toBe(join("/x/config", "opencode", "commands"));
+    expect(kindPath("opencode", "commands")).toBe(
+      join(resolve("/x/config"), "opencode", "commands"),
+    );
   });
 
   it("keeps agents with relocated skills separate from Codex's shared target", async () => {
@@ -193,14 +195,18 @@ describe("rulings of the agent locations table", () => {
   it("moves Gemini CLI's home with GEMINI_CLI_HOME, as Gemini CLI does", () => {
     clear();
     process.env.GEMINI_CLI_HOME = "/x/gemini";
-    expect(kindPath("gemini-cli", "instructions")).toBe(join("/x/gemini", ".gemini", "GEMINI.md"));
-    expect(kindPath("gemini-cli", "commands")).toBe(join("/x/gemini", ".gemini", "commands"));
+    expect(kindPath("gemini-cli", "instructions")).toBe(
+      join(resolve("/x/gemini"), ".gemini", "GEMINI.md"),
+    );
+    expect(kindPath("gemini-cli", "commands")).toBe(
+      join(resolve("/x/gemini"), ".gemini", "commands"),
+    );
     expect(AGENT_KINDS["gemini-cli"]!.mcp!.file()).toBe(
-      join("/x/gemini", ".gemini", "settings.json"),
+      join(resolve("/x/gemini"), ".gemini", "settings.json"),
     );
     const hooks = AGENT_KINDS["gemini-cli"]!.agentHooks;
     expect(hooks?.style === "entries" && hooks.file()).toBe(
-      join("/x/gemini", ".gemini", "settings.json"),
+      join(resolve("/x/gemini"), ".gemini", "settings.json"),
     );
   });
 
