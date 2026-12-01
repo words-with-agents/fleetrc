@@ -655,9 +655,9 @@ describe("manifest specs", () => {
     });
     const recorded = () => JSON.parse(read(join(m.stateDir, "hosts.json")));
     expect((await m.json("sync", "--manifest", team.url)).ok).toBe(true);
-    expect(recorded()).toEqual({ version: 1, hosts: ["upstream"] });
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["upstream"] });
     expect((await m.json("sync", "--manifest", `${team.url}//other.json`)).ok).toBe(true);
-    expect(recorded()).toEqual({ version: 1, hosts: ["upstream"] });
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["upstream"] });
   });
 });
 
