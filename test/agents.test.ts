@@ -13,7 +13,7 @@ import {
   unlinkSync,
   readFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import type { FleetrcReport } from "../src/report-format.ts";
 import {
@@ -610,7 +610,10 @@ describe("agents", () => {
     const saved = process.env[key];
     process.env[key] = "/somewhere/else";
     try {
-      expect(timerEnv(undefined, process.execPath)[key]).toBe("/somewhere/else");
+      // CODEX_HOME is kept as the agent reads it: on Windows a rooted path gets this folder's drive.
+      const kept =
+        key === "CODEX_HOME" ? resolve("/somewhere/else").replaceAll("\\", "/") : "/somewhere/else";
+      expect(timerEnv(undefined, process.execPath)[key]).toBe(kept);
     } finally {
       if (saved === undefined) delete process.env[key];
       else process.env[key] = saved;
