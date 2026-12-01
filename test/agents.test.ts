@@ -366,7 +366,7 @@ describe("agents", () => {
     mkdirSync(join(former, ".pruning-Ab12Cd"));
     renameSync(join(former, "note"), join(former, ".pruning-Ab12Cd", "copy"));
     m.manifest({ agents: ["codex", "grok"], sources });
-    return { m, former };
+    return { m, former, record };
   }
 
   it("finishes removing a former Grok copy that a stopped sync left moved aside", async () => {
@@ -380,6 +380,42 @@ describe("agents", () => {
     expect(report.ok, report.errors.join("\n")).toBe(true);
     expect(readdirSync(former)).toEqual([]);
   });
+
+  it.skipIf(isWindows || process.getuid?.() === 0)(
+    "reports a read-only former removal record when resuming cleanup",
+    async () => {
+      const { m, former, record } = await stoppedMidRemoval();
+      const staged = join(former, ".pruning-Ab12Cd", "copy", "SKILL.md");
+      const before = readFileSync(record, "utf8");
+      chmodSync(former, 0o555);
+      try {
+        const preview = await m.run("sync", "--no-copy", "--dry-run", "--json");
+        expect(readFileSync(staged, "utf8")).toBe(skillMd("note"));
+        expect(readFileSync(record, "utf8")).toBe(before);
+
+        const actual = await m.run("sync", "--no-copy", "--json");
+        expect(actual.code).toBe(1);
+        const cleanup: FleetrcReport = JSON.parse(actual.stdout);
+        expect(cleanup.errors.join("\n")).toContain(".fleetrc-manifest.json");
+        expect(existsSync(staged)).toBe(false);
+        expect(readFileSync(record, "utf8")).toBe(before);
+
+        expect(preview.code, preview.stdout + preview.stderr).toBe(actual.code);
+        const planned: FleetrcReport = JSON.parse(preview.stdout);
+        expect(planned.errors.join("\n")).toContain(".fleetrc-manifest.json");
+
+        const retry = await m.json<FleetrcReport>("sync", "--no-copy", "--dry-run");
+        expect(retry.ok).toBe(false);
+        expect(retry.errors.join("\n")).toContain(".fleetrc-manifest.json");
+        expect(readFileSync(record, "utf8")).toBe(before);
+      } finally {
+        chmodSync(former, 0o755);
+      }
+      const recovered = await m.json<FleetrcReport>("sync", "--no-copy");
+      expect(recovered.ok, recovered.errors.join("\n")).toBe(true);
+      expect(existsSync(record)).toBe(false);
+    },
+  );
 
   it("puts a moved-aside former Grok copy back under its name when it holds something new", async () => {
     const { m, former } = await stoppedMidRemoval();

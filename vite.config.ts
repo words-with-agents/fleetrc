@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -87,6 +88,35 @@ function skillsFetchBinding() {
   };
 }
 
+/** Backport the former removal-record write check until @loadsheet/fleet ships it. */
+function coreFormerRecordPreview() {
+  return {
+    name: "fleetrc-core-former-record-preview",
+    transform(code: string, id: string) {
+      if (!/@loadsheet[\\/]fleet[\\/]dist[\\/]sync[\\/]sync\.mjs$/.test(id)) return;
+      if (
+        createHash("sha256").update(code).digest("hex") !==
+        "bb7c31e28c0367838072e4de76b8c6c1e79b89eb5aebc5f9ee56066838b24f39"
+      ) {
+        throw new Error("Review or remove the former-record preview backport for the new core");
+      }
+      return code
+        .replace(
+          "if (dryRun) wouldRemove(aside);",
+          "if (dryRun) { wouldRemove(aside); forgot = true; }",
+        )
+        .replace(
+          "delete record.pruneAside;\n\t\t\t\t\t\tforgot = true;\n\t\t\t\t\t}",
+          "delete record.pruneAside;\n\t\t\t\t\t}\n\t\t\t\t\tforgot = true;",
+        )
+        .replace(
+          "if (!dryRun) {\n\t\t\tif (Object.keys(manifest.links).length === 0)",
+          "if (dryRun) { if (forgot) wouldWrite(dir); } else {\n\t\t\tif (Object.keys(manifest.links).length === 0)",
+        );
+    },
+  };
+}
+
 /** A module of @loadsheet/fleet's build, such as dist/io/lock.mjs, and its path below dist. */
 const CORE_MODULE = /@loadsheet[\\/]fleet[\\/]dist[\\/](.+)\.mjs$/;
 
@@ -128,7 +158,7 @@ export default defineConfig({
       ],
     },
     define,
-    plugins: [skillsFetchBinding(), coreNotices()],
+    plugins: [skillsFetchBinding(), coreNotices(), coreFormerRecordPreview()],
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
