@@ -387,6 +387,29 @@ describe("agents", () => {
     expect(existsSync(join(former, "note", "SKILL.md"))).toBe(true);
   });
 
+  it("leaves what took the name since, when it finishes a removal a stopped sync began", async () => {
+    const { m, former } = await stoppedMidRemoval();
+    // The same skill again, put there by hand: the record is for the copy that was moved.
+    writeFiles(former, { "note/SKILL.md": skillMd("note") });
+
+    const report = await m.json("sync", "--no-copy");
+    expect(report.ok, report.errors.join("\n")).toBe(true);
+    expect(readdirSync(former)).toEqual(["note"]);
+    expect(readFileSync(join(former, "note", "SKILL.md"), "utf8")).toBe(skillMd("note"));
+  });
+
+  it("puts a moved-aside former Grok copy back while Grok still needs it there", async () => {
+    const { m, former } = await stoppedMidRemoval();
+    // A folder of the user's own blocks the replacement, so the former copy is the one in use.
+    mkdirSync(m.at(".agents/skills/note"), { recursive: true });
+
+    const report = await m.json("sync", "--no-copy");
+    expect(report.errors.join("\n")).not.toContain(".grok");
+    expect(names(former)).toEqual(["note"]);
+    expect(readFileSync(join(former, "note", "SKILL.md"), "utf8")).toBe(skillMd("note"));
+    expect(readdirSync(former).some((name) => name.startsWith(".pruning-"))).toBe(false);
+  });
+
   it("puts back a former copy whose rename was interrupted, and keeps it while migration is blocked", async () => {
     const m = machine();
     const vendor = remote(m, "vendor", skills("skills/", "blocked"));
