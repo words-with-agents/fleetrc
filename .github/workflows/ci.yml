@@ -15,6 +15,10 @@ env:
   # CI makes no commits, so the `vp config` prepare script skips the git hooks.
   VP_GIT_HOOKS: "0"
 
+# Open pull requests run the OS jobs on Linux only: the org's free plan runs 5 macOS jobs at a
+# time, so a full matrix on every PR kept them queued for hours. Pushes to main and release
+# verification still run macOS and Windows.
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -56,14 +60,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
 
-  # Vitest against the built CLI, on Linux, macOS and Windows, with Node 22 and 24.
+  # Vitest against the built CLI, on Linux, macOS and Windows, with Node 22 and 24 (Linux only on PRs).
   test:
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.os == 'windows-latest' && 40 || 15 }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
         node: [22, 24]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     # Bash runs on every GitHub runner; Windows defaults to PowerShell.
     defaults:
       run:
@@ -145,7 +149,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     defaults:
       run:
         shell: bash
@@ -171,6 +175,7 @@ jobs:
   # cmd and PowerShell metacharacters, with and without a %VAR% in it.
   windows-break:
     name: windows-break (node ${{ matrix.node }})
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:
