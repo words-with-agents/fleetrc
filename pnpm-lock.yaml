@@ -166,6 +166,12 @@ importers:
 
   .:
     devDependencies:
+      '@loadsheet/fleet':
+        specifier: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@4a90752
+        version: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@4a90752
+      '@loadsheet/harnesses':
+        specifier: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@4a90752
+        version: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@4a90752(typescript@7.0.2)
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -184,15 +190,9 @@ importers:
       publint:
         specifier: ^0.3.25
         version: 0.3.25
-      skills:
-        specifier: ^1.9.0
-        version: 1.9.0
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
-      tar:
-        specifier: ^7.5.22
-        version: 7.5.23
       tsrs:
         specifier: 0.20.1-ts7.1.0-beta
         version: 0.20.1-ts7.1.0-beta
@@ -389,6 +389,26 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@loadsheet/fleet@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@4a90752':
+    resolution: {integrity: sha512-YujBtXdN5vvjkJJZayBWSBgBhseEXvkDWiqhckRvH1b5z3PkHg/S243o1fZtYjKYorJYp0gxsyFCh1IpKeOkXg==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@4a90752}
+    version: 0.1.7
+    engines: {node: '>=22.20.0'}
+
+  '@loadsheet/harnesses@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@4a90752':
+    resolution: {integrity: sha512-ph45Dja8tveuzixBFo/gpdABOC5RMaPmoAX9nLwNakltTxhfKnKdlN7UumNUDOk7mxkzZZ7lutZpPN1DMe34Qw==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@4a90752}
+    version: 0.1.7
+    engines: {node: '>=22.12.0'}
+
+  '@loadsheet/kit@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@4a90752':
+    resolution: {integrity: sha512-BoA60XRkA/1h1U9KACvrmb5K/MA/53k9auDFuc2HkPNjzd6oiCMqL1EUNAhb1CxJlf1Mq2TQZ9BqeuvBpjQ79g==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@4a90752}
+    version: 0.1.7
+    engines: {node: '>=22.12.0'}
+
+  '@loadsheet/schema@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@4a90752':
+    resolution: {integrity: sha512-hRL5xNUCCRrRDMCAJXYw3sQKmgOI7Jzu/YNl6dHkdatDACS/Xc5aW82GgIj2RrYOsYMA4o9a9NuXEPfql2qSUw==, tarball: https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@4a90752}
+    version: 0.1.7
+    engines: {node: '>=22.12.0'}
 
   '@oxc-project/runtime@0.158.0':
     resolution: {integrity: sha512-OYWBlK/wnZHyol5jkvBJadD8KTR6DJfFDRClqrU6kBDQKHd4bXNZALg3qfXk0aFl6F5loSxMT24EZurNWE4MKQ==}
@@ -1441,6 +1461,22 @@ packages:
     resolution: {integrity: sha512-lkukzdoGngZHJZXxW4S/E4Fp9ghTDlyZXrQGRNoJ/LXvDKcXUTq2sg5yQe74po7Voea6n/IN09+wE/QvJMiifA==}
     engines: {node: '>=18'}
 
+  tinyaml@0.1.2:
+    resolution: {integrity: sha512-l+JA0Eey+lm+qMOcatBnfnUYnI6UtkiL+4HV0Ixk4jPiUu50q9I1/JAP7N6lUTCwNX9bq5bzoOQLqYHGKvtg8Q==}
+    engines: {node: '>=22.12.0'}
+    hasBin: true
+    peerDependencies:
+      eslint: '>=9.15.0'
+      vite-doctor: '>=0.1.1'
+      yaml-eslint-parser: '>=2.0.0'
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+      vite-doctor:
+        optional: true
+      yaml-eslint-parser:
+        optional: true
+
   tinybench@6.2.3:
     resolution: {integrity: sha512-Al01C2JIBnO2CXCAPbpAl6sUiOZHeThGtHYNTa51JRw9PyWOCdr+9Ong05R4qg/Sk3+H645E8ov1h2c58ityNw==}
     engines: {node: '>=20.0.0'}
@@ -1572,10 +1608,12 @@ packages:
   yuku-core@0.19.0:
     resolution: {integrity: sha512-kYK9e1XdfirNhkipzW0wmMcSWcVF/CWnuugodfVYRCUwvoBefweL9HzB96OiKEhsx78V5WbUxbJqlizMX869Qg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-parser@0.19.0:
     resolution: {integrity: sha512-XrBh9ZiQK5mJVRxZBAvD6LwRyAYrK3MFtH3+onyuxFL5hFD44EC3QOmIC1FjTj6H2MMwq46/NAI+NZxLZPZgxg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
 snapshots:
 
@@ -1681,6 +1719,36 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@loadsheet/fleet@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@4a90752':
+    dependencies:
+      jsonc-parser: 3.3.1
+      skills: 1.9.0
+      smol-toml: 1.9.1
+      tar: 7.5.23
+
+  '@loadsheet/harnesses@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@4a90752(typescript@7.0.2)':
+    dependencies:
+      '@loadsheet/kit': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@4a90752(typescript@7.0.2)
+      '@loadsheet/schema': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@4a90752(typescript@7.0.2)
+      tinyaml: 0.1.2
+    transitivePeerDependencies:
+      - eslint
+      - typescript
+      - vite-doctor
+      - yaml-eslint-parser
+
+  '@loadsheet/kit@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/kit@4a90752(typescript@7.0.2)':
+    dependencies:
+      '@loadsheet/schema': https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@4a90752(typescript@7.0.2)
+    transitivePeerDependencies:
+      - typescript
+
+  '@loadsheet/schema@https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/schema@4a90752(typescript@7.0.2)':
+    dependencies:
+      valibot: 1.5.0(typescript@7.0.2)
+    transitivePeerDependencies:
+      - typescript
 
   '@oxc-project/runtime@0.158.0': {}
 
@@ -2402,6 +2470,8 @@ snapshots:
       minipass: 7.1.3
       minizlib: 3.1.0
       yallist: 5.0.0
+
+  tinyaml@0.1.2: {}
 
   tinybench@6.2.3: {}
 
