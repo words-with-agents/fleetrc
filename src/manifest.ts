@@ -19,10 +19,13 @@ import {
   ITEM_KINDS,
   type Plan,
   type PlanRoot,
+  rewriteUrl,
   type Source,
   type SourceCommon,
   teamGitProblem,
   teamUrlProblem,
+  type UrlRewrite,
+  urlRewrites,
   type VendoredSource,
 } from "@loadsheet/fleet/sync";
 import {
@@ -526,7 +529,7 @@ export async function recordConfiguredFleet(
   }
   if (configured === undefined) return;
   if (
-    sameManifest(spec, configured) ||
+    (await sameManifestHere(spec, configured, signal)) ||
     (!remoteManifest(spec) &&
       !remoteManifest(configured) &&
       (await locateManifest(configured, { offline: true, readOnly: true })
@@ -723,14 +726,23 @@ export async function tailnetManifestSpec(): Promise<
  * `docs.git`. `owner/repo`, `github:`, an https link and `git@github.com:` are one repository on
  * GitHub, as are their GitLab forms; on another host an scp-style `host:path` and a URL path may
  * differ, so they don't match. When in doubt, two specs are not the same.
+ *
+ * `rules` are the `insteadOf` rules of the machine that fetches them: each repository is compared
+ * as git rewrites it there, so an alias and the URL it stands for match, and two spellings of one
+ * address that a rule sends to different servers do not.
  */
-export function sameManifest(a: string, b: string): boolean {
+export function sameManifest(a: string, b: string, rules: readonly UrlRewrite[] = []): boolean {
   if (a === b) return true;
   const [x, y] = [remoteManifest(a), remoteManifest(b)];
   if (!x || !y) return false;
-  const [rx, ry] = [repoIdentity(x.repo), repoIdentity(y.repo)];
+  const [rx, ry] = [repoIdentity(x.repo, rules), repoIdentity(y.repo, rules)];
   const file = (path: string) => path.replace(/^\/+|\/+$/g, "");
   return rx !== undefined && rx === ry && file(x.path) === file(y.path) && x.ref === y.ref;
+}
+
+/** `sameManifest` for specs this machine fetches: with the `insteadOf` rules its git applies. */
+export async function sameManifestHere(a: string, b: string, signal?: AbortSignal) {
+  return a === b || sameManifest(a, b, await urlRewrites(undefined, signal));
 }
 
 /** Hosts where an scp-style `host:owner/repo` and `https://host/owner/repo` are one repository. */
@@ -740,16 +752,17 @@ const FORGES = new Set(["github.com", "gitlab.com"]);
  * A repository identity for `sameManifest`. Local bare repositories use their real path. Only
  * known forges normalize repository suffixes or equate different transports.
  */
-function repoIdentity(spec: string): string | undefined {
-  if (isAbsolute(spec)) {
+function repoIdentity(spec: string, rules: readonly UrlRewrite[]): string | undefined {
+  // A rule may send a URL to a folder on this machine.
+  const url = isAbsolute(spec) ? spec : rewriteUrl(gitUrl(spec), rules);
+  if (isAbsolute(url)) {
     try {
       // No scp-style `host:path` or URL below can produce `file://` followed by a path.
-      return isBareRepository(spec) ? `file://${realpathSync.native(spec)}` : undefined;
+      return isBareRepository(url) ? `file://${realpathSync.native(url)}` : undefined;
     } catch {
       return undefined;
     }
   }
-  const url = gitUrl(spec);
   const scheme = url.match(/^(https?|ssh|git|git\+ssh|ssh\+git):\/\/(?:([^@/]*)@)?([^/]+)(\/.*)$/i);
   const scp = scheme ? undefined : url.match(/^(?:([^@/:]+)@)?([^/:]+):(?!\/\/)(.+)$/);
   if (!scheme && !scp) return undefined;

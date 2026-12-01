@@ -13,7 +13,7 @@ import {
   readConfig,
   recordConfiguredFleet,
   remoteManifest,
-  sameManifest,
+  sameManifestHere,
   stagePolicyManifest,
   tailnetManifestSpec,
   writeConfig,
@@ -87,7 +87,7 @@ async function followTailnet(
   if (found.defaultPath) {
     const legacyPath = `${LEGACY_MANIFEST_DIR}/manifest.json`;
     const legacy = `${found.spec.slice(0, -DEFAULT_MANIFEST.length)}${legacyPath}`;
-    if (sameManifest(legacy, spec)) return { spec: found.spec, legacyPath };
+    if (await sameManifestHere(legacy, spec)) return { spec: found.spec, legacyPath };
   }
   return { spec: found.spec };
 }

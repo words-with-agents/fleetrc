@@ -30,6 +30,7 @@ import {
   locateManifest,
   recordConfiguredFleet,
   sameManifest,
+  sameManifestHere,
   writeConfig,
 } from "../src/manifest.ts";
 import { launchers } from "../src/selfinstall.ts";
@@ -1947,6 +1948,45 @@ if (process.env.FAKE_ANSWER === "mismatch") {
       ],
     ])
       expect.soft(sameManifest(a!, b!), `${a} ≠ ${b}`).toBe(false);
+  });
+
+  it("compares two manifest specs as this machine's git rewrites them", async () => {
+    const file = "//.fleetrc/manifest.json";
+    const alias = { to: "https://git.example.com/", from: "work:", push: false };
+    const mirror = { to: "https://mirror.example.com/", from: "https://github.com/", push: false };
+    const [short, full] = [`work:me/x.git${file}`, `https://git.example.com/me/x.git${file}`];
+    expect(sameManifest(short, full)).toBe(false);
+    expect(sameManifest(short, full, [alias])).toBe(true);
+    // Only pushes go elsewhere, so the fetched repository is still another one.
+    expect(sameManifest(short, full, [{ ...alias, push: true }])).toBe(false);
+
+    // One GitHub repository in two spellings, until a rule sends only the https one to a mirror.
+    const [https, ssh] = [`me/skills${file}`, `git@github.com:me/skills.git${file}`];
+    expect(sameManifest(https, ssh)).toBe(true);
+    expect(sameManifest(https, ssh, [mirror])).toBe(false);
+    expect(sameManifest(https, `https://mirror.example.com/me/skills.git${file}`, [mirror])).toBe(
+      true,
+    );
+
+    // The rules come from git's own config, the environment included.
+    vi.stubEnv("GIT_CONFIG_COUNT", "1");
+    vi.stubEnv("GIT_CONFIG_KEY_0", "url.https://git.example.com/.insteadOf");
+    vi.stubEnv("GIT_CONFIG_VALUE_0", "work:");
+    try {
+      expect(await sameManifestHere(short, full)).toBe(true);
+      expect(await sameManifestHere(short, `https://git.example.com/me/y.git${file}`)).toBe(false);
+
+      const m = machine();
+      const config = join(realpathSync(m.root), "xdg-config");
+      vi.stubEnv("XDG_CONFIG_HOME", config);
+      vi.stubEnv("XDG_STATE_HOME", join(realpathSync(m.root), "xdg-state"));
+      mkdirSync(config, { recursive: true });
+      writeConfig({ manifest: short });
+      await recordConfiguredFleet(full, join(config, "unused.json"), ["box"]);
+      expect(recordedHosts(places())).toEqual(["box"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("tells a bare repository on this machine from the same path on an ssh host", () => {
