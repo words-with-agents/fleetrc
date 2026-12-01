@@ -208,10 +208,6 @@ class PartialPruneError extends Error {
   }
 }
 
-/** Whether every file under `dir` is one the record holds, unchanged. Files may be missing. */
-const nothingButRecorded = (places: Places, dir: string, hashes: Hashes) =>
-  Object.entries(hashDir(places, dir)).every(([file, hash]) => hashes[file] === hash);
-
 /**
  * The folder each former copy was moving into when a sync was stopped, by the copy's name, from
  * the record in `file`. Only a name a removal makes is trusted.
@@ -282,7 +278,7 @@ function removeFormerCopy(
 /** Prune former targets without reconciling the entries kept as migration fallbacks. */
 function pruneFormerTarget(
   dir: string,
-  keep: (name: string) => boolean,
+  keep: (name: string, movedAside?: boolean) => boolean,
   dryRun: boolean,
 ): TargetReport {
   const report: TargetReport = {
@@ -315,28 +311,53 @@ function pruneFormerTarget(
       `${tildify(path)} changed since fleetrc made it, so it is not removed`;
     let forgot = false;
     for (const [name, link] of Object.entries(manifest.links)) {
-      if (keep(name)) continue;
       const path = join(dir, name);
       let stagedNow = false;
       try {
-        // A removal an earlier run started: the record names the folder the copy moved into.
-        let finished = false;
         const folder = staged.get(name);
+        const kept = keep(
+          name,
+          folder !== undefined && lstat(join(dir, folder, "copy")) !== undefined,
+        );
+        if (kept && !folder) continue;
+        // A removal an earlier run started: the record names the folder the copy moved into.
         if (folder) {
           const work = join(dir, folder);
           const aside = join(work, "copy");
           if (lstat(aside)) {
-            if (link.hashes && nothingButRecorded(config, aside, link.hashes)) {
-              // Only files the program made are left, so the removal is finished.
-              if (!dryRun) rmSync(aside, { recursive: true, force: true });
-              finished = true;
-            } else if (lstat(path)) {
+            const left = hashDir(config, aside);
+            const hashes = link.hashes ?? {};
+            const onlyRecorded = Object.entries(left).every(([f, hash]) => hashes[f] === hash);
+            const whole = Object.keys(hashes).every((f) => f in left);
+            if (kept && (!whole || lstat(path))) {
+              // The copy is what the agent falls back on, and it cannot go back as it was.
+              report.errors.push(
+                `${tildify(aside)}: incomplete cleanup, and ${name} is still needed in ${tildify(dir)}; ${whole ? `move it back to ${tildify(path)}` : "check the remaining files"}`,
+              );
+              continue;
+            }
+            if (!kept && onlyRecorded) {
+              // Only files the program made are left, so the removal is finished. Whatever has
+              // the name by now was put there since, and stays.
+              if (!dryRun) {
+                rmSync(aside, { recursive: true, force: true });
+                try {
+                  rmdirSync(work);
+                } catch {}
+                delete manifest.links[name];
+                staged.delete(name);
+                forgot = true;
+              }
+              report.removed.push(name);
+              continue;
+            }
+            if (lstat(path)) {
               report.errors.push(
                 `${tildify(aside)}: incomplete cleanup, and ${tildify(path)} is in the way of putting it back; check and remove the remaining files`,
               );
               continue;
             } else if (dryRun) {
-              report.warnings.push(changed(aside));
+              if (!kept) report.warnings.push(changed(aside));
               continue;
             } else renameSync(aside, path);
           }
@@ -348,6 +369,7 @@ function pruneFormerTarget(
             forgot = true;
           }
         }
+        if (kept) continue;
         const current = lstat(path);
         if (current?.isSymbolicLink() && samePath(linkTarget(path), link.target)) {
           if (!dryRun) {
@@ -377,7 +399,7 @@ function pruneFormerTarget(
           else report.removed.push(name);
         } else if (current) {
           report.warnings.push(changed(path));
-        } else if (finished) report.removed.push(name);
+        }
         delete manifest.links[name];
         staged.delete(name);
         forgot = true;
@@ -1001,12 +1023,13 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
       if (!existsSync(join(dir, recordFile(places())))) continue;
       pruned.add(key);
       const next = replacements.get(key);
-      const keep = (name: string) => {
+      // `movedAside`: an earlier sync moved the copy out of its name, where it cannot be usable.
+      const keep = (name: string, movedAside = false) => {
         const wanted = byKey.get(nameKey(name));
         return (
           next !== undefined &&
           wanted !== undefined &&
-          usable(dir, name) &&
+          (movedAside || usable(dir, name)) &&
           [...next].some((target) => !usable(target, wanted.name))
         );
       };
