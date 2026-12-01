@@ -1,4 +1,6 @@
 import {
+  accessSync,
+  constants,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -36,6 +38,7 @@ import {
   lockText,
   lstat,
   recordFile,
+  recoverRenames,
   moveDir,
   nameKey,
   readJsonOrNothing,
@@ -215,7 +218,15 @@ function pruneFormerTarget(
   const config = places();
   const file = join(dir, recordFile(config));
   try {
+    // Removing a copy empties it before the folder refuses to drop the entry, so check first.
+    accessSync(dir, constants.W_OK);
+  } catch (error) {
+    report.errors.push(`${tildify(dir)}: ${errorText(error)}; its former skills were not removed`);
+    return report;
+  }
+  try {
     const manifest = readTargetManifest(config, dir, report.warnings);
+    if (!dryRun) recoverRenames(dir, new Set(Object.keys(manifest.links)));
     let changed = false;
     for (const [name, record] of Object.entries(manifest.links)) {
       if (keep(name)) continue;

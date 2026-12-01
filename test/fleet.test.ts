@@ -1920,6 +1920,16 @@ if (process.env.FAKE_ANSWER === "mismatch") {
       expect.soft(sameManifest(a!, b!), `${a} ≠ ${b}`).toBe(false);
   });
 
+  it("tells a bare repository on this machine from the same path on an ssh host", () => {
+    const m = machine();
+    const bare = join(realpathSync(m.root), "team.git");
+    m.git(m.root, "init", "--quiet", "--bare", bare);
+    const file = "//.fleetrc/manifest.json";
+    expect(sameManifest(bare, `${bare}${file}`)).toBe(true);
+    // `local:/path` is git's scp form: the path on a host named local.
+    expect(sameManifest(`${bare}${file}`, `local:${bare}${file}`)).toBe(false);
+  });
+
   it("a host without node or npx gets one line on what to install", () => {
     const m = machine();
     const bin = join(m.root, "ssh-bin");
