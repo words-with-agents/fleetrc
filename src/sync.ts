@@ -5,8 +5,10 @@ import {
   mkdtempSync,
   readdirSync,
   realpathSync,
+  rmdirSync,
   rmSync,
   statSync,
+  unlinkSync,
 } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -22,10 +24,12 @@ import {
   GlobWorkLimitError,
   hashDir,
   inside,
+  isErrno,
   isRecord,
   isRunning,
   jsonTempWriter,
   linkOnPath,
+  linkTarget,
   linkTargetDir,
   LOCK_MAX_AGE_MS,
   LockHeldError,
@@ -38,6 +42,7 @@ import {
   readLock,
   readTargetManifest,
   resolvedHashes,
+  samePath,
   sameTree,
   splitHookPattern,
   stopAll,
@@ -190,6 +195,69 @@ export async function withSyncLock<T>(command: string, work: () => Promise<T>): 
 
 /** A write of state.json takes well under this, so a temp file this old is no write in progress. */
 const JSON_TEMP_MAX_AGE_MS = 60 * 60_000;
+
+/** Prune former targets without reconciling the entries kept as migration fallbacks. */
+function pruneFormerTarget(
+  dir: string,
+  keep: (name: string) => boolean,
+  dryRun: boolean,
+): TargetReport {
+  const report: TargetReport = {
+    dir,
+    former: true,
+    created: [],
+    replaced: [],
+    removed: [],
+    foreign: [],
+    warnings: [],
+    errors: [],
+  };
+  const config = places();
+  const file = join(dir, recordFile(config));
+  try {
+    const manifest = readTargetManifest(config, dir, report.warnings);
+    let changed = false;
+    for (const [name, record] of Object.entries(manifest.links)) {
+      if (keep(name)) continue;
+      const path = join(dir, name);
+      try {
+        const current = lstat(path);
+        if (current?.isSymbolicLink() && samePath(linkTarget(path), record.target)) {
+          if (!dryRun) {
+            try {
+              unlinkSync(path);
+            } catch (error) {
+              if (!isErrno(error, "EPERM", "EISDIR")) throw error;
+              rmdirSync(path);
+            }
+          }
+          report.removed.push(name);
+        } else if (
+          current?.isDirectory() &&
+          record.kind === "copy" &&
+          record.hashes &&
+          sameTree(hashDir(config, path), record.hashes)
+        ) {
+          if (!dryRun) rmSync(path, { recursive: true, force: true });
+          report.removed.push(name);
+        } else if (current) {
+          report.warnings.push(`${tildify(path)} changed since fleetrc made it, so it is not removed`);
+        }
+        delete manifest.links[name];
+        changed = true;
+      } catch (error) {
+        report.errors.push(`${tildify(path)}: ${errorText(error)}`);
+      }
+    }
+    if (!dryRun) {
+      if (Object.keys(manifest.links).length === 0) rmSync(file, { force: true });
+      else if (changed) writeJson(file, manifest);
+    }
+  } catch (error) {
+    report.errors.push(`${tildify(file)}: ${errorText(error)}`);
+  }
+  return report;
+}
 
 /**
  * Deletes the temporary files a killed sync left while it wrote state.json or last-run.json
@@ -779,25 +847,16 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
       if (!lstat(dir)?.isDirectory() || current.has(real(dir))) continue;
       if (!existsSync(join(dir, recordFile(places())))) continue;
       const next = replacements.get(dir);
-      const retained: DesiredLink[] = [];
-      if (next) {
-        for (const [name, record] of Object.entries(readTargetManifest(places(), dir).links)) {
-          const wanted = byKey.get(nameKey(name));
-          if (
-            !wanted ||
-            !usable(dir, name) ||
-            [...next].every((target) => usable(target, wanted.name))
-          )
-            continue;
-          const { target, source, root } = record;
-          retained.push({ name, target, source, ...(root ? { root } : {}) });
-        }
-      }
-      const former = linkInto(dir, retained);
-      former.former = true;
-      targetReports.push(former);
-      if (!dryRun && Object.keys(readTargetManifest(places(), dir).links).length === 0)
-        rmSync(join(dir, recordFile(places())), { force: true });
+      const keep = (name: string) => {
+        const wanted = byKey.get(nameKey(name));
+        return (
+          next !== undefined &&
+          wanted !== undefined &&
+          usable(dir, name) &&
+          [...next].some((target) => !usable(target, wanted.name))
+        );
+      };
+      targetReports.push(pruneFormerTarget(dir, keep, dryRun));
     }
 
     doing = "linking files into agent folders";

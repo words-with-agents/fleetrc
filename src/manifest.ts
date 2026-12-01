@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { isIPv4 } from "node:net";
 import { hostname, networkInterfaces, tmpdir } from "node:os";
-import { basename, dirname, join, normalize, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { distance } from "fastest-levenshtein";
 import { getSupportedAgents } from "skills";
 import {
@@ -801,10 +801,17 @@ export async function recordConfiguredFleet(spec: string, file: string, fleet: r
 const FORGES = new Set(["github.com", "gitlab.com"]);
 
 /**
- * A repository identity for `sameManifest`. Only known forges normalize repository suffixes or
- * equate different transports. Elsewhere the account, transport and exact path matter.
+ * A repository identity for `sameManifest`. Local bare repositories use their real path. Only
+ * known forges normalize repository suffixes or equate different transports.
  */
 function repoIdentity(spec: string): string | undefined {
+  if (isAbsolute(spec)) {
+    try {
+      return isBareRepository(spec) ? `local:${realpathSync.native(spec)}` : undefined;
+    } catch {
+      return undefined;
+    }
+  }
   const url = gitUrl(spec);
   const scheme = url.match(/^(https?|ssh|git|git\+ssh|ssh\+git):\/\/(?:([^@/]*)@)?([^/]+)(\/.*)$/i);
   const scp = scheme ? undefined : url.match(/^(?:([^@/:]+)@)?([^/:]+):(?!\/\/)(.+)$/);
