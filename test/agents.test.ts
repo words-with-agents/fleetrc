@@ -142,6 +142,34 @@ describe("agents", () => {
     expect(existsSync(m.at(".claude/skills/blocked"))).toBe(false);
   });
 
+  it("keeps a skill in the shared folder that a link in another agent's parent folder also reaches", async () => {
+    const m = machine();
+    const vendor = remote(m, "vendor", skills("skills/", "blocked", "moved"));
+    const sources = [{ id: "vendor", git: vendor.url }];
+    rmSync(m.at(".config/opencode"), { recursive: true, force: true });
+    mkdirSync(m.at(".agents/skills"), { recursive: true });
+    mkdirSync(m.at(".config"), { recursive: true });
+    symlinkSync(m.at(".agents"), m.at(".config/opencode"), isWindows ? "junction" : "dir");
+    const manifest = m.manifest({ agents: ["codex", "gemini-cli"], sources });
+    const init = await m.run("init", manifest, "--no-hooks");
+    expect(init.code, init.stderr).toBe(0);
+    expect(names(m.at(".agents/skills"))).toEqual(["blocked", "moved"]);
+    const blocked = m.at(".gemini/skills/blocked");
+    mkdirSync(blocked, { recursive: true });
+
+    m.manifest({ agents: ["gemini-cli"], sources });
+    await m.json("sync");
+    expect(existsSync(m.at(".agents/skills/blocked/SKILL.md"))).toBe(true);
+    expect(existsSync(m.at(".agents/skills/moved"))).toBe(false);
+    expect(existsSync(m.at(".gemini/skills/moved/SKILL.md"))).toBe(true);
+
+    rmSync(blocked, { recursive: true });
+    const retried = await m.json("sync");
+    expect(retried.ok, retried.errors.join("\n")).toBe(true);
+    expect(existsSync(m.at(".gemini/skills/blocked/SKILL.md"))).toBe(true);
+    expect(existsSync(m.at(".agents/skills/blocked"))).toBe(false);
+  });
+
   it.each(["link", "repointed link", "copy"])(
     "keeps Grok's former %s while migration is blocked",
     async (kind) => {

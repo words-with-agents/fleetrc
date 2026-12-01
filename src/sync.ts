@@ -831,7 +831,15 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
       return process.platform === "win32" ? path.toLowerCase() : path;
     };
     const current = new Set(targets.map((target) => real(target.dir)));
-    const replacements = skillReplacementDirs(targets);
+    // Two spellings of one folder (a link in a parent folder) are one former folder, pruned once
+    // with every replacement either spelling has.
+    const replacements = new Map<string, Set<string>>();
+    for (const [dir, next] of skillReplacementDirs(targets)) {
+      const known = replacements.get(real(dir));
+      if (known) for (const target of next) known.add(target);
+      else replacements.set(real(dir), new Set(next));
+    }
+    const pruned = new Set<string>();
     const previewLinks = new Map(
       dryRun
         ? targetReports.map(({ dir, created, replaced }) => [
@@ -849,9 +857,11 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
       }
     };
     for (const dir of formerTargets(targets)) {
-      if (!lstat(dir)?.isDirectory() || current.has(real(dir))) continue;
+      const key = real(dir);
+      if (!lstat(dir)?.isDirectory() || current.has(key) || pruned.has(key)) continue;
       if (!existsSync(join(dir, recordFile(places())))) continue;
-      const next = replacements.get(dir);
+      pruned.add(key);
+      const next = replacements.get(key);
       const keep = (name: string) => {
         const wanted = byKey.get(nameKey(name));
         return (
