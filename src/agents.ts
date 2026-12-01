@@ -176,13 +176,20 @@ export function formerTargets(targets: readonly AgentTarget[]): string[] {
   return [...knownSkillsDirs()].filter((dir) => !current.has(dir)).sort();
 }
 
+/**
+ * For each folder an agent may have read its skills from before, the targets it reads them from
+ * now. That includes the shared folder for an agent that reads it besides its own: its skills
+ * were there while an agent that owns the shared folder was selected.
+ */
 export function skillReplacementDirs(targets: readonly AgentTarget[]): Map<string, Set<string>> {
   const supported = getSupportedAgents();
+  const shared = sharedSkillsDir();
   const replacements = new Map<string, Set<string>>();
   for (const target of targets) {
-    for (const dir of knownSkillsDirs(
-      supported.filter((agent) => target.agents.includes(agent.id)),
-    )) {
+    const agents = supported.filter((agent) => target.agents.includes(agent.id));
+    const before = knownSkillsDirs(agents);
+    if (agents.some((agent) => readsSharedDir(agent, shared))) before.add(shared);
+    for (const dir of before) {
       if (dir === target.dir) continue;
       const dirs = replacements.get(dir) ?? new Set<string>();
       dirs.add(target.dir);
