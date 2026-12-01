@@ -22,9 +22,16 @@ import {
   resolveFleet,
   unpublished,
 } from "../src/fleet.ts";
-import { shCommand } from "@loadsheet/fleet/hosts";
+import { recordedHosts, recordHosts, shCommand } from "@loadsheet/fleet/hosts";
 import { places } from "../src/paths.ts";
-import { hostManifestSpec, loadManifest, sameManifest } from "../src/manifest.ts";
+import {
+  hostManifestSpec,
+  loadManifest,
+  locateManifest,
+  recordConfiguredFleet,
+  sameManifest,
+  writeConfig,
+} from "../src/manifest.ts";
 import { launchers } from "../src/selfinstall.ts";
 import {
   cli,
@@ -1937,6 +1944,49 @@ if (process.env.FAKE_ANSWER === "mismatch") {
     ])
       expect.soft(sameManifest(a!, b!), `${a} ≠ ${b}`).toBe(false);
   });
+
+  it("tells a bare repository on this machine from the same path on an ssh host", () => {
+    const m = machine();
+    const bare = join(realpathSync(m.root), "team.git");
+    m.git(m.root, "init", "--quiet", "--bare", bare);
+    const file = "//.fleetrc/manifest.json";
+    expect(sameManifest(bare, `${bare}${file}`)).toBe(true);
+    // `local:/path` is git's scp form: the path on a host named local.
+    expect(sameManifest(`${bare}${file}`, `local:${bare}${file}`)).toBe(false);
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "records hosts only for the manifest reached by following links before parent segments",
+    async () => {
+      const m = machine();
+      const config = join(realpathSync(m.root), "xdg-config");
+      vi.stubEnv("XDG_CONFIG_HOME", config);
+      vi.stubEnv("XDG_STATE_HOME", join(realpathSync(m.root), "xdg-state"));
+      try {
+        const configured = join(config, "manifest.json");
+        const alternate = join(config, "nested", "manifest.json");
+        const target = join(config, "nested", "sub");
+        const alias = join(config, "alias");
+        mkdirSync(target, { recursive: true });
+        symlinkSync(target, alias);
+        writeFileSync(configured, "{}");
+        writeFileSync(alternate, "{}");
+        writeConfig({ manifest: configured });
+        recordHosts(places(), ["box"]);
+
+        // The system follows the link first, so `alias/..` is `nested`, not the config folder.
+        const throughAlias = `${alias}/../manifest.json`;
+        await recordConfiguredFleet(throughAlias, await locateManifest(throughAlias), ["other"]);
+        expect(recordedHosts(places())).toEqual(["box"]);
+
+        writeConfig({ manifest: throughAlias });
+        await recordConfiguredFleet(alternate, await locateManifest(alternate), ["other", "extra"]);
+        expect(recordedHosts(places())).toEqual(["other", "extra"]);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
 
   it("a host without node or npx gets one line on what to install", () => {
     const m = machine();

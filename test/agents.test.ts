@@ -2,13 +2,16 @@
 // Goose, Amp) against the folders fleetrc links. Each case states what a user should get; they
 // fail until the matching fix lands.
 import {
+  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
   readdirSync,
+  renameSync,
   rmSync,
   symlinkSync,
   unlinkSync,
+  readFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
@@ -210,6 +213,173 @@ describe("agents", () => {
       expect(retried.ok, retried.errors.join("\n")).toBe(true);
       expect(existsSync(m.at(".agents/skills/blocked/SKILL.md"))).toBe(true);
       expect(existsSync(former)).toBe(kind === "repointed link");
+    },
+  );
+
+  it.skipIf(isWindows || process.getuid?.() === 0)(
+    "leaves a copy in Grok's former folder while the folder is read-only, and removes it after",
+    async () => {
+      const m = machine();
+      const vendor = remote(m, "vendor", skills("skills/", "moved"));
+      const sources = [{ id: "vendor", git: vendor.url }];
+      const manifest = m.manifest({ agents: ["grok"], sources });
+      const init = await m.run("init", manifest, "--no-hooks", "--copy");
+      expect(init.code, init.stderr).toBe(0);
+      const former = m.at(".grok/skills");
+      const record = readdirSync(former).find((name) => name.startsWith("."))!;
+      const recorded = read(join(former, record));
+
+      m.manifest({ agents: ["codex", "grok"], sources });
+      chmodSync(former, 0o555);
+      try {
+        const blocked = await m.json("sync", "--no-copy");
+        expect(blocked.ok).toBe(false);
+        expect(blocked.errors.join("\n")).toContain(".grok/skills");
+        // The copy's own folder is writable, so removing it would empty it and then fail.
+        expect(read(join(former, "moved", "SKILL.md"))).toBe(skillMd("moved"));
+        expect(read(join(former, record))).toBe(recorded);
+      } finally {
+        chmodSync(former, 0o755);
+      }
+
+      const retried = await m.json("sync");
+      expect(retried.ok, retried.errors.join("\n")).toBe(true);
+      expect(names(former)).toEqual([]);
+      expect(existsSync(join(former, record))).toBe(false);
+    },
+  );
+
+  it.skipIf(isWindows || process.getuid?.() === 0)(
+    "reports no error for Grok's read-only former folder whose only skill stays",
+    async () => {
+      const m = machine();
+      const vendor = remote(m, "vendor", skills("skills/", "blocked"));
+      const sources = [{ id: "vendor", git: vendor.url }];
+      const manifest = m.manifest({ agents: ["grok"], sources });
+      const init = await m.run("init", manifest, "--no-hooks", "--copy");
+      expect(init.code, init.stderr).toBe(0);
+      const former = m.at(".grok/skills");
+      mkdirSync(m.at(".agents/skills/blocked"), { recursive: true });
+
+      m.manifest({ agents: ["codex", "grok"], sources });
+      chmodSync(former, 0o555);
+      try {
+        for (const flag of ["--dry-run", "--no-copy"]) {
+          const report = await m.json("sync", flag);
+          expect(report.ok, report.errors.join("\n")).toBe(true);
+          expect(read(join(former, "blocked", "SKILL.md"))).toBe(skillMd("blocked"));
+        }
+      } finally {
+        chmodSync(former, 0o755);
+      }
+    },
+  );
+
+  it.skipIf(isWindows || process.getuid?.() === 0)(
+    "puts a former Grok copy it cannot delete back under its name",
+    async () => {
+      const m = machine();
+      const vendor = remote(m, "vendor", skills("skills/", "moved"));
+      const sources = [{ id: "vendor", git: vendor.url }];
+      const manifest = m.manifest({ agents: ["grok"], sources });
+      const init = await m.run("init", manifest, "--no-hooks", "--copy");
+      expect(init.code, init.stderr).toBe(0);
+      const former = m.at(".grok/skills");
+      const record = readdirSync(former).find((name) => name.startsWith("."))!;
+      const recorded = read(join(former, record));
+
+      m.manifest({ agents: ["codex", "grok"], sources });
+      // The folder lets the copy be renamed; the copy does not let its files go.
+      chmodSync(join(former, "moved"), 0o555);
+      try {
+        expect((await m.json("sync", "--no-copy")).ok).toBe(false);
+        expect(readdirSync(former).sort()).toEqual([record, "moved"].sort());
+        expect(read(join(former, "moved", "SKILL.md"))).toBe(skillMd("moved"));
+        expect(read(join(former, record))).toBe(recorded);
+      } finally {
+        chmodSync(join(former, "moved"), 0o755);
+      }
+
+      const retried = await m.json("sync");
+      expect(retried.ok, retried.errors.join("\n")).toBe(true);
+      expect(readdirSync(former)).toEqual([]);
+    },
+  );
+
+  it("removes a former Grok copy whose name is as long as a name can be", async () => {
+    const m = machine();
+    const name = "n".repeat(255);
+    const folder = m.at("mine");
+    writeFiles(folder, { [`skills/${name}/SKILL.md`]: skillMd(name) });
+    const sources = [{ id: "mine", local: folder, skills: "skills/*" }];
+    const manifest = m.manifest({ agents: ["grok"], sources });
+    const init = await m.run("init", manifest, "--no-hooks", "--copy");
+    expect(init.code, init.stdout + init.stderr).toBe(0);
+    expect(names(m.at(".grok/skills"))).toEqual([name]);
+
+    m.manifest({ agents: ["codex", "grok"], sources });
+    const report = await m.json("sync", "--no-copy");
+    expect(report.ok, report.errors.join("\n")).toBe(true);
+    expect(readdirSync(m.at(".grok/skills"))).toEqual([]);
+  });
+
+  it("leaves a folder of the user's alone whatever its name while it removes a former Grok copy", async () => {
+    const m = machine();
+    const folder = m.at("mine");
+    writeFiles(folder, { "skills/note/SKILL.md": skillMd("note") });
+    const sources = [{ id: "mine", local: folder, skills: "skills/*" }];
+    const manifest = m.manifest({ agents: ["grok"], sources });
+    const init = await m.run("init", manifest, "--no-hooks", "--copy");
+    expect(init.code, init.stdout + init.stderr).toBe(0);
+    writeFiles(m.at(".grok/skills"), { ".pruning-/mine.txt": "mine" });
+
+    m.manifest({ agents: ["codex", "grok"], sources });
+    const report = await m.json("sync", "--no-copy");
+    expect(report.ok, report.errors.join("\n")).toBe(true);
+    expect(readdirSync(m.at(".grok/skills"))).toEqual([".pruning-"]);
+    expect(readFileSync(m.at(".grok/skills/.pruning-/mine.txt"), "utf8")).toBe("mine");
+  });
+
+  it("puts back a former copy whose rename was interrupted, and keeps it while migration is blocked", async () => {
+    const m = machine();
+    const vendor = remote(m, "vendor", skills("skills/", "blocked"));
+    const sources = [{ id: "vendor", git: vendor.url }];
+    const manifest = m.manifest({ agents: ["grok"], sources });
+    const init = await m.run("init", manifest, "--no-hooks", "--copy");
+    expect(init.code, init.stderr).toBe(0);
+    const former = m.at(".grok/skills/blocked");
+    const record = readdirSync(m.at(".grok/skills")).find((name) => name.startsWith("."))!;
+    const edited = `${skillMd("blocked")}\nMy own line.\n`;
+    writeFiles(former, { "SKILL.md": edited });
+    // A rename that changes only the name's case goes through this name, and stopped there.
+    renameSync(former, `${former}.2147483647.rename`);
+    mkdirSync(m.at(".agents/skills/blocked"), { recursive: true });
+
+    m.manifest({ agents: ["codex", "grok"], sources });
+    await m.run("sync", "--dry-run");
+    expect(existsSync(former)).toBe(false);
+    await m.json("sync", "--no-copy");
+    expect(read(join(former, "SKILL.md"))).toBe(edited);
+    expect(read(m.at(".grok/skills", record))).toContain('"blocked"');
+  });
+
+  // On Linux and macOS two leading slashes are one root, not a Windows network share.
+  it.skipIf(isWindows)(
+    "resolves an XDG_CONFIG_HOME with two leading slashes and .. as the system does",
+    async () => {
+      const m = machine();
+      const vendor = remote(m, "vendor", skills("skills/", "alpha"));
+      // Read as a share, `//a/b` would be a root that `..` cannot climb out of.
+      const [, a, b, ...rest] = m.root.split("/");
+      m.env.XDG_CONFIG_HOME = `//${a}/${b}/../${[b, ...rest, "expected"].join("/")}`;
+      const manifest = m.manifest({
+        agents: ["opencode"],
+        sources: [{ id: "vendor", git: vendor.url }],
+      });
+      const init = await m.run("init", manifest, "--no-hooks");
+      expect(init.code, init.stderr).toBe(0);
+      expect(names(join(m.root, "expected", "opencode", "skills"))).toEqual(["alpha"]);
+      expect(existsSync(join("/", a!, b!, b!))).toBe(false);
     },
   );
 

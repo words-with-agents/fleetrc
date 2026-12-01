@@ -530,7 +530,8 @@ export async function recordConfiguredFleet(
     (!remoteManifest(spec) &&
       !remoteManifest(configured) &&
       (await locateManifest(configured, { offline: true, readOnly: true })
-        .then((configuredFile) => realpathSync(file) === realpathSync(configuredFile))
+        // The system's own lookup: it follows a link before a `..` after it.
+        .then((configuredFile) => realpathSync.native(file) === realpathSync.native(configuredFile))
         .catch(() => false)))
   ) {
     signal?.throwIfAborted();
@@ -742,7 +743,8 @@ const FORGES = new Set(["github.com", "gitlab.com"]);
 function repoIdentity(spec: string): string | undefined {
   if (isAbsolute(spec)) {
     try {
-      return isBareRepository(spec) ? `local:${realpathSync.native(spec)}` : undefined;
+      // No scp-style `host:path` or URL below can produce `file://` followed by a path.
+      return isBareRepository(spec) ? `file://${realpathSync.native(spec)}` : undefined;
     } catch {
       return undefined;
     }

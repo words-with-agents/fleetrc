@@ -57,8 +57,8 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@loadsheet/fleet": "https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@cb4e14e",
-    "@loadsheet/harnesses": "https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@cb4e14e",
+    "@loadsheet/fleet": "https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/fleet@ac12c61",
+    "@loadsheet/harnesses": "https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@ac12c61",
     "@types/node": "^26.6.6",
     "@vite-hub/schedule": "https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a",
     "cron-schedule": "^6.0.0",
