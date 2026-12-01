@@ -12,7 +12,7 @@ import {
   unlinkSync,
 } from "node:fs";
 import { hostname, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { setImmediate as yieldToWatchdog } from "node:timers/promises";
 import { agentTargets, formerTargets, skillReplacementDirs } from "./agents.ts";
 import {
@@ -200,24 +200,76 @@ export async function withSyncLock<T>(command: string, work: () => Promise<T>): 
 /** A write of state.json takes well under this, so a temp file this old is no write in progress. */
 const JSON_TEMP_MAX_AGE_MS = 60 * 60_000;
 
+class PartialPruneError extends Error {
+  constructor(aside: string, cause: unknown) {
+    super(
+      `incomplete cleanup: what is left is in ${tildify(aside)}, and the next sync finishes removing it (${errorText(cause)})`,
+    );
+  }
+}
+
+/** Whether every file under `dir` is one the record holds, unchanged. Files may be missing. */
+const nothingButRecorded = (places: Places, dir: string, hashes: Hashes) =>
+  Object.entries(hashDir(places, dir)).every(([file, hash]) => hashes[file] === hash);
+
+/**
+ * The folder each former copy was moving into when a sync was stopped, by the copy's name, from
+ * the record in `file`. Only a name a removal makes is trusted.
+ */
+function stagedRemovals(file: string): Map<string, string> {
+  const staged = new Map<string, string>();
+  const raw = readJsonOrNothing(file);
+  const links = isRecord(raw) && isRecord(raw.links) ? raw.links : {};
+  for (const [name, record] of Object.entries(links)) {
+    const folder = isRecord(record) ? record.pruneAside : undefined;
+    if (typeof folder === "string" && /^\.pruning-[a-zA-Z0-9]+$/.test(folder))
+      staged.set(name, folder);
+  }
+  return staged;
+}
+
 /**
  * Deletes the copy at `path` while it still hashes to `hashes`, and says whether it did. The copy
  * is renamed aside whole first, so a folder that refuses leaves it as it was, and a copy that
- * cannot be deleted goes back under its name, where its record still finds it.
+ * cannot be deleted goes back under its name, where its record still finds it. `staging` gets the
+ * name of the folder the copy moves into before it moves, so a run that is stopped halfway leaves
+ * a record of where the copy went.
  */
-function removeFormerCopy(places: Places, path: string, hashes: Hashes): boolean {
+function removeFormerCopy(
+  places: Places,
+  path: string,
+  hashes: Hashes,
+  staging: (folder: string) => void,
+): boolean {
   // A new folder of its own beside the copy: its name is short, whatever the copy's is, and
   // nothing else can be in it.
   const work = mkdtempSync(join(dirname(path), ".pruning-"));
   const aside = join(work, "copy");
+  let whole: number | undefined;
   try {
+    staging(basename(work));
     renameSync(path, aside);
-    const same = sameTree(hashDir(places, aside), hashes);
-    if (same) rmSync(aside, { recursive: true, force: true });
-    else renameSync(aside, path);
+    const entries = new Map();
+    const same = sameTree(hashDir(places, aside, entries), hashes);
+    if (same) {
+      whole = entries.size;
+      rmSync(aside, { recursive: true, force: true });
+    } else renameSync(aside, path);
     return same;
   } catch (error) {
-    if (lstat(aside) && !lstat(path)) renameSync(aside, path);
+    if (lstat(aside)) {
+      try {
+        // A copy that lost a file or a folder does not go back: an agent would read half a skill.
+        const entries = new Map();
+        const intact =
+          whole === undefined ||
+          (sameTree(hashDir(places, aside, entries), hashes) && entries.size === whole);
+        if (!intact || lstat(path)) throw error;
+        renameSync(aside, path);
+      } catch {
+        throw new PartialPruneError(aside, error);
+      }
+    }
     throw error;
   } finally {
     // Only while it is empty: a copy that could not go back stays in it.
@@ -247,16 +299,57 @@ function pruneFormerTarget(
   const file = join(dir, recordFile(config));
   try {
     const manifest = readTargetManifest(config, dir, report.warnings);
+    const staged = stagedRemovals(file);
+    // The record with the folder each unfinished removal moved its copy into.
+    const record = () => ({
+      ...manifest,
+      links: Object.fromEntries(
+        Object.entries(manifest.links).map(([name, link]) => [
+          name,
+          staged.has(name) ? { ...link, pruneAside: staged.get(name) } : link,
+        ]),
+      ),
+    });
     if (!dryRun) recoverRenames(dir, new Set(Object.keys(manifest.links)));
     const changed = (path: string) =>
       `${tildify(path)} changed since fleetrc made it, so it is not removed`;
     let forgot = false;
-    for (const [name, record] of Object.entries(manifest.links)) {
+    for (const [name, link] of Object.entries(manifest.links)) {
       if (keep(name)) continue;
       const path = join(dir, name);
+      let stagedNow = false;
       try {
+        // A removal an earlier run started: the record names the folder the copy moved into.
+        let finished = false;
+        const folder = staged.get(name);
+        if (folder) {
+          const work = join(dir, folder);
+          const aside = join(work, "copy");
+          if (lstat(aside)) {
+            if (link.hashes && nothingButRecorded(config, aside, link.hashes)) {
+              // Only files the program made are left, so the removal is finished.
+              if (!dryRun) rmSync(aside, { recursive: true, force: true });
+              finished = true;
+            } else if (lstat(path)) {
+              report.errors.push(
+                `${tildify(aside)}: incomplete cleanup, and ${tildify(path)} is in the way of putting it back; check and remove the remaining files`,
+              );
+              continue;
+            } else if (dryRun) {
+              report.warnings.push(changed(aside));
+              continue;
+            } else renameSync(aside, path);
+          }
+          if (!dryRun) {
+            try {
+              rmdirSync(work);
+            } catch {}
+            staged.delete(name);
+            forgot = true;
+          }
+        }
         const current = lstat(path);
-        if (current?.isSymbolicLink() && samePath(linkTarget(path), record.target)) {
+        if (current?.isSymbolicLink() && samePath(linkTarget(path), link.target)) {
           if (!dryRun) {
             try {
               unlinkSync(path);
@@ -268,26 +361,38 @@ function pruneFormerTarget(
           report.removed.push(name);
         } else if (
           current?.isDirectory() &&
-          record.kind === "copy" &&
-          record.hashes &&
-          sameTree(hashDir(config, path), record.hashes)
+          link.kind === "copy" &&
+          link.hashes &&
+          sameTree(hashDir(config, path), link.hashes)
         ) {
           // Renamed aside whole before anything in it goes: a folder that refuses keeps the copy.
-          if (!dryRun && !removeFormerCopy(config, path, record.hashes))
+          // The record says where it goes first, so a run stopped halfway is finished by the next.
+          const staging = (folder: string) => {
+            staged.set(name, folder);
+            stagedNow = true;
+            writeJson(file, record());
+          };
+          if (!dryRun && !removeFormerCopy(config, path, link.hashes, staging))
             report.warnings.push(changed(path));
           else report.removed.push(name);
         } else if (current) {
           report.warnings.push(changed(path));
-        }
+        } else if (finished) report.removed.push(name);
         delete manifest.links[name];
+        staged.delete(name);
         forgot = true;
       } catch (error) {
+        // The copy is back under its name unless the cleanup is incomplete.
+        if (stagedNow && !(error instanceof PartialPruneError)) {
+          staged.delete(name);
+          forgot = true;
+        }
         report.errors.push(`${tildify(path)}: ${errorText(error)}`);
       }
     }
     if (!dryRun) {
       if (Object.keys(manifest.links).length === 0) rmSync(file, { force: true });
-      else if (forgot) writeJson(file, manifest);
+      else if (forgot) writeJson(file, record());
     }
   } catch (error) {
     report.errors.push(`${tildify(file)}: ${errorText(error)}`);
