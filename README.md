@@ -171,6 +171,8 @@ fleetrc is at 0.1.0, so expect changes before 1.0. `hub` currently receives sync
 
 **Develop.** Run `pnpm install` and `pnpm ready` to format, build, check and test.
 
+The core lives in `@loadsheet/fleet`, from the [loadsheet](https://github.com/words-with-agents/loadsheet) repository, and is bundled into `dist/` at build time: reading and writing files, the MCP server and hook definitions, ssh hosts, and the sync engine with `skills`. This repository keeps the manifest format, `config.json` and the CLI in `src/`. A change to the engine is made in loadsheet first, released, then picked up here by updating `@loadsheet/fleet`.
+
 ## License
 
 [MIT](https://github.com/words-with-agents/fleetrc/blob/main/LICENSE)

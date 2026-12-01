@@ -29,10 +29,29 @@ describe("packed tarball", () => {
       readdirSync(join(project, "node_modules")).filter((name) => !name.startsWith(".")),
     ).toEqual(["fleetrc"]);
 
-    // The agent locations table is bundled in, not imported at run time.
+    // The core (@loadsheet/fleet) and the agent locations table are bundled in, types too: no
+    // file imports them at run time, statically or with import().
     const dist = join(project, "node_modules", "fleetrc", "dist");
-    for (const file of readdirSync(dist).filter((name) => /\.m?[jt]s$/.test(name)))
-      expect(readFileSync(join(dist, file), "utf8"), file).not.toContain("@loadsheet");
+    const specifiers = readdirSync(dist)
+      .filter((name) => /\.m?[jt]s$/.test(name))
+      .flatMap((file) =>
+        [
+          ...readFileSync(join(dist, file), "utf8").matchAll(
+            /(?:\bfrom|\bimport|\brequire)\s*\(?\s*(["'`])([^"'`]+)\1/g,
+          ),
+        ].map((match) => `${file}: ${match[2]}`),
+      );
+    expect(specifiers.length).toBeGreaterThan(0);
+    expect(specifiers.filter((found) => found.includes(": @loadsheet/"))).toEqual([]);
+    // `skills` comes in @loadsheet/fleet's sync entry, and fleetrc imports it only from there: its
+    // agent table is in the build once.
+    const agentTable = readdirSync(dist)
+      .filter((file) => file.endsWith(".mjs"))
+      .filter((file) =>
+        readFileSync(join(dist, file), "utf8").includes('displayName: "Claude Code"'),
+      );
+    expect(readdirSync(join(dist, "third-party")).sort()).toEqual(["nostics", "skills", "yaml"]);
+    expect(agentTable).toHaveLength(1);
 
     const npx = (...args: string[]) => npm(project, "exec", "--offline", "--", "fleetrc", ...args);
     expect(npx("--version").trim()).toBe(version);

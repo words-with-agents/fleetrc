@@ -5,20 +5,15 @@ import { spawn } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
+  statSync,
+  readFileSync,
   rmSync,
   symlinkSync,
-  utimesSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, describe, expect, it } from "vite-plus/test";
-import { jsonTemp } from "../src/fs.ts";
-import { whereabouts } from "../src/process.ts";
-import { LockHeldError, takeLock } from "../src/lock.ts";
-import { sweepJsonTemps } from "../src/sync.ts";
+import { describe, expect, it } from "vite-plus/test";
 import {
   cli,
   http,
@@ -40,127 +35,6 @@ async function init(m: Machine, manifest: string, ...args: string[]) {
   expect(run.code, run.stdout + run.stderr).toBe(0);
   return run;
 }
-
-describe("R7-3. a sync lock taken on another machine or in another container", () => {
-  let dir: string;
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
-  const lockFile = () => {
-    dir = mkdtempSync(join(tmpdir(), "fleetrc-lock-"));
-    return join(dir, "sync.lock");
-  };
-  const mine = () => JSON.stringify({ pid: process.pid, at: Date.now() });
-  // A pid that runs nothing here: what another machine's sync looks like from this one.
-  const elsewherePid = 2 ** 22 - 3;
-
-  it("is held while its pid runs nothing here, and the error names the machine", () => {
-    const file = lockFile();
-    const here = whereabouts();
-    writeFileSync(
-      file,
-      JSON.stringify({
-        pid: elsewherePid,
-        started: Date.now(),
-        at: Date.now(),
-        host: "laptop",
-        boot: "b",
-        uptime: 1,
-      }),
-    );
-    expect(here.host).not.toBe("laptop");
-    expect(() => takeLock(file, mine())).toThrow(`(pid ${elsewherePid} on laptop)`);
-  });
-
-  it.runIf(process.platform === "linux")(
-    "is held when the same host name runs it in another pid namespace (a container)",
-    () => {
-      const file = lockFile();
-      const here = whereabouts();
-      writeFileSync(
-        file,
-        JSON.stringify({
-          pid: elsewherePid,
-          started: Date.now(),
-          at: Date.now(),
-          ...here,
-          ns: "pid:[1]",
-        }),
-      );
-      expect(() => takeLock(file, mine())).toThrow(LockHeldError);
-    },
-  );
-
-  it("is broken once it is more than two hours old", () => {
-    const file = lockFile();
-    writeFileSync(
-      file,
-      JSON.stringify({
-        pid: elsewherePid,
-        at: Date.now() - 3 * 3_600_000,
-        host: "laptop",
-        boot: "b",
-        uptime: 1,
-      }),
-    );
-    expect(takeLock(file, mine())).toContain("on laptop took it more than two hours ago");
-  });
-
-  it.runIf(process.platform === "linux")(
-    "on this machine, a lock from before a restart is broken",
-    () => {
-      const file = lockFile();
-      const here = whereabouts();
-      writeFileSync(
-        file,
-        JSON.stringify({
-          pid: process.ppid,
-          started: 0,
-          at: Date.now(),
-          ...here,
-          boot: "an-earlier-boot",
-        }),
-      );
-      expect(takeLock(file, mine())).toContain("the machine restarted");
-    },
-  );
-});
-
-describe("temporary files of state.json on a HOME other machines share", () => {
-  it("go when this host wrote them and their process is gone, or when they are over an hour old", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "fleetrc-temps-"));
-    try {
-      const gone = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
-      await new Promise((done) => gone.on("exit", done));
-      const state = join(dir, "state.json");
-      const file = (name: string, hoursOld = 0) => {
-        const path = join(dir, name);
-        writeFileSync(path, "{");
-        const at = new Date(Date.now() - hoursOld * 3_600_000);
-        utimesSync(path, at, at);
-        return path;
-      };
-      const base = (path: string) => path.slice(dir.length + 1);
-      const mineDead = file(base(jsonTemp(state, gone.pid!)));
-      const mineRunning = file(base(jsonTemp(state, process.ppid)));
-      // Another machine's write in progress: its pid means nothing here.
-      const otherHost = file(`state.json.laptop.${gone.pid}.0123456789ab.tmp`);
-      const otherHostOld = file(`last-run.json.laptop.${gone.pid}.0123456789ab.tmp`, 2);
-      // Written by an older fleetrc, which named no host.
-      const unknown = file(`state.json.${gone.pid}.0123456789ab.tmp`);
-      const unknownOld = file(`state.json.${gone.pid}.tmp`, 2);
-      const unrelated = file("notes.json.tmp", 2);
-      sweepJsonTemps(dir);
-      expect(existsSync(mineDead)).toBe(false);
-      expect(existsSync(mineRunning)).toBe(true);
-      expect(existsSync(otherHost)).toBe(true);
-      expect(existsSync(otherHostOld)).toBe(false);
-      expect(existsSync(unknown)).toBe(true);
-      expect(existsSync(unknownOld)).toBe(false);
-      expect(existsSync(unrelated)).toBe(true);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-});
 
 describe("R7-5. a sync that never ends", () => {
   it.skipIf(isWindows)(
@@ -214,7 +88,19 @@ describe("R7-5. a sync that never ends", () => {
           );
           const hook = Number(read(pidFile));
           await new Promise((done) => setTimeout(done, 300));
-          expect(() => process.kill(hook, 0)).toThrow();
+          const stillRunning = () => {
+            try {
+              process.kill(hook, 0);
+              if (process.platform !== "linux") return true;
+              const status = readFileSync(`/proc/${hook}/stat`, "utf8");
+              return status.slice(status.lastIndexOf(")") + 2, status.lastIndexOf(")") + 3) !== "Z";
+            } catch (error) {
+              if (["ENOENT", "ESRCH"].includes((error as NodeJS.ErrnoException).code ?? ""))
+                return false;
+              throw error;
+            }
+          };
+          expect(stillRunning()).toBe(false);
           return;
         }
         throw new Error("no sync reached its hooks within 45 s");
@@ -390,15 +276,35 @@ describe("R7-22. self-install under a running build", () => {
     const dist = dirname(cli);
     const dir = join(m.root, "build-b");
     mkdirSync(dir);
-    const chunks = readdirSync(dist).filter((name) => name !== "cli.mjs");
+    // dist also holds the third-party notices, in a folder a running build never reads.
+    const files = readdirSync(dist, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name);
+    const chunks = files.filter((name) => name !== "cli.mjs");
     // The entry and the chunks import chunks by name.
-    for (const name of readdirSync(dist)) {
+    for (const name of files) {
       let text = read(join(dist, name));
       for (const chunk of chunks) text = text.replaceAll(chunk, chunk.replace(/\.mjs$/, "-b.mjs"));
       writeFileSync(join(dir, name === "cli.mjs" ? name : name.replace(/\.mjs$/, "-b.mjs")), text);
     }
     return join(dir, "cli.mjs");
   }
+
+  it("copies the third-party notices with the build, and leaves an unchanged copy alone", async () => {
+    const m = machine();
+    expect((await node(m, cli, "self-install")).code).toBe(0);
+    const app = join(m.stateDir, "app");
+    const id = /^import "\.\/([0-9a-f]{12})\/cli\.mjs";$/m.exec(read(join(app, "cli.mjs")))?.[1];
+    const notices = join(app, id!, "third-party");
+    expect(readdirSync(notices).sort()).toEqual(
+      readdirSync(join(dirname(cli), "third-party")).sort(),
+    );
+    expect(readdirSync(join(notices, "yaml")).length).toBeGreaterThan(0);
+
+    const before = statSync(join(app, id!)).ino;
+    expect((await node(m, cli, "self-install")).code).toBe(0);
+    expect(statSync(join(app, id!)).ino).toBe(before);
+  });
 
   it("runs started from the installed copy keep working while builds replace each other", async () => {
     const m = machine();

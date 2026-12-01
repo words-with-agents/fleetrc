@@ -9,24 +9,27 @@ import {
   promptOnlyHooks,
 } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
-import { conflictLines } from "./edits.ts";
-import { exec, git } from "./exec.ts";
-import { isErrno, isRecord, lstat, readJsonOrNothing, sha256 } from "./fs.ts";
-import { CLAUDE_PLUGIN_NAME } from "./hookdefs.ts";
-import { gitUrl, NO_GIT_REDIRECTS } from "./gitcache.ts";
-import { linkTarget, samePath } from "./linker.ts";
+import { conflictLines, loadState, type State, teamGitProblem } from "@loadsheet/fleet/sync";
 import {
-  loadManifest,
-  readConfig,
-  remoteManifest,
-  type Source,
-  teamGitProblem,
-  updateConfig,
-} from "./manifest.ts";
-import { claudeHome, paths, tildify } from "./paths.ts";
+  exec,
+  git,
+  gitUrl,
+  isErrno,
+  isRecord,
+  linkTarget,
+  lstat,
+  NO_GIT_REDIRECTS,
+  readJsonOrNothing,
+  samePath,
+  sha256,
+  tildify,
+} from "@loadsheet/fleet/io";
+import { claudePluginName } from "@loadsheet/fleet/definitions";
+import { loadManifest, readConfig, remoteManifest, type Source, updateConfig } from "./manifest.ts";
+import { claudeHome, paths, places } from "./paths.ts";
+import { cliName } from "./name.ts";
 import { installedBuild, installedCli, launcherNode, launcherPath } from "./selfinstall.ts";
-import { loadState, type State } from "./state.ts";
-import { manifestSpec } from "./sync.ts";
+import { manifestSpec } from "./run-sync.ts";
 import {
   formatTimerStatus,
   machineTimeZone,
@@ -323,7 +326,7 @@ export async function doctor(manifest?: string): Promise<Check[]> {
 
   let spec: string;
   try {
-    spec = manifestSpec(manifest);
+    spec = manifestSpec(places(), manifest, cliName());
   } catch (error) {
     checks.push({ name: "manifest", ok: false, detail: (error as Error).message });
     return checks;
@@ -414,14 +417,14 @@ export async function doctor(manifest?: string): Promise<Check[]> {
         ]
       : []),
   ];
-  const state = loadState();
+  const state = loadState(places());
   const fileLinks = fileLinksCheck(state);
   if (fileLinks) checks.push(fileLinks);
   const plugin = await claudePluginCheck();
   if (plugin) checks.push(plugin);
   const twice = grokTwiceCheck(state);
   if (twice) checks.push(twice);
-  const conflicts = conflictLines(state);
+  const conflicts = conflictLines(places(), state);
   checks.push({
     name: "merge conflicts",
     ok: conflicts.length === 0,
@@ -444,10 +447,10 @@ export async function doctor(manifest?: string): Promise<Check[]> {
  * `fleetrc@skills-dir`. Undefined when there is no plugin folder.
  */
 async function claudePluginCheck(): Promise<Check | undefined> {
-  const dir = join(claudeHome(), "skills", CLAUDE_PLUGIN_NAME);
+  const dir = join(claudeHome(), "skills", claudePluginName(places()));
   if (!existsSync(join(dir, ".claude-plugin", "plugin.json"))) return undefined;
   const name = "Claude Code hooks";
-  const plugin = `${CLAUDE_PLUGIN_NAME}@skills-dir`;
+  const plugin = `${claudePluginName(places())}@skills-dir`;
   const run = await exec("claude", ["plugin", "list", "--json"], { timeoutMs: 15_000 });
   if (run.spawnError === "ENOENT")
     return {

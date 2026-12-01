@@ -19,17 +19,18 @@ import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cwdAgentOverrides } from "@loadsheet/harnesses/locations";
-import { hashDir, isErrno, lstat, sameTree, sha256 } from "./fs.ts";
-import { removeLink } from "./linker.ts";
 import {
-  AGENT_XDG_CONFIG_HOME,
-  LOCATION_ENV,
-  openCodeXdgOverride,
-  paths,
-  place,
+  hashDir,
+  isErrno,
+  lstat,
+  removeLink,
+  sameTree,
+  sha256,
   tildify,
   xdgDir,
-} from "./paths.ts";
+} from "@loadsheet/fleet/io";
+import { AGENT_XDG_CONFIG_HOME, currentPlace, openCodeXdgOverride } from "./kinds.ts";
+import { paths, places } from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -197,21 +198,26 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     "APPDATA",
     "LOCALAPPDATA",
     "SSH_AUTH_SOCK",
+    "CLAUDE_CONFIG_DIR",
+    "COPILOT_HOME",
+    "GROK_HOME",
+    "PI_CODING_AGENT_DIR",
     ...__SKILLS_AGENT_ENV__,
-    ...LOCATION_ENV,
   ])) {
     if (key === "XDG_CONFIG_HOME" || key === "XDG_STATE_HOME") continue;
     const value = process.env[key];
     if (value) env[key] = value;
   }
+  // Keep the launch-relative XDG folder for the agent locations table only.
   for (const key of ["XDG_CONFIG_HOME", "XDG_STATE_HOME"] as const) {
     const value = xdgDir(key);
     if (value) env[key] = value;
   }
   const agentConfig = openCodeXdgOverride();
   if (agentConfig) env[AGENT_XDG_CONFIG_HOME] = agentConfig;
-  for (const [key, value] of Object.entries(cwdAgentOverrides(place()))) {
-    if (value !== undefined) env[key] = value;
+  for (const [key, value] of Object.entries(cwdAgentOverrides(currentPlace()))) {
+    if (value) env[key] = value;
+    else delete env[key];
   }
   return env;
 }
@@ -288,13 +294,16 @@ export function stableNode(
   return execPath;
 }
 
-/** How long a build `selfInstall` replaced stays: longer than a sync may run (see sync.ts). */
+/** How long a build `selfInstall` replaced stays: longer than a sync may run (@loadsheet/fleet/sync). */
 const RETIRED_MS = 3 * 60 * 60_000;
 
 /** The folder name of a build in the state folder: from its files' hashes, so one build has one folder. */
 const buildId = (hashes: Record<string, string>) => sha256(JSON.stringify(hashes)).slice(0, 12);
 
 const BUILD = /^[0-9a-f]{12}$/;
+
+/** The folder of a build that holds the notices of the code bundled into it. */
+const NOTICES = "third-party";
 
 /**
  * Copies the running build (one bundled file plus chunks) into the state folder and writes
@@ -309,12 +318,15 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   const dist = dirname(fileURLToPath(import.meta.url));
   const app = paths.app();
   const node = stableNode();
-  // The build is the files beside this one: dist/ holds no folders. (Run from the layout before
-  // builds had folders, they are app/'s own files, beside the folders of other builds.)
-  const files = readdirSync(dist, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
-    .map((entry) => entry.name)
-    .sort();
+  // The build is the files beside this one, and the third-party notices of the code bundled into
+  // them, which stay with every copy. (Run from the layout before builds had folders, the files
+  // are app/'s own, beside the folders of other builds.)
+  const files = [
+    ...readdirSync(dist, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+      .map((entry) => entry.name),
+    ...Object.keys(hashDir(places(), join(dist, NOTICES))).map((name) => `${NOTICES}/${name}`),
+  ].sort();
   const hashes = Object.fromEntries(
     files.map((name) => [name, sha256(readFileSync(join(dist, name)))]),
   );
@@ -322,11 +334,14 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   const build = join(app, id);
   mkdirSync(app, { recursive: true });
   // An unchanged copy stays as it is: the timer may be running it right now.
-  if (dist !== build && !sameTree(hashes, hashDir(build))) {
+  if (dist !== build && !sameTree(hashes, hashDir(places(), build))) {
     const temp = join(app, `.${id}.${process.pid}.tmp`);
     rmSync(temp, { recursive: true, force: true });
     mkdirSync(temp);
-    for (const name of files) copyFileSync(join(dist, name), join(temp, name));
+    for (const name of files) {
+      mkdirSync(dirname(join(temp, name)), { recursive: true });
+      copyFileSync(join(dist, name), join(temp, name));
+    }
     rmSync(build, { recursive: true, force: true });
     renameSync(temp, build);
   }

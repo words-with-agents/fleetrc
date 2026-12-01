@@ -27,7 +27,7 @@ import {
   withHook,
   withoutHooks,
 } from "../src/agenthooks.ts";
-import { create, LockHeldError, lockText, takeLock } from "../src/lock.ts";
+import { create, LockHeldError, lockText, takeLock } from "@loadsheet/fleet/io";
 import {
   cli,
   isWindows,
@@ -38,6 +38,7 @@ import {
   systemdShim,
   writeFiles,
 } from "./fixture.ts";
+import { places } from "../src/paths.ts";
 
 const SESSION = JSON.stringify({ session_id: "s1", hook_event_name: "SessionStart" });
 const PROMPT = JSON.stringify({ session_id: "s1", hook_event_name: "UserPromptSubmit" });
@@ -199,10 +200,10 @@ describe("hook run", () => {
     expect(create(file, "another", false)).toBe(false);
     // Between that open and write, a contender finds the file empty.
     writeFileSync(file, "");
-    expect(() => takeLock(file, mine, { link: false })).toThrow(LockHeldError);
+    expect(() => takeLock(places(), file, mine, { link: false })).toThrow(LockHeldError);
     const old = new Date(Date.now() - 5000);
     utimesSync(file, old, old);
-    takeLock(file, mine, { link: false });
+    takeLock(places(), file, mine, { link: false });
     expect(read(file)).toBe(mine);
     // The hook waits it out the same way.
     const { m } = await hooked();
@@ -812,7 +813,8 @@ describe("the hooks on shared and upgraded machines", () => {
     expect(read(skill)).toBe(skillMd("example"));
     const saved = JSON.parse(read(join(m.stateDir, "hook-env.json"))) as Record<string, string>;
     expect(saved).not.toHaveProperty("XDG_CONFIG_HOME");
-    expect(saved.FLEETRC_AGENT_XDG_CONFIG_HOME).toBe(join(project, "relative-config"));
+    expect(saved).toHaveProperty("FLEETRC_AGENT_XDG_CONFIG_HOME", join(project, "relative-config"));
+    rmSync(join(opencode, "skills", "example"), { recursive: true });
     const run = spawnSync(process.execPath, [cli, "sync"], {
       cwd: m.stateDir,
       env: { ...m.env, XDG_CONFIG_HOME: undefined, ...saved },

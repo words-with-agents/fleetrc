@@ -12,8 +12,8 @@ import {
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { copyDir, hashDir, listFiles, sha256 } from "../src/fs.ts";
-import { paths } from "../src/paths.ts";
+import { copyDir, hashDir, listFiles, sha256 } from "@loadsheet/fleet/io";
+import { paths, places } from "../src/paths.ts";
 import {
   clone,
   http,
@@ -58,7 +58,7 @@ async function editedVendoredSkill(options: Parameters<typeof machine>[0] = {}, 
 }
 
 async function pendingTopicReplacement(upstreamIsFolder = false, root = "topic") {
-  const { m, vendor } = await editedVendoredSkill({ scheduler: "empty" });
+  const { m, vendor, manifest } = await editedVendoredSkill({ scheduler: "empty" });
   const topic = m.at(`.claude/skills/tool/${root}`);
   const upstream = `skills/tool/${root}`;
   vendor.commit(
@@ -76,7 +76,7 @@ async function pendingTopicReplacement(upstreamIsFolder = false, root = "topic")
       : { [upstream]: "topic v2\n" },
   );
   await m.run("sync");
-  return { m, topic, vendor };
+  return { m, topic, vendor, manifest };
 }
 
 function mergeWithFilesystemHook(m: ReturnType<typeof machine>, hook: string) {
@@ -512,7 +512,7 @@ describe("edited vendored skills", () => {
     const draft = join(folder, "draft.md");
     writeFileSync(draft, "local draft\n");
     const copied = join(m.root, "copied-topic");
-    copyDir(topic, copied);
+    copyDir(places(), topic, copied);
     expect(read(join(copied, folder.slice(topic.length), "draft.md"))).toBe("local draft\n");
 
     const merge = await m.run("merge", "tool");
@@ -656,19 +656,28 @@ describe("edited vendored skills", () => {
     },
   );
 
-  it.each(["unchanged", "edited", "partially removed"])(
+  it.each(["unchanged", "edited", "partially removed", "sync and retire"])(
     "checks the saved original on retirement retry (%s)",
     async (state) => {
-      const { m, topic } = await pendingTopicReplacement();
+      const { m, topic, manifest } = await pendingTopicReplacement();
       const marker = join(m.root, "retirement-path");
       const partial = state === "partially removed";
-      const edited = state === "edited";
+      const syncAndRetire = state === "sync and retire";
+      const edited = state === "edited" || syncAndRetire;
+      const live = realpathSync(dirname(topic));
       const interrupted = await mergeWithFilesystemHook(
         m,
         `
       const write = fs.writeFileSync;
       const rename = fs.renameSync;
       const unlink = fs.unlinkSync;
+      const mkdtemp = fs.mkdtempSync;
+      fs.mkdtempSync = (prefix, ...args) => {
+        if (${syncAndRetire} && dirname(prefix) === ${JSON.stringify(dirname(live))} && basename(prefix).startsWith(".fleetrc-merge-")) {
+          throw Object.assign(new Error("read-only skill parent"), { code: "EACCES" });
+        }
+        return mkdtemp(prefix, ...args);
+      };
       const stop = (path) => {
         if (basename(path) !== "retired") return;
         write(${JSON.stringify(marker)}, dirname(path));
@@ -685,6 +694,24 @@ describe("edited vendored skills", () => {
       expect(interrupted.code, interrupted.stdout + interrupted.stderr).toBe(99);
       const saved = join(read(marker), "previous", "unit", "notes.md");
       if (edited) writeFileSync(saved, "late draft\n");
+      if (syncAndRetire) {
+        expect(dirname(read(marker))).toBe(live);
+        writeFileSync(join(live, "SKILL.md"), lines("one", "two", "three", "four", "five"));
+        await m.run("sync");
+        const upstream = join(live, "..", "..", "upstream", "tool");
+        expect(existsSync(upstream)).toBe(true);
+        const config = read(manifest);
+        const withoutVendor = JSON.parse(config);
+        withoutVendor.sources = withoutVendor.sources.filter(
+          ({ id }: { id: string }) => id !== "vendor",
+        );
+        writeFileSync(manifest, JSON.stringify(withoutVendor));
+        await m.run("sync");
+        expect(read(saved)).toBe("late draft\n");
+        expect(read(topic)).toBe("topic v2\n");
+        writeFileSync(manifest, config);
+        rmSync(upstream, { recursive: true });
+      }
       const retry = await m.run("merge", "tool");
       expect(retry.code, retry.stdout + retry.stderr).toBe(edited ? 1 : 0);
       if (edited) {
@@ -740,11 +767,11 @@ describe("edited vendored skills", () => {
     const expected = ["SKILL.md", "ref.md", "topic/extra.md", "topic/notes.md"];
     vi.stubEnv("XDG_STATE_HOME", m.env.XDG_STATE_HOME);
     try {
-      expect(Object.keys(hashDir(live))).toEqual(expected);
-      expect(listFiles(live).sort()).toEqual(expected);
+      expect(Object.keys(hashDir(places(), live))).toEqual(expected);
+      expect(listFiles(places(), live).sort()).toEqual(expected);
       const copied = join(m.root, "copied-skill");
-      copyDir(live, copied);
-      expect(listFiles(copied).sort()).toEqual(expected);
+      copyDir(places(), live, copied);
+      expect(listFiles(places(), copied).sort()).toEqual(expected);
     } finally {
       vi.unstubAllEnvs();
     }
@@ -753,7 +780,7 @@ describe("edited vendored skills", () => {
     expect(fork.code, fork.stdout + fork.stderr).toBe(0);
     expect(existsSync(live)).toBe(false);
     expect(read(join(preserved, "draft.md"))).toBe("late draft\n");
-    expect(listFiles(m.at("code/skills/skills/tool")).sort()).toEqual(expected);
+    expect(listFiles(places(), m.at("code/skills/skills/tool")).sort()).toEqual(expected);
   });
 
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
@@ -772,9 +799,9 @@ describe("edited vendored skills", () => {
       try {
         mkdirSync(dirname(pointer), { recursive: true });
         writeFileSync(pointer, scratch, { mode: 0o000 });
-        expect(Object.keys(hashDir(unrelated))).toEqual(["build.js"]);
-        expect(() => hashDir(live)).toThrow(pointer);
-        expect(() => copyDir(live, join(m.root, "copy"))).toThrow(pointer);
+        expect(Object.keys(hashDir(places(), unrelated))).toEqual(["build.js"]);
+        expect(() => hashDir(places(), live)).toThrow(pointer);
+        expect(() => copyDir(places(), live, join(m.root, "copy"))).toThrow(pointer);
       } finally {
         vi.unstubAllEnvs();
       }
@@ -840,8 +867,8 @@ describe("edited vendored skills", () => {
         expect(scratch).toBeDefined();
         vi.stubEnv("XDG_STATE_HOME", m.env.XDG_STATE_HOME);
         try {
-          expect(Object.keys(hashDir(live))).toEqual(["SKILL.md", "ref.md"]);
-          expect(listFiles(live).sort()).toEqual(["SKILL.md", "ref.md"]);
+          expect(Object.keys(hashDir(places(), live))).toEqual(["SKILL.md", "ref.md"]);
+          expect(listFiles(places(), live).sort()).toEqual(["SKILL.md", "ref.md"]);
         } finally {
           vi.unstubAllEnvs();
         }

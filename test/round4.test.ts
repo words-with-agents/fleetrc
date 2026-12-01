@@ -16,8 +16,6 @@ import {
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { processStartedAt } from "../src/process.ts";
-import { LockHeldError, takeLock } from "../src/lock.ts";
 import {
   cli,
   clone,
@@ -284,57 +282,6 @@ describe("the user's journey", () => {
     // `"agents": ["claude-code"]` became three lines: every array in a hand-written manifest is reflowed.
     expect(read(file)).toContain('"agents": ["claude-code"]');
   });
-});
-
-describe("the lock's process-start identity", () => {
-  it.skipIf(process.platform !== "linux")(
-    "R7-2. a clock set forward during a sync (NTP at boot) does not let a second sync break the running one's lock",
-    async () => {
-      // A running sync: a live process. It recorded its start by its clock before NTP stepped the
-      // clock an hour forward; Linux now places its start through a boot time an hour later.
-      const holder = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60_000)"]);
-      try {
-        await new Promise((done) => setTimeout(done, 200));
-        const started = processStartedAt(holder.pid!);
-        expect(started).toBeDefined();
-        const dir = join(machine({ agents: false }).root, "state");
-        mkdirSync(dir, { recursive: true });
-        const file = join(dir, "sync.lock");
-        writeFileSync(
-          file,
-          JSON.stringify({ pid: holder.pid, started: started! - 3_600_000, at: Date.now() }),
-        );
-        const mine = JSON.stringify({ pid: process.pid, started: Date.now(), at: Date.now() });
-        expect(() => takeLock(file, mine)).toThrow(LockHeldError);
-      } finally {
-        holder.kill();
-      }
-    },
-  );
-
-  it.skipIf(isWindows)(
-    "R7-2b. a lock taken before the clock jumped more than two hours forward still guards its running sync",
-    async () => {
-      // A Raspberry Pi without a clock boots at its last saved time; the timer catches up at once, and
-      // NTP sets the clock days ahead mid-sync. `at` is then "more than two hours old".
-      const holder = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60_000)"]);
-      try {
-        await new Promise((done) => setTimeout(done, 200));
-        const started = processStartedAt(holder.pid!) ?? Date.now();
-        const dir = join(machine({ agents: false }).root, "state");
-        mkdirSync(dir, { recursive: true });
-        const file = join(dir, "sync.lock");
-        writeFileSync(
-          file,
-          JSON.stringify({ pid: holder.pid, started, at: Date.now() - 3 * 86_400_000 }),
-        );
-        const mine = JSON.stringify({ pid: process.pid, started: Date.now(), at: Date.now() });
-        expect(() => takeLock(file, mine)).toThrow(LockHeldError);
-      } finally {
-        holder.kill();
-      }
-    },
-  );
 });
 
 describe("vendored copies", () => {

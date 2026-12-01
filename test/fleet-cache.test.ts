@@ -3,10 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it, vi } from "vite-plus/test";
-import { exec } from "../src/exec.ts";
 import { fleet, notInFleet, resolveFleet, type FleetAction } from "../src/fleet.ts";
+import { core } from "./core-exec.ts";
 
-vi.mock("../src/exec.ts", () => ({ exec: vi.fn() }));
+const { execChunk, routeExec } = await vi.hoisted(() => import("./core-exec.ts"));
+vi.mock(execChunk, routeExec);
+const exec = vi.spyOn(core, "exec");
 
 /** The script a remote command carries in base64. */
 const script = (command = "") =>

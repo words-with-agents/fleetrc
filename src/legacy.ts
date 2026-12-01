@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { xdgDir } from "./paths.ts";
+import { xdgDir } from "@loadsheet/fleet/io";
 
 /** The old name: of the package, the command, the launcher and the state and config folders. */
 export const LEGACY_NAME = "skillfleet";
@@ -70,7 +70,7 @@ export const LEGACY_DISABLED = [
   `exit /b 0 & rem ${LEGACY_NAME}: disabled legacy hook`,
 ];
 
-/** The version a host's report names, from either release (report.ts `fleetrc`). */
+/** The version a host's report names, from either release (the report field named after the program, @loadsheet/fleet/sync). */
 export function reportVersion(raw: Record<string, unknown>, field: string): string {
   const value = raw[field] ?? raw[LEGACY_NAME];
   return typeof value === "string" ? value : "";

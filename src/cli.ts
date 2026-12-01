@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir, userInfo } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -15,37 +23,52 @@ import { doctor, formatChecks } from "./doctor.ts";
 import {
   adoptSkill,
   conflictLines,
+  diffEntry,
   diffPending,
   diffSkill,
   forkLines,
   forkSkill,
-  manifestToEdit,
-  type ManifestTarget,
+  isMcpEntryId,
+  loadState,
   mergeSkill,
-} from "./edits.ts";
-import { UserError } from "./errors.ts";
-import { GitError } from "./exec.ts";
+  type Report,
+  withSyncLock,
+} from "@loadsheet/fleet/sync";
+import {
+  copiedFiles,
+  errorText,
+  findName,
+  GitError,
+  gitUrl,
+  isRecord,
+  JsonFileError,
+  LockHeldError,
+  nameKey,
+  readJsonOrNothing,
+  UserError,
+  writeJson,
+  tildify,
+} from "@loadsheet/fleet/io";
 import {
   commandLine,
   fleet,
   type FleetAction,
-  fleetRun,
-  fleetEntryProblem,
-  fleetSuggestions,
   formatFleet,
   initArgs,
   type InitSetup,
-  isTag,
   notInFleet,
   resolveFleet,
-  tagProblem,
   unpublished,
 } from "./fleet.ts";
-import { isRecord, JsonFileError, readJsonOrNothing, writeJson } from "./fs.ts";
+import {
+  fleetEntryProblem,
+  fleetSuggestions,
+  isTag,
+  runOnHosts,
+  tagProblem,
+} from "@loadsheet/fleet/hosts";
 import { HOOK_AGENTS, type HookAgent, runHook } from "./hook.ts";
 import { applyPlan, applySkillBackups, cloneBeforeAdopt, formatPlan, planInit } from "./init.ts";
-import { gitUrl } from "./gitcache.ts";
-import { errorText } from "./linker.ts";
 import { skillList } from "./list.ts";
 import {
   canonicalManifestSpec,
@@ -57,6 +80,7 @@ import {
   type Manifest,
   ManifestError,
   readConfig,
+  recordConfiguredFleet,
   hostManifestSpec,
   sameManifest,
   sharedManifestProblem,
@@ -64,11 +88,11 @@ import {
   updateConfig,
   webPage,
 } from "./manifest.ts";
-import { findName, nameKey } from "./names.ts";
 import { migrationNeeded } from "./legacy.ts";
-import { paths, stateDir, tildify } from "./paths.ts";
-import { formatReport, type Report } from "./report.ts";
-import { diffEntry, isMcpEntryId } from "./entrysync.ts";
+import { paths, places, stateDir } from "./paths.ts";
+import { formatReport } from "./report-format.ts";
+import { manifestForkEdits, manifestToEdit, type ManifestTarget } from "./forks.ts";
+import { AGENT_KINDS } from "./kinds.ts";
 import {
   commandOnPath,
   findOnPath,
@@ -80,9 +104,7 @@ import {
   timerEnv,
 } from "./selfinstall.ts";
 import { staleSessions } from "./sessions.ts";
-import { loadState } from "./state.ts";
-import { LockHeldError } from "./lock.ts";
-import { manifestSpec, sync, type SyncOptions, withSyncLock } from "./sync.ts";
+import { manifestSpec, syncManifest, type SyncOptions } from "./run-sync.ts";
 import { cliName } from "./name.ts";
 import {
   foreignTimer,
@@ -107,6 +129,10 @@ import {
   timerStatus,
 } from "./timer.ts";
 import { version } from "./version.ts";
+
+/** For tests: with FLEETRC_DEBUG_COPIES, the number of files this run copied goes to that file at exit. */
+const copiesLog = process.env.FLEETRC_DEBUG_COPIES;
+if (copiesLog) process.on("exit", () => appendFileSync(copiesLog, `${copiedFiles()}\n`));
 
 const isHookAgent = (agent: string | undefined): agent is HookAgent =>
   (HOOK_AGENTS as readonly (string | undefined)[]).includes(agent);
@@ -401,7 +427,7 @@ async function syncReport({
   manifest?: string;
   initBackups?: SyncOptions["initBackups"];
 } = {}): Promise<Report> {
-  const report = await sync({
+  const report = await syncManifest({
     manifest: values.manifest,
     ...options,
     offline: values.offline,
@@ -434,7 +460,7 @@ async function runSync(options: { only?: string; apply?: string } = {}) {
  * folder. Without the network, the copy from the last sync is used, and `notes` says so.
  */
 async function currentTimerSettings(notes: string[]): Promise<Manifest["timer"]> {
-  const spec = manifestSpec(values.manifest);
+  const spec = manifestSpec(places(), values.manifest, cliName());
   const scratch = dryRun ? mkdtempSync(join(tmpdir(), "fleetrc-timer-")) : undefined;
   try {
     return (await loadManifest(spec, scratch ? { cacheRoot: join(scratch, "manifests") } : {})).root
@@ -519,7 +545,9 @@ async function followLauncherNode(node: string): Promise<string[]> {
   if (!timer || timer.node === node) return [];
   let settings: Manifest["timer"];
   try {
-    settings = (await loadManifest(manifestSpec(values.manifest), { offline: true })).root.timer;
+    settings = (
+      await loadManifest(manifestSpec(places(), values.manifest, cliName()), { offline: true })
+    ).root.timer;
   } catch (error) {
     return [
       `the timer still runs ${timer.node}, and the manifest to install it again does not load (${(error as Error).message.split("\n")[0]}); run \`${cliName()} timer install\``,
@@ -606,7 +634,9 @@ function lastRun(): Report | undefined {
 /** The installed timer's schedule, when the manifest now names another; see `scheduleDrift`. */
 async function timerScheduleDrift(): Promise<string | undefined> {
   try {
-    const loaded = await loadManifest(manifestSpec(values.manifest), { offline: true });
+    const loaded = await loadManifest(manifestSpec(places(), values.manifest, cliName()), {
+      offline: true,
+    });
     return scheduleDrift(loaded.root.timer);
   } catch {
     // A manifest that does not load is doctor's to report.
@@ -616,7 +646,7 @@ async function timerScheduleDrift(): Promise<string | undefined> {
 
 async function status() {
   const report = lastRun();
-  const state = loadState();
+  const state = loadState(places());
   const stale = await staleSessions(state);
   const config = readConfig();
   const hooks = installedHooks();
@@ -656,7 +686,8 @@ async function status() {
   const loaded = config?.manifest
     ? await loadManifest(config.manifest, { offline: true }).catch(() => undefined)
     : undefined;
-  for (const line of [...forkLines(state, loaded), ...conflictLines(state)]) say(line);
+  for (const line of [...forkLines(places(), state, loaded), ...conflictLines(places(), state)])
+    say(line);
   say(`syncs start from: ${describeTrigger(hooks, withTimer)}`);
   if (timerState !== undefined)
     say(
@@ -812,9 +843,14 @@ async function add() {
   if (values.exclude) entry.exclude = values.exclude;
   if (values.review) entry.update = "review";
   const source = { id: entry.id, ...entry };
-  const manifest = manifestSpec(values.manifest);
+  const manifest = manifestSpec(places(), values.manifest, cliName());
   const loaded = await loadManifest(manifest, { offline: true });
-  const target = manifestToEdit(loaded, manifest, `Add ${JSON.stringify(source)} to "sources"`);
+  const target = manifestToEdit(
+    places(),
+    loaded,
+    manifest,
+    `Add ${JSON.stringify(source)} to "sources"`,
+  );
   return changeManifest(
     `add ${String(entry.id)}`,
     target,
@@ -848,13 +884,18 @@ function excludeInExtends(
 
 async function remove() {
   const name = one("source or skill");
-  const manifest = manifestSpec(values.manifest);
+  const manifest = manifestSpec(places(), values.manifest, cliName());
   const loaded = await loadManifest(manifest, { offline: true });
   // Source ids are one in any case, as everywhere else.
   const declared = loaded.sources.find((source) => nameKey(source.id) === nameKey(name));
   if (declared && declared.via === undefined) {
     const id = declared.id;
-    const target = manifestToEdit(loaded, manifest, `Remove the source "${id}" from "sources"`);
+    const target = manifestToEdit(
+      places(),
+      loaded,
+      manifest,
+      `Remove the source "${id}" from "sources"`,
+    );
     return changeManifest(
       `remove source ${id}`,
       target,
@@ -874,6 +915,7 @@ async function remove() {
     const { via, id } = declared;
     const parent = loaded.root.extends[via]!.manifest;
     const target = manifestToEdit(
+      places(),
       loaded,
       manifest,
       `Add "${id}" to "excludeSources" of the "extends" entry ${JSON.stringify(parent)}`,
@@ -885,7 +927,7 @@ async function remove() {
       { removed: id, extends: parent },
     );
   }
-  const linked = loadState().skills;
+  const linked = loadState(places()).skills;
   // The skill as fleetrc keeps it, typed in any case or Unicode form.
   const skill = findName(Object.keys(linked), name);
   const owner = skill === undefined ? undefined : linked[skill]!.source;
@@ -895,6 +937,7 @@ async function remove() {
     const via = source.via;
     const parent = loaded.root.extends[via]!.manifest;
     const target = manifestToEdit(
+      places(),
       loaded,
       manifest,
       `Add "${skill}" to "exclude" of the "extends" entry ${JSON.stringify(parent)}`,
@@ -907,6 +950,7 @@ async function remove() {
     );
   }
   const target = manifestToEdit(
+    places(),
     loaded,
     manifest,
     `Add "${skill}" to "exclude" of the source "${source.id}"`,
@@ -1149,11 +1193,12 @@ const commandAfterDashes = () => {
 
 async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "add" | "run") {
   if (action === "init") copyMode();
-  const loaded = await loadManifest(manifestSpec(values.manifest), { offline: true });
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const loaded = await loadManifest(spec, { offline: true });
   if (action === "add") {
     const hosts = rest.slice(1);
     if (hosts.length === 0) {
-      const { named, taggable } = await fleetSuggestions();
+      const { named, taggable } = await fleetSuggestions(places());
       const known = new Set(loaded.root.fleet.map((entry) => entry.toLowerCase()));
       const suggestions = named
         .filter((peer) => !known.has(peer.host.toLowerCase()) && !known.has(peer.dns.toLowerCase()))
@@ -1190,17 +1235,22 @@ async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "ad
     const problems = hosts.flatMap((host) => fleetEntryProblem(host) ?? []);
     if (problems.length > 0) throw new UserError(problems.join("\n"));
     const target = manifestToEdit(
+      places(),
       loaded,
-      manifestSpec(values.manifest),
+      spec,
       `Add ${JSON.stringify(hosts)} to "fleet"`,
     );
+    let edited: unknown[] = [];
     editManifest(
       target.file,
       (raw) => {
-        raw.fleet = [...new Set([...(Array.isArray(raw.fleet) ? raw.fleet : []), ...hosts])];
+        raw.fleet = edited = [
+          ...new Set([...(Array.isArray(raw.fleet) ? raw.fleet : []), ...hosts]),
+        ];
       },
       { dryRun },
     );
+    if (!dryRun) await recordFleet(spec, target.file, edited);
     say(
       `${dryRun ? "would add" : "added"} ${hosts.join(", ")} to the fleet in ${tildify(target.file)}${target.push && !dryRun ? "; commit and push it" : ""}`,
     );
@@ -1248,7 +1298,7 @@ async function fleetRunCommand(loaded: Awaited<ReturnType<typeof loadManifest>>)
   // Hosts named on the command line narrow the run to them, as for fleet sync, and a tag named
   // there takes in this machine when Tailscale gives it that tag.
   const tagged = (tag: string) => self?.tags.some((own) => own.toLowerCase() === tag.toLowerCase());
-  const results = await fleetRun(targets, words, timeout, {
+  const results = await runOnHosts(places(), targets, words, timeout, {
     here: named.length === 0 || named.some((entry) => isTag(entry) && tagged(entry)),
   });
   const lines = (host: string, text: string) =>
@@ -1318,7 +1368,7 @@ async function fleetInit(loaded: Awaited<ReturnType<typeof loadManifest>>) {
     usage("fleet init takes the hosts to set up, or tag:<name> for a tag's machines");
   const problems = entries.flatMap((entry) => fleetEntryProblem(entry) ?? []);
   if (problems.length > 0) usage(problems.join("; "));
-  const configured = manifestSpec(values.manifest);
+  const configured = manifestSpec(places(), values.manifest, cliName());
   const shared = sharedManifestProblem(configured);
   if (shared) throw new UserError(shared);
   const spec = hostManifestSpec(configured);
@@ -1389,17 +1439,14 @@ async function addToFleet(
   entries: readonly string[],
   { dryRun, timeout, setup }: { dryRun: boolean; timeout: number; setup: InitSetup },
 ): Promise<string[]> {
+  const spec = manifestSpec(places(), values.manifest, cliName());
   const already = entries.length > 0 ? ["the fleet already has them"] : [];
   const invocation = { action: "init" as const, version, dryRun, setup };
   let missing = await notInFleet(loaded.root.fleet, entries, timeout, invocation);
   if (missing.length === 0) return already;
   let target: ManifestTarget;
   try {
-    target = manifestToEdit(
-      loaded,
-      manifestSpec(values.manifest),
-      `Add ${JSON.stringify(missing)} to "fleet"`,
-    );
+    target = manifestToEdit(places(), loaded, spec, `Add ${JSON.stringify(missing)} to "fleet"`);
   } catch (error) {
     if (error instanceof UserError) return [error.message];
     throw error;
@@ -1414,27 +1461,41 @@ async function addToFleet(
       invocation,
     );
   if (missing.length === 0) return already;
+  let fleetNow: unknown[] = [];
   editManifest(
     target.file,
     (raw) => {
-      raw.fleet = [...new Set([...(Array.isArray(raw.fleet) ? raw.fleet : []), ...missing])];
+      raw.fleet = fleetNow = [
+        ...new Set([...(Array.isArray(raw.fleet) ? raw.fleet : []), ...missing]),
+      ];
     },
     { dryRun },
   );
+  if (!dryRun) await recordFleet(spec, target.file, fleetNow);
   return [
     `${dryRun ? "would add" : "added"} ${missing.join(", ")} to the fleet in ${tildify(target.file)}${dryRun ? " if setup succeeds" : target.push ? "; commit and push it" : ""}`,
   ];
 }
+
+/** Keeps a manifest's fleet just edited in hosts.json, as a sync does, for programs that run on its hosts. */
+const recordFleet = (spec: string, file: string, fleet: readonly unknown[]) =>
+  recordConfiguredFleet(
+    spec,
+    file,
+    fleet.filter((entry): entry is string => typeof entry === "string"),
+  );
 
 /**
  * Runs a command that changes state.json, the store or the manifest under the sync lock, so it
  * never runs while a sync does; a dry run changes nothing and takes no lock.
  */
 const locked = (command: string, work: () => Promise<number>) =>
-  dryRun ? work() : withSyncLock(command, work);
+  dryRun ? work() : withSyncLock(places(), command, work);
 
 async function adopt() {
-  const result = await adoptSkill(manifestSpec(values.manifest), resolve(one("path")), {
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const path = resolve(one("path"));
+  const result = await adoptSkill(places(), await loadManifest(spec, { offline: true }), path, {
     dryRun,
   });
   if (dryRun) {
@@ -1447,7 +1508,13 @@ async function adopt() {
 }
 
 async function fork() {
-  const result = await forkSkill(manifestSpec(values.manifest), one("skill"), { dryRun });
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const typed = one("skill");
+  const loaded = await loadManifest(spec, { offline: true });
+  const result = await forkSkill(places(), loaded, typed, {
+    dryRun,
+    editForks: manifestForkEdits(places(), loaded, spec),
+  });
   const where = tildify(result.manifest.file);
   const push = result.manifest.push ? `, then commit and push ${where}` : "";
   const details = { ...result, dryRun };
@@ -1467,7 +1534,13 @@ async function fork() {
 }
 
 async function merge() {
-  const result = await mergeSkill(manifestSpec(values.manifest), one("skill"), { dryRun });
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const typed = one("skill");
+  const loaded = await loadManifest(spec, { offline: true });
+  const result = await mergeSkill(places(), loaded, typed, {
+    dryRun,
+    editForks: manifestForkEdits(places(), loaded, spec),
+  });
   const would = dryRun ? "would merge" : "merged";
   if (result.merged.length) say(`${would}: ${result.merged.join(", ")}`);
   if (result.conflicts.length)
@@ -1565,12 +1638,13 @@ async function main(): Promise<number> {
       return locked("fork", fork);
     case "diff": {
       if (rest.length > 1) usage("diff takes at most one skill");
-      const spec = manifestSpec(values.manifest);
+      const spec = manifestSpec(places(), values.manifest, cliName());
+      const loaded = () => loadManifest(spec, { offline: true });
       const out = !rest[0]
-        ? await diffPending(spec)
+        ? await diffPending(places(), await loaded())
         : isMcpEntryId(rest[0])
-          ? await diffEntry(spec, rest[0])
-          : await diffSkill(spec, rest[0]);
+          ? await diffEntry(places(), AGENT_KINDS, loaded, rest[0])
+          : await diffSkill(places(), await loaded(), rest[0]);
       process.stdout.write(
         out || (rest[0] ? "no differences\n" : "no updates are waiting for review\n"),
       );

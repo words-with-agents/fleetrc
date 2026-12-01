@@ -9,13 +9,21 @@
 import { existsSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { readText, replaceIfUnchanged } from "./configfile.ts";
-import { isRecord, JsonFileError, lstat, readJson } from "./fs.ts";
+import {
+  editJsonText,
+  isRecord,
+  JsonFileError,
+  lstat,
+  readJson,
+  readText,
+  replaceIfUnchanged,
+  tildify,
+} from "@loadsheet/fleet/io";
 import { HOOK_AGENTS, type HookAgent } from "./hook.ts";
-import { editJsonText } from "./jsonedit.ts";
+import { AGENT_KINDS } from "./kinds.ts";
 import { eitherName, LEGACY_DISABLED } from "./legacy.ts";
-import { claudeHome, tildify } from "./paths.ts";
 import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstall.ts";
+import { places } from "./paths.ts";
 
 export { HOOK_AGENTS, type HookAgent };
 
@@ -28,10 +36,7 @@ export const AGENT_NAMES: Record<HookAgent, string> = {
 };
 
 /** The agent's config folder, whose presence means the agent is installed here. */
-export function agentHome(agent: HookAgent): string {
-  if (agent === "claude-code") return claudeHome();
-  return process.env.CODEX_HOME?.trim() || join(homedir(), ".codex");
-}
+export const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
 
 /** The file that holds the agent's hooks. */
 export const hookFile = (agent: HookAgent) =>
@@ -336,7 +341,7 @@ export function editHooksFile(
     const mode = snapshot === undefined ? undefined : statSync(target).mode & 0o7777;
     // Claude Code writes settings.json too, without a lock, so a write of its between this read
     // and the rename is lost: a narrow window this check can't close.
-    if (!replaceIfUnchanged(target, snapshot, out, mode, options.step)) continue;
+    if (!replaceIfUnchanged(places(), target, snapshot, out, mode, options.step)) continue;
     return { changed: true };
   }
   return {

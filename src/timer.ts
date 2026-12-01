@@ -9,9 +9,8 @@ import {
   uninstallOsSchedule,
 } from "@vite-hub/schedule/os";
 import { parseCronExpression } from "cron-schedule";
-import { exec } from "./exec.ts";
-import { isRecord, readJsonOrNothing, writeJson } from "./fs.ts";
-import { paths, stateDir, tildify, xdgDir } from "./paths.ts";
+import { exec, isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "@loadsheet/fleet/io";
+import { paths, stateDir } from "./paths.ts";
 import { findOnPath, launcherPath, timerEnv } from "./selfinstall.ts";
 
 export const TIMER_NAME = "fleetrc-sync";

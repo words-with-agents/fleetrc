@@ -10,12 +10,40 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, parse, relative } from "node:path";
-import { listSkills } from "skills";
+import {
+  cloneAt,
+  confine,
+  confirmCloneSkills,
+  isFileKind,
+  listSkills,
+  personalSkillsDir,
+  personalSource,
+  type Report,
+  type SourceResult,
+} from "@loadsheet/fleet/sync";
 import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
-import { confine, personalSkillsDir, personalSource } from "./edits.ts";
-import { UserError } from "./errors.ts";
-import { dict, hashDir, inside, isRecord, lstat, moveDir, readJsonFile, sha256 } from "./fs.ts";
-import { type DesiredLink, linkTarget, readTargetManifest, removeLink } from "./linker.ts";
+import {
+  type DesiredLink,
+  dict,
+  fetchClone,
+  git,
+  GitError,
+  gitUrl,
+  hashDir,
+  inside,
+  isRecord,
+  linkTarget,
+  lstat,
+  moveDir,
+  nameKey,
+  readJsonFile,
+  readTargetManifest,
+  removeLink,
+  segmentProblem,
+  sha256,
+  UserError,
+  tildify,
+} from "@loadsheet/fleet/io";
 import {
   defaultSourceId,
   editManifest,
@@ -29,14 +57,9 @@ import {
   remoteManifest,
   writeConfig,
 } from "./manifest.ts";
-import { nameKey, segmentProblem } from "./names.ts";
-import { paths, tildify } from "./paths.ts";
-import type { Report } from "./report.ts";
-import { CLAUDE_PLUGIN_NAME } from "./hookdefs.ts";
-import { git, GitError } from "./exec.ts";
-import { fetchClone, gitUrl } from "./gitcache.ts";
-import { cloneAt, confirmCloneSkills, type SourceResult } from "./sources.ts";
-import { sync } from "./sync.ts";
+import { paths, places } from "./paths.ts";
+import { claudePluginName } from "@loadsheet/fleet/definitions";
+import { syncManifest } from "./run-sync.ts";
 
 export type Migration =
   /** The adopt source's clone, made before anything moves into it. */
@@ -84,8 +107,10 @@ export interface InitPlan {
 /** Names shown in a skills folder (following a whole-folder link), without dotfiles. */
 function entries(dir: string): string[] {
   try {
-    // ~/.claude/skills/fleetrc is fleetrc's own plugin folder (entrysync.ts), not a skill.
-    return readdirSync(dir).filter((name) => !name.startsWith(".") && name !== CLAUDE_PLUGIN_NAME);
+    // ~/.claude/skills/fleetrc is fleetrc's own plugin folder (@loadsheet/fleet/sync), not a skill.
+    return readdirSync(dir).filter(
+      (name) => !name.startsWith(".") && name !== claudePluginName(places()),
+    );
   } catch {
     return [];
   }
@@ -147,7 +172,7 @@ async function hasLocalGitHead(path: string): Promise<boolean> {
 function treeSignature(dir: string): string {
   return sha256(
     JSON.stringify(
-      Object.entries(hashDir(dir)).map(([file, hash]) => {
+      Object.entries(hashDir(places(), dir)).map(([file, hash]) => {
         const stat = lstat(join(dir, file));
         return [
           file,
@@ -171,12 +196,13 @@ async function matchingTree(
   try {
     if (entry.ref?.startsWith("-")) return undefined;
     const clone = await fetchClone(
+      places(),
       gitUrl(entry.source),
       entry.commit || entry.ref || undefined,
       cacheRoot,
     );
     const dir = join(clone.dir, entry.skillPath ? dirname(entry.skillPath) : entry.name);
-    confine(clone.dir, dir, "compare it with the local copy");
+    confine(places(), clone.dir, dir, "compare it with the local copy");
     const localTree = treeSignature(local);
     return localTree === treeSignature(dir) ? localTree : undefined;
   } catch (error) {
@@ -396,7 +422,13 @@ export async function planInit(
               for (const link of links) winners.set(link.name, link);
             },
           };
-    let report = await sync({ loaded: augmented, dryRun: true, offline, copy, previewSkills });
+    let report = await syncManifest({
+      loaded: augmented,
+      dryRun: true,
+      offline,
+      copy,
+      previewSkills,
+    });
     let rejected = false;
     const migrations: Migration[] = [];
     const warnings: string[] = [];
@@ -413,7 +445,7 @@ export async function planInit(
       if (matches && commit && source.kind === "clone" && !cloneSkills.has(source.id)) {
         const probe = mkdtempSync(join(scratch, "replacement-"));
         try {
-          cloneSkills.set(source.id, await confirmCloneSkills(source, probe, commit));
+          cloneSkills.set(source.id, await confirmCloneSkills(places(), source, probe, commit));
         } catch (error) {
           cloneSkills.set(source.id, new Set());
           warnings.push(
@@ -460,7 +492,7 @@ export async function planInit(
       imports.sources = imports.sources.filter(
         (source) => !Array.isArray(source.include) || source.include.length > 0,
       );
-      report = await sync({
+      report = await syncManifest({
         loaded: planManifest(),
         dryRun: true,
         offline,
@@ -491,7 +523,7 @@ export async function planInit(
     const within = personal?.kind === "clone" ? personal.path : undefined;
     if (adoptInto && within)
       try {
-        confine(within, adoptInto, "adopt into it");
+        confine(places(), within, adoptInto, "adopt into it");
       } catch (error) {
         if (!(error instanceof UserError)) throw error;
         warnings.push(`${error.message}; the skills there stay where they are`);
@@ -534,7 +566,7 @@ export async function planInit(
         for (const name of entries(dir)) if (!provided.has(name)) kept.delete(name);
         continue;
       }
-      const ours = new Set(Object.keys(readTargetManifest(dir).links));
+      const ours = new Set(Object.keys(readTargetManifest(places(), dir).links));
       for (const name of entries(dir)) {
         const path = join(dir, name);
         const entry = lstat(path);
@@ -662,7 +694,11 @@ export async function cloneBeforeAdopt(plan: InitPlan): Promise<string[]> {
     await cloneAt(clone, clone.path);
     // An occupied folder is only a replacement if source discovery actually provides its name.
     const loaded = await loadManifest(plan.manifestFile, { offline: true });
-    const report = await sync({ loaded, dryRun: true, offline: true });
+    const report = await syncManifest({
+      loaded,
+      dryRun: true,
+      offline: true,
+    });
     const provided = new Set(report.skills.names);
     const blocked = new Set<string>();
     const messages: string[] = [];
@@ -735,7 +771,7 @@ function checkMoves(migrations: readonly Migration[]) {
     // The clone is made after the plan, so what it holds is checked again here.
     if (migration.within)
       try {
-        confine(migration.within, migration.to, "adopt into it");
+        confine(places(), migration.within, migration.to, "adopt into it");
       } catch (error) {
         if (!(error instanceof UserError)) throw error;
         problems.push(error.message);
@@ -757,7 +793,7 @@ function backUp(path: string, backupRoot: string): string {
     backupRoot,
     fromHome.startsWith("..") || isAbsolute(fromHome) ? basename(path) : fromHome,
   );
-  moveDir(path, to);
+  moveDir(places(), path, to);
   return `moved ${tildify(path)} to ${tildify(to)}`;
 }
 
@@ -816,6 +852,9 @@ export function applySkillBackups(
   const backups = plan.migrations.filter((migration) => migration.kind === "backup");
   if (!backups.some((backup) => backup.replacement)) return false;
   const skills = results.flatMap((result) => result.skills.map((skill) => ({ ...skill, result })));
+  const files = results.flatMap((result) =>
+    result.files.map((entry) => ({ entry, result, resolution: resolutionPaths(entry.file) })),
+  );
   const protectedPaths: string[] = [];
   const protectedDirectories = new Set<string>();
   let moved = false;
@@ -833,6 +872,30 @@ export function applySkillBackups(
         realpathSync(skill.dir) !== real,
     );
     const winnerPaths = winner && resolutionPaths(join(winner.dir, "SKILL.md"));
+    const wouldMove = (resolution: ReturnType<typeof resolutionPaths>) =>
+      resolution !== undefined &&
+      ((identity !== undefined && resolution.directories.has(identity)) ||
+        resolution.paths.some((path) => inside(backup.path, path) || (real && inside(real, path))));
+    const replacementFiles: NonNullable<ReturnType<typeof resolutionPaths>>[] = [];
+    const filesReplaced = files.every(({ entry, resolution }) => {
+      if (!existsSync(entry.file) || !wouldMove(resolution)) return true;
+      if (!isFileKind(entry.kind)) return false;
+      const substitute = files.find(
+        (candidate) =>
+          candidate.result === winner?.result &&
+          candidate.entry.kind === entry.kind &&
+          candidate.entry.path === entry.path &&
+          entry.agents.every(({ agent, rel }) =>
+            candidate.entry.agents.some((target) => target.agent === agent && target.rel === rel),
+          ) &&
+          candidate.resolution !== undefined &&
+          existsSync(candidate.entry.file) &&
+          !wouldMove(candidate.resolution),
+      )?.resolution;
+      if (!substitute) return false;
+      replacementFiles.push(substitute);
+      return true;
+    });
     if (
       winner?.name === replacement.name &&
       !winner.retainedRemoval &&
@@ -845,6 +908,7 @@ export function applySkillBackups(
       winner.result.status !== "offline" &&
       real !== undefined &&
       winnerPaths !== undefined &&
+      filesReplaced &&
       (identity === undefined ||
         (!protectedDirectories.has(identity) && !winnerPaths.directories.has(identity))) &&
       ![...protectedPaths, ...winnerPaths.paths].some(
@@ -854,8 +918,10 @@ export function applySkillBackups(
     ) {
       checkMoves([backup]);
       done.push(backUp(backup.path, backupRoot));
-      protectedPaths.push(...winnerPaths.paths);
-      for (const directory of winnerPaths.directories) protectedDirectories.add(directory);
+      for (const { paths, directories } of [winnerPaths, ...replacementFiles]) {
+        protectedPaths.push(...paths);
+        for (const directory of directories) protectedDirectories.add(directory);
+      }
       moved = true;
     } else {
       plan.migrations = plan.migrations.filter((migration) => migration !== backup);
@@ -890,7 +956,7 @@ export function applyPlan(plan: InitPlan): string[] {
         if (!migration.replacement) done.push(backUp(migration.path, backupRoot));
         break;
       case "adopt":
-        moveDir(migration.path, migration.to);
+        moveDir(places(), migration.path, migration.to);
         done.push(
           `adopted ${tildify(migration.path)} into ${tildify(migration.to)}; commit it there`,
         );

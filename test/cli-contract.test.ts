@@ -17,7 +17,6 @@ import {
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
-import { listedPath } from "../src/linker.ts";
 import type { SkillList } from "../src/list.ts";
 import {
   clone,
@@ -655,16 +654,6 @@ describe("docs and help", () => {
     expect(spec.env.FLEETRC_TIMER).toBe("1");
     const run = await m.runWith({ env: { FLEETRC_TIMER: "1" } }, "sync");
     expect(run.stdout).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z fleetrc: linked 0 skills/);
-  });
-
-  it("MAC10. a warning about a folder names it as the disk lists it", () => {
-    const m = machine();
-    const dir = m.at("agent-folder");
-    mkdirSync(join(dir, "mine"), { recursive: true });
-    // On a disk that ignores case, the skill "Mine" lands on the folder "mine".
-    expect(listedPath(dir, "Mine")).toBe(join(dir, "mine"));
-    expect(listedPath(dir, "mine")).toBe(join(dir, "mine"));
-    expect(listedPath(dir, "other")).toBe(join(dir, "other"));
   });
 });
 

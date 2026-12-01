@@ -2,21 +2,29 @@
 // send files there.
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, normalize, resolve, win32 } from "node:path";
+import { xdgDir } from "@loadsheet/fleet/io";
 import { agentLocations } from "@loadsheet/harnesses/locations";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { agentFolders, agentRows, agentTargets, formerTargets } from "../src/agents.ts";
-import { AGENT_KINDS, agentKindPaths, agentsWith, defaultAgents, kindPath } from "../src/kinds.ts";
+import {
+  AGENT_KINDS,
+  AGENT_XDG_CONFIG_HOME,
+  agentKindPaths,
+  agentsWith,
+  currentPlace,
+  defaultAgents,
+  kindPath,
+} from "../src/kinds.ts";
 import { parseManifest } from "../src/manifest.ts";
-import { AGENT_XDG_CONFIG_HOME, native, place, xdgDir } from "../src/paths.ts";
 import { timerEnv } from "../src/selfinstall.ts";
 
 const OVERRIDES = [
   "CLAUDE_CONFIG_DIR",
   "CODEX_HOME",
   "GROK_HOME",
-  "COPILOT_HOME",
   "GEMINI_CLI_HOME",
+  "COPILOT_HOME",
   "XDG_CONFIG_HOME",
   AGENT_XDG_CONFIG_HOME,
 ];
@@ -55,16 +63,49 @@ describe("kindPath", () => {
     process.env.CLAUDE_CONFIG_DIR = "/x/claude";
     process.env.CODEX_HOME = "/x/codex";
     process.env.GROK_HOME = "/x/grok";
+    process.env.GEMINI_CLI_HOME = "relative/gemini";
     process.env.COPILOT_HOME = "/x/copilot";
     process.env.XDG_CONFIG_HOME = "/x/config";
     expect(kindPath("claude-code", "instructions")).toBe(join("/x/claude", "CLAUDE.md"));
     expect(kindPath("codex", "subagents")).toBe(join("/x/codex", "agents"));
     expect(kindPath("grok", "subagents")).toBe(join("/x/grok", "agents"));
+    const gemini = resolve("relative/gemini/.gemini");
+    expect(kindPath("gemini-cli", "instructions")).toBe(join(gemini, "GEMINI.md"));
+    expect(AGENT_KINDS["gemini-cli"]!.mcp?.file()).toBe(join(gemini, "settings.json"));
     expect(kindPath("github-copilot", "instructions")).toBe(
       join("/x/copilot", "copilot-instructions.md"),
     );
     expect(kindPath("opencode", "commands")).toBe(join("/x/config", "opencode", "commands"));
   });
+
+  it("keeps agents with relocated skills separate from Codex's shared target", async () => {
+    clear();
+    process.env.GEMINI_CLI_HOME = "relative/gemini";
+    process.env.COPILOT_HOME = "~/custom-copilot";
+    expect(await agentTargets(["codex", "gemini-cli", "github-copilot"])).toEqual(
+      expect.arrayContaining([
+        { dir: join(homedir(), ".agents", "skills"), agents: ["codex"] },
+        { dir: resolve("relative/gemini/.gemini/skills"), agents: ["gemini-cli"] },
+        { dir: join(homedir(), "custom-copilot", "skills"), agents: ["github-copilot"] },
+      ]),
+    );
+  });
+
+  it.each([String.raw`\\nas\profiles\copilot`, "//nas/profiles/copilot"])(
+    "keeps the Windows share in the Copilot writer path for %s",
+    (home) => {
+      const expected = String.raw`\\nas\profiles\copilot\copilot-instructions.md`;
+      const row = agentLocations("github-copilot", {
+        home: "C:/Users/jo",
+        env: { COPILOT_HOME: home },
+      });
+      expect(win32.normalize(row.instructions!.file)).toBe(expected);
+      if (process.platform === "win32") {
+        process.env.COPILOT_HOME = home;
+        expect(kindPath("github-copilot", "instructions")).toBe(expected);
+      }
+    },
+  );
 
   it("has no path for a kind an agent does not read, or for an unknown agent", () => {
     expect(kindPath("cursor", "commands")).toBeUndefined();
@@ -75,6 +116,79 @@ describe("kindPath", () => {
   });
 });
 
+describe("which agents get a kind", () => {
+  it("sends instructions to every agent with an instruction file, subagents and commands to Claude Code", () => {
+    expect(agentsWith("instructions")).toEqual([
+      "claude-code",
+      "codex",
+      "grok",
+      "gemini-cli",
+      "opencode",
+      "github-copilot",
+    ]);
+    expect(agentsWith("subagents")).toEqual([
+      "claude-code",
+      "codex",
+      "grok",
+      "gemini-cli",
+      "opencode",
+      "cursor",
+      "github-copilot",
+    ]);
+    expect(agentsWith("commands")).toEqual(["claude-code", "gemini-cli", "opencode"]);
+    expect(defaultAgents("instructions")).toEqual(agentsWith("instructions"));
+    expect(defaultAgents("subagents")).toEqual(["claude-code"]);
+    expect(defaultAgents("commands")).toEqual(["claude-code"]);
+  });
+});
+
+describe("manifest keys", () => {
+  const source = (extra: object) =>
+    parseManifest("m.json", { sources: [{ id: "mine", local: "/tmp/mine", ...extra }] })
+      .sources[0]!;
+
+  it("maps a string to the kind's default agents", () => {
+    const parsed = source({
+      instructions: "AGENTS.md",
+      subagents: "agents/*.md",
+      commands: "commands/**/*.md",
+    });
+    expect(parsed.files).toEqual({
+      instructions: Object.fromEntries(agentsWith("instructions").map((a) => [a, "AGENTS.md"])),
+      subagents: { "claude-code": "agents/*.md" },
+      commands: { "claude-code": "commands/**/*.md" },
+    });
+  });
+
+  it("takes an object of globs by agent", () => {
+    const parsed = source({
+      subagents: { "claude-code": "claude/*.md", opencode: "opencode/*.md" },
+    });
+    expect(parsed.files).toEqual({
+      subagents: { "claude-code": "claude/*.md", opencode: "opencode/*.md" },
+    });
+    expect(source({}).files).toBeUndefined();
+  });
+
+  it("refuses an agent that does not read the kind, an unknown id and an empty object", () => {
+    expect(() => source({ commands: { codex: "x.md" } })).toThrow(
+      /sources\[0\]\.commands\.codex.*names an agent fleetrc links no commands into; commands go to claude-code, gemini-cli, opencode/,
+    );
+    expect(() => source({ instructions: { "claude-cod": "x.md" } })).toThrow(
+      /is not an agent id \(did you mean "claude-code"\?\)/,
+    );
+    expect(() => source({ subagents: {} })).toThrow(/must be a glob or an object of globs/);
+    expect(() => source({ instructions: 3 })).toThrow(/must be a glob or an object of globs/);
+  });
+
+  it("is only for git, npm and local sources", () => {
+    expect(() =>
+      parseManifest("m.json", {
+        sources: [{ id: "site", index: "https://example.com", instructions: "AGENTS.md" }],
+      }),
+    ).toThrow(/instructions.*git, npm and local/);
+  });
+});
 describe("rulings of the agent locations table", () => {
   it("moves Gemini CLI's home with GEMINI_CLI_HOME, as Gemini CLI does", () => {
     clear();
@@ -184,15 +298,16 @@ describe("rulings of the agent locations table", () => {
     process.env.CODEX_HOME = "codex-profile";
     process.env.GEMINI_CLI_HOME = "gemini-profile";
     process.env.XDG_CONFIG_HOME = "relative-config";
-    const foreground = place();
+    const foreground = currentPlace();
     const env = timerEnv(undefined, process.execPath);
-    const background = place(env, join(foreground.cwd, "state"));
+    const background = currentPlace(env, join(foreground.cwd, "state"));
     for (const id of ["codex", "gemini-cli", "opencode"] as const) {
-      expect(native(agentLocations(id, background).home)).toBe(
-        native(agentLocations(id, foreground).home),
+      expect(normalize(agentLocations(id, background).home)).toBe(
+        normalize(agentLocations(id, foreground).home),
       );
     }
     expect(env).not.toHaveProperty("XDG_CONFIG_HOME");
+    expect(env[AGENT_XDG_CONFIG_HOME]).toBe(join(foreground.cwd, "relative-config"));
     expect(xdgDir("XDG_CONFIG_HOME")).toBeUndefined();
   });
 
@@ -203,79 +318,5 @@ describe("rulings of the agent locations table", () => {
     expect(env).not.toHaveProperty("GEMINI_CLI_HOME");
     process.env.GEMINI_CLI_HOME = "gemini-profile";
     expect(timerEnv(undefined, process.execPath)).not.toHaveProperty("CODEX_HOME");
-  });
-});
-
-describe("which agents get a kind", () => {
-  it("sends instructions to every agent with an instruction file, subagents and commands to Claude Code", () => {
-    expect(agentsWith("instructions")).toEqual([
-      "claude-code",
-      "codex",
-      "grok",
-      "gemini-cli",
-      "opencode",
-      "github-copilot",
-    ]);
-    expect(agentsWith("subagents")).toEqual([
-      "claude-code",
-      "codex",
-      "grok",
-      "gemini-cli",
-      "opencode",
-      "cursor",
-      "github-copilot",
-    ]);
-    expect(agentsWith("commands")).toEqual(["claude-code", "gemini-cli", "opencode"]);
-    expect(defaultAgents("instructions")).toEqual(agentsWith("instructions"));
-    expect(defaultAgents("subagents")).toEqual(["claude-code"]);
-    expect(defaultAgents("commands")).toEqual(["claude-code"]);
-  });
-});
-
-describe("manifest keys", () => {
-  const source = (extra: object) =>
-    parseManifest("m.json", { sources: [{ id: "mine", local: "/tmp/mine", ...extra }] })
-      .sources[0]!;
-
-  it("maps a string to the kind's default agents", () => {
-    const parsed = source({
-      instructions: "AGENTS.md",
-      subagents: "agents/*.md",
-      commands: "commands/**/*.md",
-    });
-    expect(parsed.files).toEqual({
-      instructions: Object.fromEntries(agentsWith("instructions").map((a) => [a, "AGENTS.md"])),
-      subagents: { "claude-code": "agents/*.md" },
-      commands: { "claude-code": "commands/**/*.md" },
-    });
-  });
-
-  it("takes an object of globs by agent", () => {
-    const parsed = source({
-      subagents: { "claude-code": "claude/*.md", opencode: "opencode/*.md" },
-    });
-    expect(parsed.files).toEqual({
-      subagents: { "claude-code": "claude/*.md", opencode: "opencode/*.md" },
-    });
-    expect(source({}).files).toBeUndefined();
-  });
-
-  it("refuses an agent that does not read the kind, an unknown id and an empty object", () => {
-    expect(() => source({ commands: { codex: "x.md" } })).toThrow(
-      /sources\[0\]\.commands\.codex.*names an agent fleetrc links no commands into; commands go to claude-code, gemini-cli, opencode/,
-    );
-    expect(() => source({ instructions: { "claude-cod": "x.md" } })).toThrow(
-      /is not an agent id \(did you mean "claude-code"\?\)/,
-    );
-    expect(() => source({ subagents: {} })).toThrow(/must be a glob or an object of globs/);
-    expect(() => source({ instructions: 3 })).toThrow(/must be a glob or an object of globs/);
-  });
-
-  it("is only for git, npm and local sources", () => {
-    expect(() =>
-      parseManifest("m.json", {
-        sources: [{ id: "site", index: "https://example.com", instructions: "AGENTS.md" }],
-      }),
-    ).toThrow(/instructions.*git, npm and local/);
   });
 });

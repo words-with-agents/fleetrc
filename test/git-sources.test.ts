@@ -6,8 +6,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { sha256 } from "../src/fs.ts";
-import { collisions, refusals } from "../src/gitcache.ts";
+import { sha256 } from "@loadsheet/fleet/io";
+import { collisions, refusals } from "@loadsheet/fleet/io";
 import {
   clone,
   isWindows,
@@ -645,6 +645,19 @@ describe("manifest specs", () => {
     expect(names(m.at(".claude/skills"))).toEqual(["tool"]);
     expect(configured(m)).toBe(`${team.url}//.fleetrc/manifest.json`);
     expect((await m.json("sync")).ok).toBe(true);
+
+    const file = ".fleetrc/manifest.json";
+    m.git(team.work, "checkout", "--quiet", "main");
+    const current = JSON.parse(read(join(team.work, file)));
+    team.commit({
+      [file]: JSON.stringify({ ...current, fleet: ["upstream"] }),
+      "other.json": JSON.stringify({ ...current, fleet: ["alternate"] }),
+    });
+    const recorded = () => JSON.parse(read(join(m.stateDir, "hosts.json")));
+    expect((await m.json("sync", "--manifest", team.url)).ok).toBe(true);
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["upstream"] });
+    expect((await m.json("sync", "--manifest", `${team.url}//other.json`)).ok).toBe(true);
+    expect(recorded()).toMatchObject({ version: 1, hosts: ["upstream"] });
   });
 });
 
