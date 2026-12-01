@@ -2,7 +2,7 @@
 // send files there.
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { agentLocations } from "@loadsheet/harnesses/locations";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { agentFolders, agentRows, agentTargets, formerTargets } from "../src/agents.ts";
@@ -110,9 +110,10 @@ describe("rulings of the agent locations table", () => {
     expect(await agentTargets(["github-copilot", "codex"])).toEqual([
       { dir: shared, agents: ["codex", "github-copilot"] },
     ]);
-    process.env.COPILOT_HOME = "/x/copilot";
+    const copilotHome = resolve("/x/copilot");
+    process.env.COPILOT_HOME = copilotHome;
     const targets = await agentTargets(["github-copilot", "codex"]);
-    const custom = join("/x/copilot", "skills");
+    const custom = join(copilotHome, "skills");
     expect(targets.find((t) => t.agents.includes("github-copilot"))?.dir).toBe(custom);
     expect(targets.find((t) => t.agents.includes("codex"))?.dir).toBe(shared);
     expect(formerTargets(targets)).not.toContain(custom);
