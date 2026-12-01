@@ -229,9 +229,13 @@ describe("fleet", () => {
     ]);
     // hosts.json keeps the fleet just edited, for programs that run on its hosts; a dry run leaves it.
     const recorded = { version: 1, hosts: ["slimbook", "maxi@100.105.98.81"] };
-    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject(recorded);
+    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject(
+      recorded,
+    );
     expect((await m.run("fleet", "add", "vps", "--dry-run")).code).toBe(0);
-    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject(recorded);
+    expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject(
+      recorded,
+    );
   });
 
   it("a sync keeps the manifest's fleet in hosts.json, and a dry run leaves it", async () => {

@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
+import type { FleetrcReport } from "../src/report-format.ts";
 import {
   type Machine,
   isLink,
@@ -366,11 +367,11 @@ describe("agents", () => {
   it("finishes removing a former Grok copy that a stopped sync left moved aside", async () => {
     const { m, former } = await stoppedMidRemoval();
 
-    const preview = await m.json("sync", "--no-copy", "--dry-run");
+    const preview = await m.json<FleetrcReport>("sync", "--no-copy", "--dry-run");
     expect(preview.ok, preview.errors.join("\n")).toBe(true);
     expect(existsSync(join(former, ".pruning-Ab12Cd", "copy", "SKILL.md"))).toBe(true);
 
-    const report = await m.json("sync", "--no-copy");
+    const report = await m.json<FleetrcReport>("sync", "--no-copy");
     expect(report.ok, report.errors.join("\n")).toBe(true);
     expect(readdirSync(former)).toEqual([]);
   });
@@ -379,7 +380,7 @@ describe("agents", () => {
     const { m, former } = await stoppedMidRemoval();
     writeFiles(join(former, ".pruning-Ab12Cd", "copy"), { "mine.txt": "mine" });
 
-    const report = await m.json("sync", "--no-copy");
+    const report = await m.json<FleetrcReport>("sync", "--no-copy");
     expect(report.ok, report.errors.join("\n")).toBe(true);
     expect(JSON.stringify(report)).toContain("changed since");
     expect(readdirSync(former)).toEqual(["note"]);
