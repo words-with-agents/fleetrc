@@ -241,7 +241,9 @@ function pruneFormerTarget(
           if (!dryRun) rmSync(path, { recursive: true, force: true });
           report.removed.push(name);
         } else if (current) {
-          report.warnings.push(`${tildify(path)} changed since fleetrc made it, so it is not removed`);
+          report.warnings.push(
+            `${tildify(path)} changed since fleetrc made it, so it is not removed`,
+          );
         }
         delete manifest.links[name];
         changed = true;
@@ -832,7 +834,10 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
     const replacements = skillReplacementDirs(targets);
     const previewLinks = new Map(
       dryRun
-        ? targetReports.map(({ dir, created, replaced }) => [dir, new Set([...created, ...replaced])])
+        ? targetReports.map(({ dir, created, replaced }) => [
+            dir,
+            new Set([...created, ...replaced]),
+          ])
         : [],
     );
     const usable = (dir: string, name: string) => {

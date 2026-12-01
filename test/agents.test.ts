@@ -90,40 +90,48 @@ describe("agents", () => {
     expect((await m.run("sync")).stdout).toMatch(/^fleetrc: linked 2 skills into 1 folder$/m);
   });
 
-  it.each(["link", "repointed link", "copy"])("keeps Grok's former %s while migration is blocked", async (kind) => {
-    const m = machine();
-    const vendor = remote(m, "vendor", skills("skills/", "blocked", "moved"));
-    const sources = [{ id: "vendor", git: vendor.url }];
-    const manifest = m.manifest({ agents: ["grok"], sources });
-    const init = await m.run("init", manifest, "--no-hooks", ...(kind === "copy" ? ["--copy"] : []));
-    expect(init.code, init.stderr).toBe(0);
-    expect(names(m.at(".grok/skills"))).toEqual(["blocked", "moved"]);
-    const blocked = m.at(".agents/skills/blocked");
-    mkdirSync(blocked, { recursive: true });
-    const former = m.at(".grok/skills/blocked");
-    if (kind === "repointed link") {
-      const personal = m.at("personal/blocked");
-      writeFiles(personal, { "SKILL.md": skillMd("blocked", "Personal copy") });
-      unlinkSync(former);
-      symlinkSync(personal, former, isWindows ? "junction" : "dir");
-    }
-    const target = kind === "copy" ? undefined : linkOf(former);
+  it.each(["link", "repointed link", "copy"])(
+    "keeps Grok's former %s while migration is blocked",
+    async (kind) => {
+      const m = machine();
+      const vendor = remote(m, "vendor", skills("skills/", "blocked", "moved"));
+      const sources = [{ id: "vendor", git: vendor.url }];
+      const manifest = m.manifest({ agents: ["grok"], sources });
+      const init = await m.run(
+        "init",
+        manifest,
+        "--no-hooks",
+        ...(kind === "copy" ? ["--copy"] : []),
+      );
+      expect(init.code, init.stderr).toBe(0);
+      expect(names(m.at(".grok/skills"))).toEqual(["blocked", "moved"]);
+      const blocked = m.at(".agents/skills/blocked");
+      mkdirSync(blocked, { recursive: true });
+      const former = m.at(".grok/skills/blocked");
+      if (kind === "repointed link") {
+        const personal = m.at("personal/blocked");
+        writeFiles(personal, { "SKILL.md": skillMd("blocked", "Personal copy") });
+        unlinkSync(former);
+        symlinkSync(personal, former, isWindows ? "junction" : "dir");
+      }
+      const target = kind === "copy" ? undefined : linkOf(former);
 
-    m.manifest({ agents: ["codex", "grok"], sources });
-    const report = await m.json("sync", "--no-copy");
-    expect(report.ok, report.errors.join("\n")).toBe(true);
-    expect(existsSync(join(former, "SKILL.md"))).toBe(true);
-    if (target === undefined) expect(isLink(former)).toBe(false);
-    else expect(linkOf(former)).toBe(target);
-    expect(existsSync(m.at(".grok/skills/moved"))).toBe(false);
-    expect(existsSync(m.at(".agents/skills/moved/SKILL.md"))).toBe(true);
+      m.manifest({ agents: ["codex", "grok"], sources });
+      const report = await m.json("sync", "--no-copy");
+      expect(report.ok, report.errors.join("\n")).toBe(true);
+      expect(existsSync(join(former, "SKILL.md"))).toBe(true);
+      if (target === undefined) expect(isLink(former)).toBe(false);
+      else expect(linkOf(former)).toBe(target);
+      expect(existsSync(m.at(".grok/skills/moved"))).toBe(false);
+      expect(existsSync(m.at(".agents/skills/moved/SKILL.md"))).toBe(true);
 
-    rmSync(blocked, { recursive: true });
-    const retried = await m.json("sync");
-    expect(retried.ok, retried.errors.join("\n")).toBe(true);
-    expect(existsSync(m.at(".agents/skills/blocked/SKILL.md"))).toBe(true);
-    expect(existsSync(former)).toBe(kind === "repointed link");
-  });
+      rmSync(blocked, { recursive: true });
+      const retried = await m.json("sync");
+      expect(retried.ok, retried.errors.join("\n")).toBe(true);
+      expect(existsSync(m.at(".agents/skills/blocked/SKILL.md"))).toBe(true);
+      expect(existsSync(former)).toBe(kind === "repointed link");
+    },
+  );
 
   // A folder that is another path to ~/.agents/skills is not a former target to empty.
   it("A1c. sync leaves ~/.agents/skills alone when an agent's own folder leads to it", async () => {

@@ -181,7 +181,9 @@ export function skillReplacementDirs(targets: readonly AgentTarget[]): Map<strin
   const supported = getSupportedAgents();
   const replacements = new Map<string, Set<string>>();
   for (const target of targets) {
-    for (const dir of knownSkillsDirs(supported.filter((agent) => target.agents.includes(agent.id)))) {
+    for (const dir of knownSkillsDirs(
+      supported.filter((agent) => target.agents.includes(agent.id)),
+    )) {
       if (dir === target.dir) continue;
       const dirs = replacements.get(dir) ?? new Set<string>();
       dirs.add(target.dir);
