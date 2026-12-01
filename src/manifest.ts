@@ -7,7 +7,9 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { distance } from "fastest-levenshtein";
 import {
   FILE_KINDS,
@@ -24,17 +26,18 @@ import {
   type SourceCommon,
   teamGitProblem,
   teamUrlProblem,
-  type UrlRewrite,
-  urlRewrites,
   type VendoredSource,
 } from "@loadsheet/fleet/sync";
 import {
+  cloneKey,
   dict,
   editJsonText,
   fetchClone,
+  git,
   gitUrl,
   hasCachedClone,
   inside,
+  isCommitRef,
   isRecord,
   MAX_GLOB_LENGTH,
   nameKey,
@@ -519,7 +522,7 @@ export async function recordConfiguredFleet(
   spec: string,
   file: string,
   fleet: readonly string[],
-  signal?: AbortSignal,
+  { offline = false, signal }: { offline?: boolean; signal?: AbortSignal } = {},
 ) {
   let configured: string | undefined;
   try {
@@ -529,7 +532,8 @@ export async function recordConfiguredFleet(
   }
   if (configured === undefined) return;
   if (
-    (await sameManifestHere(spec, configured, signal)) ||
+    spec === configured ||
+    (!offline && (await sameManifestHere(spec, configured, { signal }))) ||
     (!remoteManifest(spec) &&
       !remoteManifest(configured) &&
       (await locateManifest(configured, { offline: true, readOnly: true })
@@ -731,18 +735,50 @@ export async function tailnetManifestSpec(): Promise<
  * as git rewrites it there, so an alias and the URL it stands for match, and two spellings of one
  * address that a rule sends to different servers do not.
  */
-export function sameManifest(a: string, b: string, rules: readonly UrlRewrite[] = []): boolean {
+export function sameManifest(
+  a: string,
+  b: string,
+  rules: Parameters<typeof rewriteUrl>[1] = [],
+): boolean {
   if (a === b) return true;
   const [x, y] = [remoteManifest(a), remoteManifest(b)];
-  if (!x || !y) return false;
-  const [rx, ry] = [repoIdentity(x.repo, rules), repoIdentity(y.repo, rules)];
-  const file = (path: string) => path.replace(/^\/+|\/+$/g, "");
-  return rx !== undefined && rx === ry && file(x.path) === file(y.path) && x.ref === y.ref;
+  if (!x || !y || !sameManifestPath(x, y)) return false;
+  const identity = (spec: string) =>
+    repoIdentity(rewriteUrl(gitUrl(spec), rules), rules.length > 0);
+  const [rx, ry] = [identity(x.repo), identity(y.repo)];
+  return rx !== undefined && rx === ry;
 }
 
-/** `sameManifest` for specs this machine fetches: with the `insteadOf` rules its git applies. */
-export async function sameManifestHere(a: string, b: string, signal?: AbortSignal) {
-  return a === b || sameManifest(a, b, await urlRewrites(undefined, signal));
+function sameManifestPath(left: RemoteManifest, right: RemoteManifest): boolean {
+  const file = (path: string) => path.replace(/^\/+|\/+$/g, "");
+  return file(left.path) === file(right.path) && left.ref === right.ref;
+}
+
+/** Compare online fetch targets, asking Git in each manifest's own cache repository. */
+export async function sameManifestHere(
+  a: string,
+  b: string,
+  { signal, fetchedRepo }: { signal?: AbortSignal; fetchedRepo?: string } = {},
+) {
+  if (a === b && fetchedRepo === undefined) return true;
+  const [left, right] = [remoteManifest(a), remoteManifest(b)];
+  if (!left || !right || !sameManifestPath(left, right)) return false;
+  if (left.ref && isCommitRef(left.ref)) return false;
+  const target = async (remote: RemoteManifest, repo: string) => {
+    const url = gitUrl(remote.repo);
+    const exists = existsSync(repo);
+    if (exists && !isBareRepository(repo)) return undefined;
+    const result = await git(
+      [...(exists ? [] : [`--git-dir=${repo}`]), "ls-remote", "--get-url", "--", url],
+      { cwd: exists ? repo : tmpdir(), allowFail: true, signal },
+    );
+    return result.code === 0 ? repoIdentity(result.stdout.replace(/\r?\n$/, ""), true) : undefined;
+  };
+  const [leftTarget, rightTarget] = await Promise.all([
+    target(left, fetchedRepo ?? manifestCheckoutRoute(a).repository(left)),
+    target(right, manifestCheckoutRoute(b).repository(right)),
+  ]);
+  return leftTarget !== undefined && leftTarget === rightTarget;
 }
 
 /** Hosts where an scp-style `host:owner/repo` and `https://host/owner/repo` are one repository. */
@@ -752,13 +788,13 @@ const FORGES = new Set(["github.com", "gitlab.com"]);
  * A repository identity for `sameManifest`. Local bare repositories use their real path. Only
  * known forges normalize repository suffixes or equate different transports.
  */
-function repoIdentity(spec: string, rules: readonly UrlRewrite[]): string | undefined {
-  // A rule may send a URL to a folder on this machine.
-  const url = isAbsolute(spec) ? spec : rewriteUrl(gitUrl(spec), rules);
-  if (isAbsolute(url)) {
+function repoIdentity(url: string, localUrls: boolean): string | undefined {
+  if (isAbsolute(url) || (localUrls && url.startsWith("file://"))) {
     try {
-      // No scp-style `host:path` or URL below can produce `file://` followed by a path.
-      return isBareRepository(url) ? `file://${realpathSync.native(url)}` : undefined;
+      if (!isAbsolute(url) && /[?#\\]|(?:^|\/)\.{1,2}(?:\/|$)/.test(decodeURIComponent(url)))
+        return undefined;
+      const path = isAbsolute(url) ? url : fileURLToPath(url);
+      return isBareRepository(path) ? `file://${realpathSync.native(path)}` : undefined;
     } catch {
       return undefined;
     }
@@ -881,9 +917,13 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
   const slots = new Map(active);
   const saved = remoteManifest(savedSpec);
   const savedUrl = saved && gitUrl(saved.repo);
+  let fetchedRepo: string | undefined;
+  let rootCheckout = true;
   if (policyCacheRoots(savedSpec).includes(root) && active.size === 0) slots.set("*", "shared");
   const loaded = await loadManifest(spec, {
     checkout: async (url, ref, _cacheRoot, options) => {
+      const isRoot = rootCheckout;
+      rootCheckout = false;
       const urls = checkoutUrls(url);
       const previousUrls =
         savedUrl && urls.includes(savedUrl) && saved?.ref === ref ? checkoutUrls(savedUrl) : urls;
@@ -896,6 +936,7 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
         ...options,
         cacheUrl,
       });
+      if (isRoot) fetchedRepo = candidate.repo;
       for (const alias of urls) slots.delete(checkoutKey(alias, ref));
       if (previous) {
         const current = await fetchClone(places(), url, ref, slotRoot(root, previous.slot), {
@@ -913,6 +954,7 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
   });
   return {
     loaded,
+    fetchedRepo,
     accept: () => saveCheckoutSlots(root, slots),
   };
 }
@@ -929,12 +971,20 @@ export function manifestCheckoutRoute(spec: string, base?: string) {
     config.tailscale === true &&
     !policyCacheRoots(savedSpec).includes(root);
   const fallback = slots.get("*") ?? (slots.size || isolated ? "a" : "shared");
-  const checkout: Checkout = (url, ref, _cacheRoot, options) => {
+  const route = (url: string, ref?: string) => {
     const { slot, cacheUrl } = checkoutRoute(checkoutUrls(url), ref, root, slots, fallback)!;
-    return fetchClone(places(), url, ref, slotRoot(root, slot), { ...options, cacheUrl });
+    return { cacheUrl, root: slotRoot(root, slot) };
+  };
+  const checkout: Checkout = (url, ref, _cacheRoot, options) => {
+    const { cacheUrl, root } = route(url, ref);
+    return fetchClone(places(), url, ref, root, { ...options, cacheUrl });
   };
   return {
     checkout,
+    repository: ({ repo, ref }: RemoteManifest) => {
+      const { cacheUrl, root } = route(gitUrl(repo), ref);
+      return join(root, `${cloneKey(cacheUrl, ref)}.git`);
+    },
     retain: () => {
       if (isolated && slots.size === 0 && remoteManifest(spec, base))
         saveCheckoutSlots(root, new Map([["*", "a"]]));

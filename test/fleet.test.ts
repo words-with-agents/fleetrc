@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { core as execution } from "./core-exec.ts";
 import {
@@ -256,6 +257,44 @@ describe("fleet", () => {
     const synced = await m.run("sync");
     expect(synced.code, synced.stderr).toBe(0);
     expect(recorded()).toMatchObject({ version: 1, hosts: ["box"] });
+  });
+
+  it("records equivalent aliases only when they fetch the same repository in their cache", async () => {
+    const m = machine();
+    const file = ".fleetrc/manifest.json";
+    const manifest = (host: string) => JSON.stringify({ agents: ["claude-code"], fleet: [host] });
+    const configured = remote(m, "configured", { [file]: manifest("configured") });
+    const alternate = remote(m, "alternate", { [file]: manifest("alternate") });
+    const config = m.env.GIT_CONFIG_GLOBAL!;
+    const baseline = readFileSync(config, "utf8");
+    const globalRules =
+      `${baseline}\n[url "${pathToFileURL(configured.url).href}"]\n insteadOf = saved:repo\n` +
+      `\n[url "${pathToFileURL(dirname(configured.url)).href}/"]\n insteadOf = work:\n`;
+    const alias = `work:configured.git//${file}`;
+    const cacheRules = join(m.root, "cache-gitconfig");
+    writeFileSync(
+      cacheRules,
+      `[url "${pathToFileURL(alternate.url).href}"]\n insteadOf = work:configured.git\n`,
+    );
+    writeFileSync(
+      config,
+      `${globalRules}\n[includeIf "gitdir:${m.at(".cache").replaceAll("\\", "/")}/"]\n path = cache-gitconfig\n`,
+    );
+    const init = await m.run("init", `saved:repo//${file}`, "--no-hooks");
+    expect(init.code, init.stderr).toBe(0);
+    const recorded = () => JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"));
+    const sync = await m.run("sync", "--manifest", alias);
+    expect(sync.code, sync.stderr).toBe(0);
+    expect(recorded()).toMatchObject({ hosts: ["configured"] });
+
+    writeFileSync(config, globalRules);
+    configured.commit({ [file]: manifest("updated") });
+    const offline = await m.run("sync", "--offline", "--manifest", alias);
+    expect(offline.code, offline.stderr).toBe(0);
+    expect(recorded()).toMatchObject({ hosts: ["configured"] });
+    const online = await m.run("sync", "--manifest", alias);
+    expect(online.code, online.stderr).toBe(0);
+    expect(recorded()).toMatchObject({ hosts: ["updated"] });
   });
 
   it("keeps a fleet edit made while report.run is running", async () => {
@@ -1997,6 +2036,20 @@ if (process.env.FAKE_ANSWER === "mismatch") {
     expect(sameManifest(bare, `${bare}${file}`)).toBe(true);
     // `local:/path` is git's scp form: the path on a host named local.
     expect(sameManifest(`${bare}${file}`, `local:${bare}${file}`)).toBe(false);
+    const other = join(realpathSync(m.root), "other.git");
+    m.git(m.root, "init", "--quiet", "--bare", other);
+    expect(
+      sameManifest(`${bare}${file}`, `work:repo${file}`, [
+        { from: bare, to: other, push: false },
+        { from: "work:repo", to: bare, push: false },
+      ]),
+    ).toBe(false);
+    expect(
+      sameManifest(`work:repo${file}`, `team:repo${file}`, [
+        { from: "work:repo", to: pathToFileURL(bare).href, push: false },
+        { from: "team:repo", to: pathToFileURL(bare).href, push: false },
+      ]),
+    ).toBe(true);
   });
 
   it.skipIf(process.platform === "win32")(
