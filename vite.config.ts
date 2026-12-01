@@ -90,6 +90,32 @@ function skillsFetchBinding() {
 /** A module of @loadsheet/fleet's build, such as dist/io/lock.mjs, and its path below dist. */
 const CORE_MODULE = /@loadsheet[\\/]fleet[\\/]dist[\\/](.+)\.mjs$/;
 
+function guardFormerCopyRemoval() {
+  return {
+    name: "fleetrc-guard-former-copy-removal",
+    transform(code: string, id: string) {
+      if (CORE_MODULE.exec(id)?.[1]?.replaceAll("\\", "/") !== "sync/sync") return;
+      const start = code.indexOf("function pruneFormerTarget(");
+      const end = code.indexOf("function independentSkill(", start);
+      const prune = code.slice(start, end);
+      const removal = "if (!dryRun) rmSync(path, {";
+      if (start < 0 || end < 0 || prune.split(removal).length !== 2) {
+        throw new Error("Review the read-only former-folder guard for this @loadsheet/fleet pin");
+      }
+      const guarded = prune.replace(
+        removal,
+        "if (!dryRun) fleetrcAccess(dir, fleetrcConstants.W_OK);\n\t\t\t\t\t" + removal,
+      );
+      return (
+        'import { accessSync as fleetrcAccess, constants as fleetrcConstants } from "node:fs";\n' +
+        code.slice(0, start) +
+        guarded +
+        code.slice(end)
+      );
+    },
+  };
+}
+
 /** A module of a package @loadsheet/fleet depends on, such as tar, and that package's name. */
 const CORE_DEPENDENCY = (() => {
   const manifest = createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json");
@@ -128,7 +154,7 @@ export default defineConfig({
       ],
     },
     define,
-    plugins: [skillsFetchBinding(), coreNotices()],
+    plugins: [skillsFetchBinding(), coreNotices(), guardFormerCopyRemoval()],
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },

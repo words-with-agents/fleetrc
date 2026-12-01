@@ -742,7 +742,8 @@ const FORGES = new Set(["github.com", "gitlab.com"]);
 function repoIdentity(spec: string): string | undefined {
   if (isAbsolute(spec)) {
     try {
-      return isBareRepository(spec) ? `local:${realpathSync.native(spec)}` : undefined;
+      // No scp-style `host:path` or URL below can produce `file://` followed by a path.
+      return isBareRepository(spec) ? `file://${realpathSync.native(spec)}` : undefined;
     } catch {
       return undefined;
     }
