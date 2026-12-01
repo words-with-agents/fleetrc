@@ -1250,7 +1250,7 @@ async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "ad
       },
       { dryRun },
     );
-    if (!dryRun) await recordFleet(spec, loaded.root.file, edited);
+    if (!dryRun) await recordFleet(spec, target.file, edited);
     say(
       `${dryRun ? "would add" : "added"} ${hosts.join(", ")} to the fleet in ${tildify(target.file)}${target.push && !dryRun ? "; commit and push it" : ""}`,
     );
@@ -1471,7 +1471,7 @@ async function addToFleet(
     },
     { dryRun },
   );
-  if (!dryRun) await recordFleet(spec, loaded.root.file, fleetNow);
+  if (!dryRun) await recordFleet(spec, target.file, fleetNow);
   return [
     `${dryRun ? "would add" : "added"} ${missing.join(", ")} to the fleet in ${tildify(target.file)}${dryRun ? " if setup succeeds" : target.push ? "; commit and push it" : ""}`,
   ];

@@ -275,9 +275,13 @@ describe("R7-22. self-install under a running build", () => {
     const dist = dirname(cli);
     const dir = join(m.root, "build-b");
     mkdirSync(dir);
-    const chunks = readdirSync(dist).filter((name) => name !== "cli.mjs");
+    // dist also holds the third-party notices, in a folder a running build never reads.
+    const files = readdirSync(dist, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name);
+    const chunks = files.filter((name) => name !== "cli.mjs");
     // The entry and the chunks import chunks by name.
-    for (const name of readdirSync(dist)) {
+    for (const name of files) {
       let text = read(join(dist, name));
       for (const chunk of chunks) text = text.replaceAll(chunk, chunk.replace(/\.mjs$/, "-b.mjs"));
       writeFileSync(join(dir, name === "cli.mjs" ? name : name.replace(/\.mjs$/, "-b.mjs")), text);

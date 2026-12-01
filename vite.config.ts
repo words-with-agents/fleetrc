@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { defineConfig } from "vite-plus";
@@ -55,6 +55,23 @@ const define = skillsAgentTable();
  * of the bundled `skills` at it. Left out, `skills` would read indexes through the global fetch,
  * outside those checks.
  */
+/**
+ * The bundle carries code @loadsheet/fleet vendors, so the package ships the licenses and notices
+ * the core ships for it, in dist/third-party.
+ */
+function coreNotices() {
+  const core = dirname(createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json"));
+  const notices = join(core, "dist", "third-party");
+  if (!existsSync(notices))
+    throw new Error("vite.config.ts: no dist/third-party in @loadsheet/fleet");
+  return {
+    name: "fleetrc-core-notices",
+    writeBundle(options: { dir?: string }) {
+      cpSync(notices, join(options.dir ?? "dist", "third-party"), { recursive: true });
+    },
+  };
+}
+
 function skillsFetchBinding() {
   const core = dirname(createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json"));
   const adapter = join(core, "dist", "sync", "skills-fetch.mjs");
@@ -111,7 +128,7 @@ export default defineConfig({
       ],
     },
     define,
-    plugins: [skillsFetchBinding()],
+    plugins: [skillsFetchBinding(), coreNotices()],
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },

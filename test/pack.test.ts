@@ -45,9 +45,12 @@ describe("packed tarball", () => {
     expect(specifiers.filter((found) => found.includes(": @loadsheet/"))).toEqual([]);
     // `skills` comes in @loadsheet/fleet's sync entry, and fleetrc imports it only from there: its
     // agent table is in the build once.
-    const agentTable = readdirSync(dist).filter((file) =>
-      readFileSync(join(dist, file), "utf8").includes('displayName: "Claude Code"'),
-    );
+    const agentTable = readdirSync(dist)
+      .filter((file) => file.endsWith(".mjs"))
+      .filter((file) =>
+        readFileSync(join(dist, file), "utf8").includes('displayName: "Claude Code"'),
+      );
+    expect(readdirSync(join(dist, "third-party")).sort()).toEqual(["nostics", "skills", "yaml"]);
     expect(agentTable).toHaveLength(1);
 
     const npx = (...args: string[]) => npm(project, "exec", "--offline", "--", "fleetrc", ...args);

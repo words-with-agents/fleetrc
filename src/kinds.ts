@@ -4,7 +4,7 @@
 // docs do not confirm is left out.
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { normalize } from "node:path";
+import { isAbsolute, normalize, resolve } from "node:path";
 import { agentLocations } from "@loadsheet/harnesses/locations";
 import {
   type AgentHooksCell,
@@ -19,12 +19,22 @@ import {
  */
 export const AGENT_XDG_CONFIG_HOME = "FLEETRC_AGENT_XDG_CONFIG_HOME";
 
+export function openCodeXdgOverride(env = process.env, cwd = process.cwd()): string | undefined {
+  const saved = env[AGENT_XDG_CONFIG_HOME];
+  if (saved) return resolve(homedir(), saved);
+  const raw = env.XDG_CONFIG_HOME;
+  return raw?.trim() && !isAbsolute(raw) ? resolve(cwd, raw) : undefined;
+}
+
 /** The machine as the agent locations table reads it: the real home, environment and folder. */
-export const currentPlace = (env = process.env, cwd = process.cwd()) => ({
-  home: homedir(),
-  env: env[AGENT_XDG_CONFIG_HOME] ? { ...env, XDG_CONFIG_HOME: env[AGENT_XDG_CONFIG_HOME] } : env,
-  cwd,
-});
+export function currentPlace(env = process.env, cwd = process.cwd()) {
+  const openCodeXdg = openCodeXdgOverride(env, cwd);
+  return {
+    home: homedir(),
+    env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env,
+    cwd,
+  };
+}
 
 const writerAgents = [
   "claude-code",

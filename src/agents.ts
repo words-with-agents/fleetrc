@@ -22,12 +22,18 @@ const skillLocations = (agent: AgentInfo) =>
   isAgentId(agent.id) ? agentLocations(agent.id, currentPlace()).skills : undefined;
 
 const skillDir = (agent: AgentInfo) => {
+  const here = currentPlace();
+  if (agent.id === "opencode" && here.env.XDG_CONFIG_HOME?.trim())
+    return resolve(agentLocations("opencode", here).home, "skills");
   const dir = skillLocations(agent)?.dir ?? agent.globalSkillsDir;
   return dir ? resolve(dir) : undefined;
 };
 
 const readsSharedDir = (agent: AgentInfo, shared: string) => {
-  const locations = skillLocations(agent);
+  const locations =
+    agent.id === "opencode" && currentPlace().env.XDG_CONFIG_HOME?.trim()
+      ? undefined
+      : skillLocations(agent);
   if (locations) return locations.also?.some((dir) => resolve(dir) === shared);
   return agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id);
 };
@@ -36,15 +42,16 @@ const readsSharedDir = (agent: AgentInfo, shared: string) => {
  * Every supported agent's skills folder where it reads it now, and where it would without the
  * variables that move it: an agent moved off its default may have had fleetrc's links there.
  */
-function knownSkillsDirs(): Set<string> {
+function knownSkillsDirs(agents = getSupportedAgents()): Set<string> {
   const dirs = new Set<string>();
-  for (const agent of getSupportedAgents()) {
+  for (const agent of agents) {
     const dir = skillDir(agent);
     if (dir) dirs.add(dir);
     if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
     if (isAgentId(agent.id)) {
-      const defaults = agentLocations(agent.id, { home: homedir(), env: {} }).skills;
-      if (defaults) dirs.add(resolve(defaults.dir));
+      const defaults = agentLocations(agent.id, { home: homedir(), env: {} });
+      if (defaults.skills) dirs.add(resolve(defaults.skills.dir));
+      if (agent.id === "opencode") dirs.add(resolve(defaults.home, "skills"));
     }
   }
   return dirs;
@@ -54,6 +61,7 @@ function knownSkillsDirs(): Set<string> {
 const UNSEEN_HOMES: Readonly<Record<string, string>> = {
   "gemini-cli": "GEMINI_CLI_HOME",
   "github-copilot": "COPILOT_HOME",
+  opencode: "XDG_CONFIG_HOME",
   pi: "PI_CODING_AGENT_DIR",
 };
 
@@ -63,10 +71,15 @@ async function detectedAgents(supported: readonly AgentInfo[]): Promise<AgentInf
   const detected = new Set(agents.map((agent) => agent.id));
   return supported.filter((agent) => {
     if (detected.has(agent.id)) return true;
+    const here = currentPlace();
     const key = UNSEEN_HOMES[agent.id];
-    if (!key || !process.env[key]?.trim() || !isAgentId(agent.id)) return false;
-    const home = agentLocations(agent.id, currentPlace()).home;
-    return statSync(resolve(home), { throwIfNoEntry: false })?.isDirectory() ?? false;
+    if (!key || !here.env[key]?.trim() || !isAgentId(agent.id)) return false;
+    const home = agentLocations(agent.id, here).home;
+    try {
+      return statSync(resolve(home)).isDirectory();
+    } catch {
+      return false;
+    }
   });
 }
 
@@ -161,6 +174,22 @@ export const aliasOf = (dir: string): string | undefined => agentFolders().get(r
 export function formerTargets(targets: readonly AgentTarget[]): string[] {
   const current = new Set(targets.map((target) => target.dir));
   return [...knownSkillsDirs()].filter((dir) => !current.has(dir)).sort();
+}
+
+export function skillReplacementDirs(targets: readonly AgentTarget[]): Map<string, Set<string>> {
+  const supported = getSupportedAgents();
+  const replacements = new Map<string, Set<string>>();
+  for (const target of targets) {
+    for (const dir of knownSkillsDirs(
+      supported.filter((agent) => target.agents.includes(agent.id)),
+    )) {
+      if (dir === target.dir) continue;
+      const dirs = replacements.get(dir) ?? new Set<string>();
+      dirs.add(target.dir);
+      replacements.set(dir, dirs);
+    }
+  }
+  return replacements;
 }
 
 /** Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. */

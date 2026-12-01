@@ -29,7 +29,7 @@ import {
   tildify,
   xdgDir,
 } from "@loadsheet/fleet/io";
-import { AGENT_XDG_CONFIG_HOME, currentPlace } from "./kinds.ts";
+import { AGENT_XDG_CONFIG_HOME, currentPlace, openCodeXdgOverride } from "./kinds.ts";
 import { paths, places } from "./paths.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
@@ -208,16 +208,14 @@ export function timerEnv(git: string | undefined, node: string): Record<string, 
     const value = process.env[key];
     if (value) env[key] = value;
   }
-  // A relative XDG folder would move with the background run's folder for `skills`: only the
-  // agent locations table, which takes it under home, gets it.
+  // Keep the launch-relative XDG folder for the agent locations table only.
   for (const key of ["XDG_CONFIG_HOME", "XDG_STATE_HOME"] as const) {
     const value = xdgDir(key);
     if (value) env[key] = value;
   }
-  const here = currentPlace();
-  const agentConfig = here.env.XDG_CONFIG_HOME;
-  if (agentConfig && !isAbsolute(agentConfig)) env[AGENT_XDG_CONFIG_HOME] = agentConfig;
-  for (const [key, value] of Object.entries(cwdAgentOverrides(here))) {
+  const agentConfig = openCodeXdgOverride();
+  if (agentConfig) env[AGENT_XDG_CONFIG_HOME] = agentConfig;
+  for (const [key, value] of Object.entries(cwdAgentOverrides(currentPlace()))) {
     if (value) env[key] = value;
     else delete env[key];
   }
@@ -317,7 +315,8 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   const dist = dirname(fileURLToPath(import.meta.url));
   const app = paths.app();
   const node = stableNode();
-  // The build is the files beside this one: dist/ holds no folders. (Run from the layout before
+  // The build is the files beside this one: dist/'s one folder holds the third-party notices of the
+  // npm package, which a run never reads. (Run from the layout before
   // builds had folders, they are app/'s own files, beside the folders of other builds.)
   const files = readdirSync(dist, { withFileTypes: true })
     .filter((entry) => entry.isFile() && !entry.name.startsWith("."))

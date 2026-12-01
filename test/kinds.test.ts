@@ -204,16 +204,17 @@ describe("rulings of the agent locations table", () => {
     );
   });
 
-  it("expands a home variable written as ~/..., and puts a relative one under home", () => {
+  it("resolves Claude and Grok overrides from home and OpenCode's from cwd", () => {
     clear();
     process.env.CLAUDE_CONFIG_DIR = "~/claude-here";
     process.env.GROK_HOME = "rel/grok";
     process.env.XDG_CONFIG_HOME = "cfg";
     const home = homedir();
+    const cwd = process.cwd();
     expect(kindPath("claude-code", "instructions")).toBe(join(home, "claude-here", "CLAUDE.md"));
     expect(AGENT_KINDS["claude-code"]!.mcp!.file()).toBe(join(home, "claude-here", ".claude.json"));
     expect(kindPath("grok", "subagents")).toBe(join(home, "rel", "grok", "agents"));
-    expect(kindPath("opencode", "commands")).toBe(join(home, "cfg", "opencode", "commands"));
+    expect(kindPath("opencode", "commands")).toBe(join(cwd, "cfg", "opencode", "commands"));
   });
 
   it("links skills for the Copilot CLI into $COPILOT_HOME/skills, and not ~/.agents/skills, when it is set", async () => {
@@ -223,9 +224,10 @@ describe("rulings of the agent locations table", () => {
     expect(await agentTargets(["github-copilot", "codex"])).toEqual([
       { dir: shared, agents: ["codex", "github-copilot"] },
     ]);
-    process.env.COPILOT_HOME = "/x/copilot";
+    const copilotHome = resolve("/x/copilot");
+    process.env.COPILOT_HOME = copilotHome;
     const targets = await agentTargets(["github-copilot", "codex"]);
-    const custom = join("/x/copilot", "skills");
+    const custom = join(copilotHome, "skills");
     expect(targets.find((t) => t.agents.includes("github-copilot"))?.dir).toBe(custom);
     expect(targets.find((t) => t.agents.includes("codex"))?.dir).toBe(shared);
     expect(formerTargets(targets)).not.toContain(custom);
@@ -305,6 +307,7 @@ describe("rulings of the agent locations table", () => {
       );
     }
     expect(env).not.toHaveProperty("XDG_CONFIG_HOME");
+    expect(env[AGENT_XDG_CONFIG_HOME]).toBe(join(foreground.cwd, "relative-config"));
     expect(xdgDir("XDG_CONFIG_HOME")).toBeUndefined();
   });
 
