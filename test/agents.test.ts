@@ -232,6 +232,11 @@ describe("agents", () => {
       m.manifest({ agents: ["codex", "grok"], sources });
       chmodSync(former, 0o555);
       try {
+        // A dry run says what the sync is about to say, and lists nothing as removed.
+        const preview = await m.json("sync", "--no-copy", "--dry-run");
+        expect(preview.ok).toBe(false);
+        expect(preview.errors.join("\n")).toContain(".grok/skills/moved");
+        expect(preview.targets.flatMap((target) => target.removed)).toEqual([]);
         const blocked = await m.json("sync", "--no-copy");
         expect(blocked.ok).toBe(false);
         expect(blocked.errors.join("\n")).toContain(".grok/skills");
