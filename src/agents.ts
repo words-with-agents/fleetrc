@@ -1,9 +1,11 @@
-import { lstatSync, realpathSync } from "node:fs";
+import { lstatSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { type AgentId, agentLocations } from "@loadsheet/harnesses/locations";
 import { type AgentInfo, detectAgents, getSupportedAgents } from "skills";
 import { agentKindPaths, type FileKind } from "./kinds.ts";
 import type { Manifest } from "./manifest.ts";
+import { native, place } from "./paths.ts";
 
 export interface AgentTarget {
   /** Global skills folder. */
@@ -15,15 +17,80 @@ export interface AgentTarget {
 }
 
 /** The folder every universal agent reads, and Codex's own. */
-export const sharedSkillsDir = () => resolve(join(homedir(), ".agents", "skills"));
+export const sharedSkillsDir = () => resolve(native(agentLocations("codex", place()).skills!.dir));
 
-/** A universal agent that also reads ~/.agents/skills, so linking its own folder too shows each skill twice. */
-const readsSharedDir = (agent: AgentInfo) =>
-  agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id);
+const skillHomeOverrides: ReadonlyMap<string, string> = new Map([
+  ["claude-code", "CLAUDE_CONFIG_DIR"],
+  ["gemini-cli", "GEMINI_CLI_HOME"],
+  ["github-copilot", "COPILOT_HOME"],
+  ["grok", "GROK_HOME"],
+]);
+
+function overrideLocations(id: string) {
+  const here = place();
+  if (id === "opencode" && here.env.XDG_CONFIG_HOME?.trim()) return agentLocations(id, here);
+  const key = skillHomeOverrides.get(id);
+  if (key && here.env[key]?.trim()) return agentLocations(id as AgentId, here);
+}
+
+const skillPath = (path: string) => resolve(native(path));
+
+function skillDestinations(agent: AgentInfo): { dir?: string; readsShared: boolean } {
+  const locations = overrideLocations(agent.id);
+  const readsShared = agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id);
+  if (agent.id === "opencode" && locations) {
+    return { dir: join(native(locations.home), "skills"), readsShared };
+  }
+  const skills = locations?.skills;
+  if (skills) {
+    return {
+      dir: skillPath(skills.dir),
+      readsShared: !!skills.also?.some((path) => skillPath(path) === sharedSkillsDir()),
+    };
+  }
+  return {
+    dir: agent.globalSkillsDir ? resolve(agent.globalSkillsDir) : undefined,
+    readsShared,
+  };
+}
+
+function knownSkillsDirs(): Set<string> {
+  const dirs = new Set<string>();
+  for (const agent of getSupportedAgents()) {
+    if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
+    const { dir } = skillDestinations(agent);
+    if (dir) dirs.add(dir);
+    if (agent.id === "opencode") {
+      const defaults = agentLocations("opencode", { home: homedir(), env: {} });
+      dirs.add(join(native(defaults.home), "skills"));
+    } else if (skillHomeOverrides.has(agent.id)) {
+      const defaults = agentLocations(agent.id as AgentId, { home: homedir(), env: {} }).skills;
+      if (defaults) dirs.add(skillPath(defaults.dir));
+    }
+  }
+  return dirs;
+}
+
+async function detectedAgents(supported: readonly AgentInfo[]): Promise<AgentInfo[]> {
+  const { agents } = await detectAgents({ cwd: homedir(), config: { telemetry: false } });
+  const detected = new Set(agents.map((agent) => agent.id));
+  return supported.filter((agent) => {
+    if (detected.has(agent.id)) return true;
+    if (agent.id !== "gemini-cli" && agent.id !== "github-copilot" && agent.id !== "opencode")
+      return false;
+    const home = overrideLocations(agent.id)?.home;
+    if (!home) return false;
+    try {
+      return statSync(native(home)).isDirectory();
+    } catch {
+      return false;
+    }
+  });
+}
 
 /**
  * The global skills folders of the manifest's agents, one entry per folder. `all` means every
- * agent `skills` detects on this machine. Codex reads `~/.agents/skills` (its folder in `skills`)
+ * detected agent on this machine. Codex reads `~/.agents/skills` (its folder in `skills`)
  * and the deprecated `~/.codex/skills`; fleetrc only writes the first.
  *
  * When ~/.agents/skills is a target, a universal agent (Gemini CLI, OpenCode, Copilot, Cursor, …)
@@ -32,22 +99,22 @@ const readsSharedDir = (agent: AgentInfo) =>
  */
 export async function agentTargets(agents: Manifest["agents"]): Promise<AgentTarget[]> {
   const supported = getSupportedAgents();
-  let chosen: readonly AgentInfo[];
-  if (agents === "all") {
-    chosen = (await detectAgents({ cwd: homedir(), config: { telemetry: false } })).agents;
-  } else {
-    // parseManifest has checked every id against this list.
-    chosen = supported.filter((agent) => agents.includes(agent.id));
-  }
-  const shared = sharedSkillsDir();
-  const sharing = chosen.some(
-    (agent) => agent.globalSkillsDir && resolve(agent.globalSkillsDir) === shared,
+  return targetsFor(
+    agents === "all"
+      ? await detectedAgents(supported)
+      : supported.filter((agent) => agents.includes(agent.id)),
   );
+}
+
+function targetsFor(chosen: readonly AgentInfo[]): AgentTarget[] {
+  const shared = sharedSkillsDir();
+  const destinations = chosen.map((agent) => ({ agent, ...skillDestinations(agent) }));
+  const sharing = destinations.some(({ dir }) => dir === shared);
   const byDir = new Map<string, AgentTarget>();
   const folders = agentFolders();
-  for (const agent of chosen) {
-    if (!agent.globalSkillsDir) continue;
-    const named = sharing && readsSharedDir(agent) ? shared : resolve(agent.globalSkillsDir);
+  for (const { agent, dir: own, readsShared } of destinations) {
+    if (!own) continue;
+    const named = sharing && readsShared ? shared : own;
     // A folder that links to another agent folder is that folder: link into it once.
     const dir = folders.get(named) ?? named;
     const target = byDir.get(dir) ?? { dir, agents: [] };
@@ -83,9 +150,7 @@ const isLink = (path: string) => {
  * agent owns (a dotfiles repository) is not in the map.
  */
 export function agentFolders(): Map<string, string> {
-  const all = new Set([sharedSkillsDir(), resolve(codexLegacyDir())]);
-  for (const agent of getSupportedAgents())
-    if (agent.globalSkillsDir) all.add(resolve(agent.globalSkillsDir));
+  const all = new Set([sharedSkillsDir(), resolve(codexLegacyDir()), ...knownSkillsDirs()]);
   const realFolders = new Map<string, string>();
   for (const dir of all) {
     if (isLink(dir)) continue;
@@ -112,15 +177,11 @@ export const aliasOf = (dir: string): string | undefined => agentFolders().get(r
  */
 export function formerTargets(targets: readonly AgentTarget[]): string[] {
   const current = new Set(targets.map((target) => target.dir));
-  const dirs = new Set<string>();
-  for (const agent of getSupportedAgents())
-    if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
-  return [...dirs].filter((dir) => !current.has(dir)).sort();
+  return [...knownSkillsDirs()].filter((dir) => !current.has(dir)).sort();
 }
 
 /** Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. */
-export const codexLegacyDir = () =>
-  join(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "skills");
+export const codexLegacyDir = () => native(agentLocations("codex", place()).skills!.also![0]!);
 
 export interface AgentRow {
   id: string;
@@ -137,16 +198,23 @@ export interface AgentRow {
 
 /** Every agent id `skills` knows, for `fleetrc agents`. `agents` is the manifest's choice, when there is one. */
 export async function agentRows(agents?: Manifest["agents"]): Promise<AgentRow[]> {
-  const detected = new Set(
-    (await detectAgents({ cwd: homedir(), config: { telemetry: false } })).agents.map(
-      (agent) => agent.id,
-    ),
+  const supported = getSupportedAgents();
+  const detectedAgentsHere = await detectedAgents(supported);
+  const detected = new Set(detectedAgentsHere.map((agent) => agent.id));
+  const targets = targetsFor(
+    agents === "all"
+      ? detectedAgentsHere
+      : agents
+        ? supported.filter((agent) => agents.includes(agent.id))
+        : [],
   );
-  const targets = agents ? await agentTargets(agents) : [];
-  return getSupportedAgents().map((agent) => ({
+  return supported.map((agent) => ({
     id: agent.id,
     name: agent.name,
-    ...(agent.globalSkillsDir ? { dir: resolve(agent.globalSkillsDir) } : {}),
+    ...(() => {
+      const { dir } = skillDestinations(agent);
+      return dir ? { dir } : {};
+    })(),
     detected: detected.has(agent.id),
     ...(() => {
       const target = targets.find((candidate) => candidate.agents.includes(agent.id));

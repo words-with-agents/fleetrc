@@ -1,9 +1,40 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, normalize, resolve } from "node:path";
+import { agentLocations } from "@loadsheet/harnesses/locations";
 import { isRecord, readJsonOrNothing } from "./fs.ts";
 
-export const claudeHome = () => process.env.CLAUDE_CONFIG_DIR?.trim() || join(homedir(), ".claude");
+/** An XDG override captured for OpenCode only, not for `skills` or fleetrc. */
+export const AGENT_XDG_CONFIG_HOME = "FLEETRC_AGENT_XDG_CONFIG_HOME";
+
+/** OpenCode interprets a relative XDG root from its launch directory, not from home. */
+export function openCodeXdgOverride(env = process.env, cwd = process.cwd()): string | undefined {
+  const saved = env[AGENT_XDG_CONFIG_HOME];
+  if (saved) return resolve(homedir(), saved);
+  const raw = env.XDG_CONFIG_HOME;
+  return raw?.trim() && !isAbsolute(raw) ? resolve(cwd, raw) : undefined;
+}
+
+/** The machine as the agent locations table (loadsheet's harnesses package) reads it: the real home, environment and folder. */
+export function place(env = process.env, cwd = process.cwd()) {
+  const openCodeXdg = openCodeXdgOverride(env, cwd);
+  return {
+    home: homedir(),
+    env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env,
+    cwd,
+  };
+}
+
+/** A path the table spelled with `/`, in this platform's spelling. */
+export const native = (path: string) => normalize(path);
+
+/**
+ * Variables the table reads to place an agent's folder that `skills` does not know, so the timer
+ * passes them on beside the ones `skills` reads.
+ */
+export const LOCATION_ENV = ["COPILOT_HOME", "GEMINI_CLI_HOME"] as const;
+
+export const claudeHome = () => native(agentLocations("claude-code", place()).home);
 
 /** `~` and `~/x` become paths in the home directory; relative paths resolve against `base`. */
 export function expandPath(path: string, base = process.cwd()): string {

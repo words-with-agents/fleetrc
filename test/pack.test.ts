@@ -1,6 +1,6 @@
 // The published tarball, installed the way `npx fleetrc` gets it.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { isWindows, machine, remote, skills, version } from "./fixture.ts";
@@ -28,6 +28,11 @@ describe("packed tarball", () => {
     expect(
       readdirSync(join(project, "node_modules")).filter((name) => !name.startsWith(".")),
     ).toEqual(["fleetrc"]);
+
+    // The agent locations table is bundled in, not imported at run time.
+    const dist = join(project, "node_modules", "fleetrc", "dist");
+    for (const file of readdirSync(dist).filter((name) => /\.m?[jt]s$/.test(name)))
+      expect(readFileSync(join(dist, file), "utf8"), file).not.toContain("@loadsheet");
 
     const npx = (...args: string[]) => npm(project, "exec", "--offline", "--", "fleetrc", ...args);
     expect(npx("--version").trim()).toBe(version);
