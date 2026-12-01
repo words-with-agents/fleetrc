@@ -224,9 +224,10 @@ describe("rulings of the agent locations table", () => {
     expect(await agentTargets(["github-copilot", "codex"])).toEqual([
       { dir: shared, agents: ["codex", "github-copilot"] },
     ]);
-    process.env.COPILOT_HOME = "/x/copilot";
+    const copilotHome = resolve("/x/copilot");
+    process.env.COPILOT_HOME = copilotHome;
     const targets = await agentTargets(["github-copilot", "codex"]);
-    const custom = join("/x/copilot", "skills");
+    const custom = join(copilotHome, "skills");
     expect(targets.find((t) => t.agents.includes("github-copilot"))?.dir).toBe(custom);
     expect(targets.find((t) => t.agents.includes("codex"))?.dir).toBe(shared);
     expect(formerTargets(targets)).not.toContain(custom);

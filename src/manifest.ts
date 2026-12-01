@@ -37,7 +37,7 @@ import {
   expandPath,
   tildify,
 } from "@loadsheet/fleet/io";
-import { isTag, tagProblem } from "@loadsheet/fleet/hosts";
+import { isTag, recordHosts, tagProblem } from "@loadsheet/fleet/hosts";
 import { paths, places } from "./paths.ts";
 import { tailscaleManifest } from "./tailscale.ts";
 import { cronProblem, timeZoneProblem } from "./timer.ts";
@@ -776,6 +776,25 @@ export function sameManifest(a: string, b: string): boolean {
   const [rx, ry] = [repoIdentity(x.repo), repoIdentity(y.repo)];
   const file = (path: string) => path.replace(/^\/+|\/+$/g, "");
   return rx !== undefined && rx === ry && file(x.path) === file(y.path) && x.ref === y.ref;
+}
+
+/** Publishes hosts only for the manifest this machine is configured to sync. */
+export async function recordConfiguredFleet(spec: string, file: string, fleet: readonly unknown[]) {
+  const config = readJsonOrNothing(paths.config());
+  if (!isRecord(config) || typeof config.manifest !== "string") return;
+  if (!sameManifest(config.manifest, spec)) {
+    if (remoteManifest(config.manifest) || remoteManifest(spec)) return;
+    try {
+      const configured = await locateManifest(config.manifest, { offline: true });
+      if (realpathSync.native(configured) !== realpathSync.native(file)) return;
+    } catch {
+      return;
+    }
+  }
+  recordHosts(
+    places(),
+    fleet.filter((entry): entry is string => typeof entry === "string"),
+  );
 }
 
 /** Hosts where an scp-style `host:owner/repo` and `https://host/owner/repo` are one repository. */

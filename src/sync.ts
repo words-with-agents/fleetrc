@@ -6,11 +6,12 @@ import {
   readdirSync,
   realpathSync,
   rmSync,
+  statSync,
 } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setImmediate as yieldToWatchdog } from "node:timers/promises";
-import { agentTargets, formerTargets } from "./agents.ts";
+import { agentTargets, formerTargets, skillReplacementDirs } from "./agents.ts";
 import {
   changedFiles,
   type DesiredLink,
@@ -48,7 +49,6 @@ import {
   tildify,
 } from "@loadsheet/fleet/io";
 import { activeMergeRecovery, checkForks, unresolvedFiles } from "./edits.ts";
-import { recordHosts } from "@loadsheet/fleet/hosts";
 import { syncEntries } from "./entrysync.ts";
 import { adoptFileCopyEdits, itemId, itemName, itemPath, linkFiles, parseItemId } from "./files.ts";
 import { ITEM_KINDS } from "./kinds.ts";
@@ -60,6 +60,7 @@ import {
   loadManifest,
   ManifestError,
   readConfig,
+  recordConfiguredFleet,
   remoteManifest,
   sameManifest,
   type Source,
@@ -760,10 +761,39 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
       return process.platform === "win32" ? path.toLowerCase() : path;
     };
     const current = new Set(targets.map((target) => real(target.dir)));
+    const replacements = skillReplacementDirs(targets);
+    const previewLinks = new Map(
+      dryRun
+        ? targetReports.map(({ dir, created, replaced }) => [dir, new Set([...created, ...replaced])])
+        : [],
+    );
+    const usable = (dir: string, name: string) => {
+      if (previewLinks.get(dir)?.has(name)) return true;
+      try {
+        return statSync(join(dir, name, "SKILL.md"), { throwIfNoEntry: false })?.isFile() === true;
+      } catch {
+        return false;
+      }
+    };
     for (const dir of formerTargets(targets)) {
       if (!lstat(dir)?.isDirectory() || current.has(real(dir))) continue;
       if (!existsSync(join(dir, recordFile(places())))) continue;
-      const former = linkInto(dir, []);
+      const next = replacements.get(dir);
+      const retained: DesiredLink[] = [];
+      if (next) {
+        for (const [name, record] of Object.entries(readTargetManifest(places(), dir).links)) {
+          const wanted = byKey.get(nameKey(name));
+          if (
+            !wanted ||
+            !usable(dir, name) ||
+            [...next].every((target) => usable(target, wanted.name))
+          )
+            continue;
+          const { target, source, root } = record;
+          retained.push({ name, target, source, ...(root ? { root } : {}) });
+        }
+      }
+      const former = linkInto(dir, retained);
       former.former = true;
       targetReports.push(former);
       if (!dryRun && Object.keys(readTargetManifest(places(), dir).links).length === 0)
@@ -961,8 +991,7 @@ export async function sync(options: SyncOptions = {}): Promise<Report> {
     report.finishedAt = new Date().toISOString();
     if (!dryRun) {
       writeJson(paths.lastRun(), report);
-      // The fleet as this sync read it, for programs that run on its hosts without reading the manifest.
-      recordHosts(places(), loaded.root.fleet);
+      await recordConfiguredFleet(spec, loaded.root.file, loaded.root.fleet);
       if (loaded.root.report) {
         const run = await exec(loaded.root.report.run, [], {
           shell: true,

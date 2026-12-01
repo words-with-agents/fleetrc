@@ -43,9 +43,9 @@ const readsSharedDir = (agent: AgentInfo, shared: string) => {
  * Every supported agent's skills folder where it reads it now, and where it would without the
  * variables that move it: an agent moved off its default may have had fleetrc's links there.
  */
-function knownSkillsDirs(): Set<string> {
+function knownSkillsDirs(agents = getSupportedAgents()): Set<string> {
   const dirs = new Set<string>();
-  for (const agent of getSupportedAgents()) {
+  for (const agent of agents) {
     const dir = skillDir(agent);
     if (dir) dirs.add(dir);
     if (agent.globalSkillsDir) dirs.add(resolve(agent.globalSkillsDir));
@@ -175,6 +175,20 @@ export const aliasOf = (dir: string): string | undefined => agentFolders().get(r
 export function formerTargets(targets: readonly AgentTarget[]): string[] {
   const current = new Set(targets.map((target) => target.dir));
   return [...knownSkillsDirs()].filter((dir) => !current.has(dir)).sort();
+}
+
+export function skillReplacementDirs(targets: readonly AgentTarget[]): Map<string, Set<string>> {
+  const supported = getSupportedAgents();
+  const replacements = new Map<string, Set<string>>();
+  for (const target of targets) {
+    for (const dir of knownSkillsDirs(supported.filter((agent) => target.agents.includes(agent.id)))) {
+      if (dir === target.dir) continue;
+      const dirs = replacements.get(dir) ?? new Set<string>();
+      dirs.add(target.dir);
+      replacements.set(dir, dirs);
+    }
+  }
+  return replacements;
 }
 
 /** Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. */

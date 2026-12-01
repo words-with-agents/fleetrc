@@ -9,7 +9,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { core as execution } from "./core-exec.ts";
 import {
@@ -244,6 +244,27 @@ describe("fleet", () => {
     const synced = await m.run("sync");
     expect(synced.code, synced.stderr).toBe(0);
     expect(recorded()).toEqual({ version: 1, hosts: ["box"] });
+  });
+
+  it("does not export hosts from an alternate manifest", async () => {
+    const m = machine();
+    const base = { agents: ["claude-code"], sources: [] };
+    const manifest = m.manifest({ ...base, fleet: ["configured"] });
+    const init = await m.run("init", manifest, "--no-hooks");
+    expect(init.code, init.stderr).toBe(0);
+    const recorded = () => JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"));
+    const other = join(dirname(manifest), "other.json");
+    writeFileSync(other, JSON.stringify({ ...base, fleet: ["alternate"] }));
+    const synced = await m.run("sync", "--manifest", other);
+    expect(synced.code, synced.stderr).toBe(0);
+    const added = await m.run("fleet", "add", "extra", "--manifest", other);
+    expect(added.code, added.stderr).toBe(0);
+    expect(recorded()).toEqual({ version: 1, hosts: ["configured"] });
+
+    const equivalent = relative(m.home, dirname(dirname(manifest)));
+    const configured = await m.run("fleet", "add", "extra", "--manifest", equivalent);
+    expect(configured.code, configured.stderr).toBe(0);
+    expect(recorded()).toEqual({ version: 1, hosts: ["configured", "extra"] });
   });
 
   it("fleet add takes the host forms ssh reads, including ssh:// with a port", async () => {
