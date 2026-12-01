@@ -85,6 +85,8 @@ export function currentPlace(env = process.env, cwd = process.cwd()) {
     home: homedir(),
     env: openCodeXdg ? { ...env, XDG_CONFIG_HOME: openCodeXdg } : env,
     cwd,
+    // Stated, not guessed from the home folder: `//a/b` is a share only on Windows.
+    pathStyle: process.platform === "win32" ? ("win32" as const) : ("posix" as const),
   };
 }
 

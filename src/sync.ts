@@ -1,12 +1,11 @@
 import {
-  accessSync,
-  constants,
   copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   realpathSync,
+  renameSync,
   rmdirSync,
   rmSync,
   statSync,
@@ -24,6 +23,7 @@ import {
   exec,
   globFilter,
   GlobWorkLimitError,
+  type Hashes,
   hashDir,
   inside,
   isErrno,
@@ -41,6 +41,7 @@ import {
   recoverRenames,
   moveDir,
   nameKey,
+  type Places,
   readJsonOrNothing,
   readLock,
   readTargetManifest,
@@ -199,6 +200,33 @@ export async function withSyncLock<T>(command: string, work: () => Promise<T>): 
 /** A write of state.json takes well under this, so a temp file this old is no write in progress. */
 const JSON_TEMP_MAX_AGE_MS = 60 * 60_000;
 
+/**
+ * Deletes the copy at `path` while it still hashes to `hashes`, and says whether it did. The copy
+ * is renamed aside whole first, so a folder that refuses leaves it as it was, and a copy that
+ * cannot be deleted goes back under its name, where its record still finds it.
+ */
+function removeFormerCopy(places: Places, path: string, hashes: Hashes): boolean {
+  // A new folder of its own beside the copy: its name is short, whatever the copy's is, and
+  // nothing else can be in it.
+  const work = mkdtempSync(join(dirname(path), ".pruning-"));
+  const aside = join(work, "copy");
+  try {
+    renameSync(path, aside);
+    const same = sameTree(hashDir(places, aside), hashes);
+    if (same) rmSync(aside, { recursive: true, force: true });
+    else renameSync(aside, path);
+    return same;
+  } catch (error) {
+    if (lstat(aside) && !lstat(path)) renameSync(aside, path);
+    throw error;
+  } finally {
+    // Only while it is empty: a copy that could not go back stays in it.
+    try {
+      rmdirSync(work);
+    } catch {}
+  }
+}
+
 /** Prune former targets without reconciling the entries kept as migration fallbacks. */
 function pruneFormerTarget(
   dir: string,
@@ -218,16 +246,11 @@ function pruneFormerTarget(
   const config = places();
   const file = join(dir, recordFile(config));
   try {
-    // Removing a copy empties it before the folder refuses to drop the entry, so check first.
-    accessSync(dir, constants.W_OK);
-  } catch (error) {
-    report.errors.push(`${tildify(dir)}: ${errorText(error)}; its former skills were not removed`);
-    return report;
-  }
-  try {
     const manifest = readTargetManifest(config, dir, report.warnings);
     if (!dryRun) recoverRenames(dir, new Set(Object.keys(manifest.links)));
-    let changed = false;
+    const changed = (path: string) =>
+      `${tildify(path)} changed since fleetrc made it, so it is not removed`;
+    let forgot = false;
     for (const [name, record] of Object.entries(manifest.links)) {
       if (keep(name)) continue;
       const path = join(dir, name);
@@ -249,22 +272,22 @@ function pruneFormerTarget(
           record.hashes &&
           sameTree(hashDir(config, path), record.hashes)
         ) {
-          if (!dryRun) rmSync(path, { recursive: true, force: true });
-          report.removed.push(name);
+          // Renamed aside whole before anything in it goes: a folder that refuses keeps the copy.
+          if (!dryRun && !removeFormerCopy(config, path, record.hashes))
+            report.warnings.push(changed(path));
+          else report.removed.push(name);
         } else if (current) {
-          report.warnings.push(
-            `${tildify(path)} changed since fleetrc made it, so it is not removed`,
-          );
+          report.warnings.push(changed(path));
         }
         delete manifest.links[name];
-        changed = true;
+        forgot = true;
       } catch (error) {
         report.errors.push(`${tildify(path)}: ${errorText(error)}`);
       }
     }
     if (!dryRun) {
       if (Object.keys(manifest.links).length === 0) rmSync(file, { force: true });
-      else if (changed) writeJson(file, manifest);
+      else if (forgot) writeJson(file, manifest);
     }
   } catch (error) {
     report.errors.push(`${tildify(file)}: ${errorText(error)}`);
