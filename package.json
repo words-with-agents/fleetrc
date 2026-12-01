@@ -57,7 +57,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@loadsheet/harnesses": "https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@79",
+    "@loadsheet/harnesses": "https://pkg.pr.new/words-with-agents/loadsheet/@loadsheet/harnesses@a34a056",
     "@types/node": "^26.6.6",
     "@vite-hub/schedule": "https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a",
     "cron-schedule": "^6.0.0",
