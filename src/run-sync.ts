@@ -13,7 +13,7 @@ import {
   readConfig,
   recordConfiguredFleet,
   remoteManifest,
-  sameManifest,
+  sameManifestHere,
   stagePolicyManifest,
   tailnetManifestSpec,
   writeConfig,
@@ -75,7 +75,7 @@ export function manifestSpec(
 async function followTailnet(
   spec: string,
   warnings: string[],
-): Promise<{ spec: string; legacyPath?: string }> {
+): Promise<{ spec: string; legacyPath?: string; legacySpec?: string }> {
   if (readConfig()?.tailscale !== true) return { spec };
   const found = await tailnetManifestSpec();
   if ("error" in found) {
@@ -87,7 +87,7 @@ async function followTailnet(
   if (found.defaultPath) {
     const legacyPath = `${LEGACY_MANIFEST_DIR}/manifest.json`;
     const legacy = `${found.spec.slice(0, -DEFAULT_MANIFEST.length)}${legacyPath}`;
-    if (sameManifest(legacy, spec)) return { spec: found.spec, legacyPath };
+    return { spec: found.spec, legacyPath, legacySpec: legacy };
   }
   return { spec: found.spec };
 }
@@ -100,8 +100,10 @@ export function manifestHost(
   where: Places,
   options: Pick<SyncOptions, "manifest" | "loaded" | "skipTimerCheck"> = {},
 ): SyncHost & { loaded?: LoadedManifest; spec?: string } {
+  let offlineManifest = false;
   const host: SyncHost & { loaded?: LoadedManifest; spec?: string } = {
     async load({ offline, dryRun, cacheRoot, only, warnings, signal }) {
+      offlineManifest = offline || options.loaded !== undefined;
       // A remote manifest's file is a cache copy (a scratch one in a dry run), so reports name its spec.
       const savedSpec =
         options.loaded?.root.file ?? manifestSpec(where, options.manifest, host.command);
@@ -126,7 +128,12 @@ export function manifestHost(
       // which is the one later offline syncs and one-off `--manifest` reads use.
       const unmoved =
         policy.legacyPath !== undefined &&
-        checkedOutPath(DEFAULT_MANIFEST, loaded.root.file) === policy.legacyPath;
+        policy.legacySpec !== undefined &&
+        checkedOutPath(DEFAULT_MANIFEST, loaded.root.file) === policy.legacyPath &&
+        (await sameManifestHere(policy.legacySpec, savedSpec, {
+          signal,
+          fetchedRepo: candidate?.fetchedRepo,
+        }));
       if (unmoved && candidate) loaded = await loadManifest(savedSpec);
       signal.throwIfAborted();
       if (only && !loaded.sources.some((source) => source.id === only))
@@ -158,12 +165,10 @@ export function manifestHost(
     },
     async beforeReport(_plan, signal) {
       if (host.loaded && host.spec !== undefined)
-        await recordConfiguredFleet(
-          host.spec,
-          host.loaded.root.file,
-          host.loaded.root.fleet,
+        await recordConfiguredFleet(host.spec, host.loaded.root.file, host.loaded.root.fleet, {
+          offline: offlineManifest,
           signal,
-        );
+        });
     },
     legacyVersionKey: where.program,
     command: cliName(),

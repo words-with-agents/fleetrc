@@ -1,6 +1,7 @@
 // Breaks found by running real agents (Claude Code, Codex, Gemini CLI, OpenCode, Copilot CLI, Grok,
 // Goose, Amp) against the folders fleetrc links. Each case states what a user should get; they
 // fail until the matching fix lands.
+import { execFileSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -217,7 +218,7 @@ describe("agents", () => {
     },
   );
 
-  it.skipIf(isWindows || process.getuid?.() === 0)(
+  it.skipIf(process.getuid?.() === 0)(
     "leaves a copy in Grok's former folder while the folder is read-only, and removes it after",
     async () => {
       const m = machine();
@@ -231,21 +232,30 @@ describe("agents", () => {
       const recorded = read(join(former, record));
 
       m.manifest({ agents: ["codex", "grok"], sources });
-      chmodSync(former, 0o555);
+      // Windows ignores a folder's read-only mode; an access list that denies writing and
+      // deleting in it makes it read-only there.
+      const icacls = (...args: string[]) =>
+        execFileSync("icacls", [former, ...args], { stdio: "pipe" });
+      if (isWindows) icacls("/deny", "*S-1-1-0:(WD,AD,WEA,WA,DE,DC)");
+      else chmodSync(former, 0o555);
       try {
-        // A dry run says what the sync is about to say, and lists nothing as removed.
-        const preview = await m.json("sync", "--no-copy", "--dry-run");
-        expect(preview.ok).toBe(false);
-        expect(preview.errors.join("\n")).toContain(".grok/skills/moved");
-        expect(preview.targets.flatMap((target) => target.removed)).toEqual([]);
+        // A dry run says what the sync is about to say, and lists nothing as removed. On Windows
+        // it asks for the read-only attribute alone, which an access list does not set.
+        if (!isWindows) {
+          const preview = await m.json("sync", "--no-copy", "--dry-run");
+          expect(preview.ok).toBe(false);
+          expect(preview.errors.join("\n")).toContain(".grok/skills/moved");
+          expect(preview.targets.flatMap((target) => target.removed)).toEqual([]);
+        }
         const blocked = await m.json("sync", "--no-copy");
         expect(blocked.ok).toBe(false);
-        expect(blocked.errors.join("\n")).toContain(".grok/skills");
+        expect(blocked.errors.join("\n")).toMatch(/\.grok[\\/]skills/);
         // The copy's own folder is writable, so removing it would empty it and then fail.
         expect(read(join(former, "moved", "SKILL.md"))).toBe(skillMd("moved"));
         expect(read(join(former, record))).toBe(recorded);
       } finally {
-        chmodSync(former, 0o755);
+        if (isWindows) icacls("/remove:d", "*S-1-1-0");
+        else chmodSync(former, 0o755);
       }
 
       const retried = await m.json("sync");

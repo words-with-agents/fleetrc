@@ -1,0 +1,31 @@
+name: Windows former folder
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/windows-former-folder.yml
+      - test/agents.test.ts
+
+permissions:
+  contents: read
+
+env:
+  VP_GIT_HOOKS: "0"
+
+jobs:
+  former-folder-acl:
+    name: Former folder ACL regression (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test test/agents.test.ts -t "leaves a copy in Grok's former folder"
