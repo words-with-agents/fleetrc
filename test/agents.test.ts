@@ -236,7 +236,7 @@ describe("agents", () => {
       // deleting in it makes it read-only there.
       const icacls = (...args: string[]) =>
         execFileSync("icacls", [former, ...args], { stdio: "pipe" });
-      if (isWindows) icacls("/deny", "*S-1-1-0:(W,D,DC)");
+      if (isWindows) icacls("/deny", "*S-1-1-0:(WD,AD,WEA,WA,DE,DC)");
       else chmodSync(former, 0o555);
       try {
         // A dry run says what the sync is about to say, and lists nothing as removed. On Windows
