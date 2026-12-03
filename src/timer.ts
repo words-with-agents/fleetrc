@@ -426,10 +426,8 @@ export async function timerStatus(name = TIMER_NAME): Promise<TimerStatus> {
 }
 
 /** Stops and removes the timer and its files. Returns the files it deleted. */
-export async function removeTimer(
-  name = TIMER_NAME,
-): Promise<{ existed: boolean; removed: string[] }> {
-  const [error, removal] = await uninstallOsSchedule(name, { scope: "user" });
+export async function removeTimer(): Promise<{ existed: boolean; removed: string[] }> {
+  const [error, removal] = await uninstallOsSchedule(TIMER_NAME, { scope: "user" });
   if (error) throw new TimerError(error);
   return { existed: removal.existed, removed: removal.removed };
 }

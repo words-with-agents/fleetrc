@@ -3,13 +3,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { gitUrl, isRecord, type Places, repoKey, UserError } from "@loadsheet/fleet/io";
-import {
-  checkedOutPath,
-  defaultSourceId,
-  editManifest,
-  type LoadedManifest,
-  remoteManifest,
-} from "./manifest.ts";
+import { defaultSourceId, editManifest, type LoadedManifest, remoteManifest } from "./manifest.ts";
 import type { ForkChange, PlanEdit } from "@loadsheet/fleet/sync";
 
 /** The file a command changes: the root manifest, or a working clone of the repository it is in. */
@@ -33,16 +27,14 @@ export function manifestToEdit(
 ): ManifestTarget {
   const remote = remoteManifest(spec);
   if (!remote) return { file: loaded.root.file, push: false };
-  // The file the manifest was read from, which may be the old name's default (legacy.ts).
-  const path = checkedOutPath(remote.path, loaded.root.file);
   const key = repoKey(remote.repo);
   for (const source of loaded.root.sources)
     if (source.kind === "clone" && repoKey(source.git) === key) {
-      const file = join(source.path, path);
+      const file = join(source.path, remote.path);
       if (existsSync(file)) return { file, push: true };
     }
   throw new UserError(
-    `the manifest is a copy of the repository ${gitUrl(remote.repo)}, which the next sync fetches again, so ${places.program} does not change it. ${change} in ${path} there and push it, or clone it as a source with a "path" to let ${places.program} edit the clone.`,
+    `the manifest is a copy of the repository ${gitUrl(remote.repo)}, which the next sync fetches again, so ${places.program} does not change it. ${change} in ${remote.path} there and push it, or clone it as a source with a "path" to let ${places.program} edit the clone.`,
   );
 }
 

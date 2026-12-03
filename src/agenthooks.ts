@@ -21,7 +21,6 @@ import {
 } from "@loadsheet/fleet/io";
 import { HOOK_AGENTS, type HookAgent } from "./hook.ts";
 import { AGENT_KINDS } from "./kinds.ts";
-import { eitherName, LEGACY_DISABLED } from "./legacy.ts";
 import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstall.ts";
 import { places } from "./paths.ts";
 
@@ -130,11 +129,7 @@ export function hookHandler(
   };
 }
 
-/**
- * fleetrc's name in the commands it wrote, or the name it had before (legacy.ts), so the move from
- * that name replaces its entries where they stand.
- */
-const NAME = eitherName("fleetrc");
+const NAME = "fleetrc";
 
 /** A launcher path as fleetrc writes it: double-quoted (escapes allowed) or bare, ending in fleetrc. */
 const LAUNCHER = String.raw`(?:"(?:[^"\\]|\\.)*[\\/]${NAME}(?:\.cmd)?"|[^\s"'\`;&|<>()$]*[\\/]${NAME}(?:\.cmd)?)`;
@@ -155,9 +150,7 @@ const OWN_COMMAND = new RegExp(
 const DISABLED_POSIX = "exit 0 # fleetrc: disabled legacy hook";
 const DISABLED_WINDOWS = "exit /b 0 & rem fleetrc: disabled legacy hook";
 const isDisabledCommand = (command: unknown) =>
-  command === DISABLED_POSIX ||
-  command === DISABLED_WINDOWS ||
-  (typeof command === "string" && LEGACY_DISABLED.includes(command));
+  command === DISABLED_POSIX || command === DISABLED_WINDOWS;
 
 /**
  * A matcher group that runs on every event of its kind in `agent`: no matcher, or one that matches
@@ -244,7 +237,7 @@ function withoutOwn(
     const hooks = group.hooks.flatMap((hook: unknown, position: number) => {
       if (!isRecord(hook) || !isOwn(hook)) return [hook];
       if (keepGroup || position < lastOther) {
-        // A placeholder stays as it is, the old name's too: Codex trusts it by its hash.
+        // A placeholder stays as it is: Codex trusts it by its hash.
         if (isDisabled(hook)) return [hook];
         changedGroup = true;
         return [disabled];

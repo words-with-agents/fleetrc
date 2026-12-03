@@ -58,7 +58,6 @@ import { isTag, recordHosts, tagProblem } from "@loadsheet/fleet/hosts";
 import { paths, places } from "./paths.ts";
 import { tailscaleManifest } from "./tailscale.ts";
 import { cronProblem, timeZoneProblem } from "./timer.ts";
-import { LEGACY_MANIFEST_DIR, legacyWarning } from "./legacy.ts";
 import { HOOK_DEF_AGENTS } from "@loadsheet/fleet/definitions";
 import { agentsWith, defaultAgents } from "./kinds.ts";
 
@@ -704,9 +703,7 @@ export function hostManifestSpec(spec: string): string {
  * The manifest the tailnet policy names for this machine, as config.json keeps it, or why there is
  * none. It must be in a repository: `owner/repo` means GitHub's, never a folder of that name here.
  */
-export async function tailnetManifestSpec(): Promise<
-  { spec: string; defaultPath: boolean } | { error: string }
-> {
+export async function tailnetManifestSpec(): Promise<{ spec: string } | { error: string }> {
   const found = await tailscaleManifest();
   if ("error" in found) return found;
   // GitHub's `owner/repo[//file]` shorthand, spelled so no folder of that name here can stand for it.
@@ -718,10 +715,7 @@ export async function tailnetManifestSpec(): Promise<
     return {
       error: `the tailnet policy names the manifest ${found.manifest}, which is not in a repository; name one such as owner/repo or github:owner/repo//<file>`,
     };
-  // A repository alone means the default manifest file, which the old name kept elsewhere.
-  const defaultPath =
-    !found.manifest.includes(DEFAULT_MANIFEST) && spec.endsWith(`//${DEFAULT_MANIFEST}`);
-  return { spec: canonicalManifestSpec(spec), defaultPath };
+  return { spec: canonicalManifestSpec(spec) };
 }
 
 /**
@@ -758,9 +752,9 @@ function sameManifestPath(left: RemoteManifest, right: RemoteManifest): boolean 
 export async function sameManifestHere(
   a: string,
   b: string,
-  { signal, fetchedRepo }: { signal?: AbortSignal; fetchedRepo?: string } = {},
+  { signal }: { signal?: AbortSignal } = {},
 ) {
-  if (a === b && fetchedRepo === undefined) return true;
+  if (a === b) return true;
   const [left, right] = [remoteManifest(a), remoteManifest(b)];
   if (!left || !right || !sameManifestPath(left, right)) return false;
   if (left.ref && isCommitRef(left.ref)) return false;
@@ -775,7 +769,7 @@ export async function sameManifestHere(
     return result.code === 0 ? repoIdentity(result.stdout.replace(/\r?\n$/, ""), true) : undefined;
   };
   const [leftTarget, rightTarget] = await Promise.all([
-    target(left, fetchedRepo ?? manifestCheckoutRoute(a).repository(left)),
+    target(left, manifestCheckoutRoute(a).repository(left)),
     target(right, manifestCheckoutRoute(b).repository(right)),
   ]);
   return leftTarget !== undefined && leftTarget === rightTarget;
@@ -917,13 +911,9 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
   const slots = new Map(active);
   const saved = remoteManifest(savedSpec);
   const savedUrl = saved && gitUrl(saved.repo);
-  let fetchedRepo: string | undefined;
-  let rootCheckout = true;
   if (policyCacheRoots(savedSpec).includes(root) && active.size === 0) slots.set("*", "shared");
   const loaded = await loadManifest(spec, {
     checkout: async (url, ref, _cacheRoot, options) => {
-      const isRoot = rootCheckout;
-      rootCheckout = false;
       const urls = checkoutUrls(url);
       const previousUrls =
         savedUrl && urls.includes(savedUrl) && saved?.ref === ref ? checkoutUrls(savedUrl) : urls;
@@ -936,7 +926,6 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
         ...options,
         cacheUrl,
       });
-      if (isRoot) fetchedRepo = candidate.repo;
       for (const alias of urls) slots.delete(checkoutKey(alias, ref));
       if (previous) {
         const current = await fetchClone(places(), url, ref, slotRoot(root, previous.slot), {
@@ -954,7 +943,6 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
   });
   return {
     loaded,
-    fetchedRepo,
     accept: () => saveCheckoutSlots(root, slots),
   };
 }
@@ -1032,7 +1020,11 @@ async function locate(
     const info = statSync(path, { throwIfNoEntry: false });
     const folder = info?.isDirectory() === true;
     const traversesParent = path.split(sep === "\\" ? /[\\/]/ : "/").includes("..");
-    const file = folder ? legacyManifest(path) : info && !traversesParent ? normalize(path) : path;
+    const file = folder
+      ? join(path, DEFAULT_MANIFEST)
+      : info && !traversesParent
+        ? normalize(path)
+        : path;
     if (folder && !existsSync(file))
       throw new ManifestError(
         `${tildify(path)} has no ${DEFAULT_MANIFEST}; name the manifest file as ${join(tildify(path), "<file>")}`,
@@ -1049,52 +1041,13 @@ async function locate(
     if (problem) throw new ManifestError(problem);
   }
   const clone = await checkout(url, remote.ref, cacheRoot, { offline, readOnly, check });
-  const file = otherDefault(clone.dir, remote.path);
+  const file = join(clone.dir, remote.path);
   if (!existsSync(file))
     throw new ManifestError(
       `${url} has no ${remote.path}; name the manifest file as ${remote.repo}//<file>`,
     );
   if (team) within(clone.dir, file, spec);
   return { file, root: clone.dir };
-}
-
-/**
- * A folder's manifest: `.fleetrc/manifest.json`, or for one release, with a warning, the
- * manifest folder of fleetrc's old name (legacy.ts) when only that holds one.
- */
-function legacyManifest(folder: string): string {
-  const file = join(folder, DEFAULT_MANIFEST);
-  const legacy = join(folder, LEGACY_MANIFEST_DIR, "manifest.json");
-  if (existsSync(file) || !existsSync(legacy)) return file;
-  legacyWarning(
-    `${tildify(legacy)} is the manifest's old place; move it to ${DEFAULT_MANIFEST} before the next release stops reading it`,
-  );
-  return legacy;
-}
-
-/**
- * The manifest at `path` in a checkout; when `path` is the default and missing, the other of the
- * old name's default and the new one.
- */
-function otherDefault(dir: string, path: string): string {
-  const file = join(dir, path);
-  const legacyPath = `${LEGACY_MANIFEST_DIR}/manifest.json`;
-  if (existsSync(file)) return file;
-  if (path === DEFAULT_MANIFEST) return legacyManifest(dir);
-  if (path === legacyPath && existsSync(join(dir, DEFAULT_MANIFEST)))
-    return join(dir, DEFAULT_MANIFEST);
-  return file;
-}
-
-/**
- * The path in its repository of the manifest at `path` that `locate` found at `file`: `path`, or
- * the other of the old name's default and the new one when `otherDefault` took that.
- */
-export function checkedOutPath(path: string, file: string): string {
-  const legacyPath = `${LEGACY_MANIFEST_DIR}/manifest.json`;
-  for (const candidate of [path, DEFAULT_MANIFEST, legacyPath])
-    if (normalize(file).endsWith(sep + normalize(candidate))) return candidate;
-  return path;
 }
 
 /** Throws unless `file`, links followed, is inside `root`. */
