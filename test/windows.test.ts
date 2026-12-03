@@ -3,7 +3,7 @@
 // and locked files, CRLF checkouts, and the .cmd launcher run from cmd, PowerShell and Git Bash.
 // Each case says what a user should get. They need Windows, so they skip everywhere else.
 // The windows-break CI job also runs the ones that change the machine (subst) and the real Task
-// Scheduler under a tricky USERPROFILE (.github/scripts/timer-e2e.mjs --home-name).
+// Scheduler under a tricky USERPROFILE (test/e2e/timer.mjs --home-name).
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import {
   appendFileSync,

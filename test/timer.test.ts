@@ -24,7 +24,7 @@ const kind =
       ? "a launchd agent"
       : "a Task Scheduler task";
 
-// These tests never install a real timer: CI proves that in .github/scripts/timer-e2e.mjs, which
+// These tests never install a real timer: CI proves that in test/e2e/timer.mjs, which
 // installs one, waits for the OS to run it, and removes it.
 describe("timer", () => {
   it("15. timer install --dry-run prints the command, an absolute node and the installed copy, and installs nothing", async () => {

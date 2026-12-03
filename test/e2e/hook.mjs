@@ -7,7 +7,7 @@
 //
 //   pnpm --filter fleetrc build
 //   pnpm pack --out fleetrc.tgz
-//   node .github/scripts/hook-e2e.mjs fleetrc.tgz
+//   node test/e2e/hook.mjs fleetrc.tgz
 //
 // Everything lives under a throwaway HOME, and nothing touches the OS scheduler, so it runs
 // outside CI too.
