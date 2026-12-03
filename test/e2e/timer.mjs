@@ -5,8 +5,8 @@
 //
 //   pnpm --filter fleetrc build
 //   pnpm pack --out fleetrc.tgz
-//   node .github/scripts/timer-e2e.mjs fleetrc.tgz
-//   node .github/scripts/timer-e2e.mjs fleetrc.tgz --home-name "O'Brien & Zoë"
+//   node test/e2e/timer.mjs fleetrc.tgz
+//   node test/e2e/timer.mjs fleetrc.tgz --home-name "O'Brien & Zoë"
 //
 // --home-name names the throwaway HOME folder, so the timer's files, its command line and its
 // environment carry that name (the windows-break job passes cmd and PowerShell metacharacters).

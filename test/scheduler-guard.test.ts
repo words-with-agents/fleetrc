@@ -1,6 +1,6 @@
 // Tests never reach the OS scheduler: test/guard sends every scheduler command to a fake. These
 // prove it holds for the CLI, for any Node process a test starts, and inside vitest itself. The
-// real timer is tested only in CI, by .github/scripts/timer-e2e.mjs.
+// real timer is tested only in CI, by test/e2e/timer.mjs.
 import { execFileSync, spawnSync } from "node:child_process";
 import { describe, expect, it } from "vite-plus/test";
 import { machine } from "./fixture.ts";

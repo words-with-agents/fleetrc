@@ -89,7 +89,7 @@ jobs:
 
   # The real timer: install the packed package, let systemd, launchd or Task Scheduler run the sync
   # on a one-minute cron, check `status`, reinstall to prove nothing changes, and remove it
-  # (.github/scripts/timer-e2e.mjs).
+  # (test/e2e/timer.mjs).
   timer-e2e:
     name: timer e2e (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -137,11 +137,11 @@ jobs:
           } >> "$GITHUB_ENV"
           XDG_RUNTIME_DIR="$runtime_dir" systemctl --user is-system-running --wait || true
       - name: Install fleetrc, let the OS timer sync twice, remove it
-        run: node .github/scripts/timer-e2e.mjs "$RUNNER_TEMP/fleetrc.tgz"
+        run: node test/e2e/timer.mjs "$RUNNER_TEMP/fleetrc.tgz"
 
   # The session hooks as the agents run them: init writes them into a throwaway HOME's Claude Code
   # and Codex files, each runs through a shell from a parent that exits at once, and the sync it
-  # starts must outlive both (.github/scripts/hook-e2e.mjs).
+  # starts must outlive both (test/e2e/hook.mjs).
   hook-e2e:
     name: hook e2e (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -168,7 +168,7 @@ jobs:
       - name: Pack
         run: pnpm pack --out "$RUNNER_TEMP/fleetrc.tgz"
       - name: Run the session hooks as Claude Code and Codex do, and wait for their syncs
-        run: node .github/scripts/hook-e2e.mjs "$RUNNER_TEMP/fleetrc.tgz"
+        run: node test/e2e/hook.mjs "$RUNNER_TEMP/fleetrc.tgz"
 
   # Windows breaks that change the machine or need the real Task Scheduler: a subst drive for HOME
   # (test/windows.test.ts, W-SUBST), and the timer e2e under a USERPROFILE with
@@ -206,7 +206,7 @@ jobs:
         run: pnpm pack --out "$RUNNER_TEMP/fleetrc.tgz"
       - name: Task Scheduler e2e under a USERPROFILE with metacharacters
         if: ${{ !cancelled() }}
-        run: node .github/scripts/timer-e2e.mjs "$RUNNER_TEMP/fleetrc.tgz" --home-name "O'Brien & Zoë ^ ! (x) \$(whoami) 😀"
+        run: node test/e2e/timer.mjs "$RUNNER_TEMP/fleetrc.tgz" --home-name "O'Brien & Zoë ^ ! (x) \$(whoami) 😀"
       - name: Task Scheduler e2e under a USERPROFILE with %PATH% in it
         if: ${{ !cancelled() }}
-        run: node .github/scripts/timer-e2e.mjs "$RUNNER_TEMP/fleetrc.tgz" --home-name "pct %PATH% home"
+        run: node test/e2e/timer.mjs "$RUNNER_TEMP/fleetrc.tgz" --home-name "pct %PATH% home"
