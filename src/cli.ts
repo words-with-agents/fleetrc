@@ -89,8 +89,7 @@ import {
   updateConfig,
   webPage,
 } from "./manifest.ts";
-import { migrationNeeded } from "./legacy.ts";
-import { paths, places, stateDir } from "./paths.ts";
+import { paths, places } from "./paths.ts";
 import { formatReport } from "./report-format.ts";
 import { manifestForkEdits, manifestToEdit, type ManifestTarget } from "./forks.ts";
 import { AGENT_KINDS } from "./kinds.ts";
@@ -1559,19 +1558,6 @@ async function merge() {
   return result.conflicts.length && !dryRun ? 1 : 0;
 }
 
-/**
- * Whether `command` moves the old name's install to fleetrc's names first (migrate.ts): every one
- * that changes things, so none writes a new install beside the old one, and every fleet action but
- * status and run, so `fleet upgrade` can start the rollout from a machine that has only the old
- * install.
- * `timer status` only reads, and a session hook moves it itself (hook.ts).
- */
-const migrating = (command: string, action: string | undefined) =>
-  !READ_ONLY.has(command) &&
-  !(command === "hook" && action !== "install" && action !== "remove") &&
-  !((command === "fleet" || command === "timer") && action === "status") &&
-  !(command === "fleet" && action === "run");
-
 async function main(): Promise<number> {
   if (values.version) {
     console.log(version);
@@ -1605,11 +1591,6 @@ async function main(): Promise<number> {
             : `${command} has no --dry-run`,
       );
   if (command === "fleet") checkFleetArgs(rest[0]);
-  // The first command of this release that changes things moves the old name's install, once.
-  if (migrating(command, rest[0]) && migrationNeeded(stateDir())) {
-    const { migrate } = await import("./migrate.ts");
-    say(...(await migrate({ dryRun })).lines);
-  }
   switch (command) {
     case "sync":
       if (rest.length > 1) usage("sync takes at most one source");

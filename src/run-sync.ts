@@ -3,17 +3,13 @@
 import type { Places } from "@loadsheet/fleet/io";
 import { agentTargets, formerTargets, skillReplacementDirs } from "./agents.ts";
 import { AGENT_KINDS } from "./kinds.ts";
-import { LEGACY_MANIFEST_DIR, legacyHookEnv, legacyHookNote, legacyWarning } from "./legacy.ts";
 import {
-  checkedOutPath,
-  DEFAULT_MANIFEST,
   type LoadedManifest,
   loadManifest,
   ManifestError,
   readConfig,
   recordConfiguredFleet,
   remoteManifest,
-  sameManifestHere,
   stagePolicyManifest,
   tailnetManifestSpec,
   writeConfig,
@@ -72,22 +68,12 @@ export function manifestSpec(
  * `spec`, or on a machine that took its manifest from the tailnet, the one the tailnet policy names
  * now. When Tailscale can't say, use the saved spec.
  */
-async function followTailnet(
-  spec: string,
-  warnings: string[],
-): Promise<{ spec: string; legacyPath?: string; legacySpec?: string }> {
+async function followTailnet(spec: string, warnings: string[]): Promise<{ spec: string }> {
   if (readConfig()?.tailscale !== true) return { spec };
   const found = await tailnetManifestSpec();
   if ("error" in found) {
     warnings.push(`kept the manifest ${spec}: ${found.error}`);
     return { spec };
-  }
-  // The policy names a repository alone, and this machine reads its manifest from the old name's
-  // default place: that is the same manifest, not a new one, until the repository moves it.
-  if (found.defaultPath) {
-    const legacyPath = `${LEGACY_MANIFEST_DIR}/manifest.json`;
-    const legacy = `${found.spec.slice(0, -DEFAULT_MANIFEST.length)}${legacyPath}`;
-    return { spec: found.spec, legacyPath, legacySpec: legacy };
   }
   return { spec: found.spec };
 }
@@ -115,7 +101,7 @@ export function manifestHost(
         policy.spec !== savedSpec && !dryRun
           ? await stagePolicyManifest(policy.spec, savedSpec)
           : undefined;
-      let loaded =
+      const loaded =
         options.loaded ??
         candidate?.loaded ??
         (await loadManifest(policy.spec, {
@@ -123,22 +109,10 @@ export function manifestHost(
           readOnly: dryRun && offline,
           ...(cacheRoot === undefined ? {} : { cacheRoot }),
         }));
-      // The repository has no manifest at the new default place yet, so the policy's spec loaded the
-      // one this machine already reads. Keep the saved spec, and read it through its own checkout,
-      // which is the one later offline syncs and one-off `--manifest` reads use.
-      const unmoved =
-        policy.legacyPath !== undefined &&
-        policy.legacySpec !== undefined &&
-        checkedOutPath(DEFAULT_MANIFEST, loaded.root.file) === policy.legacyPath &&
-        (await sameManifestHere(policy.legacySpec, savedSpec, {
-          signal,
-          fetchedRepo: candidate?.fetchedRepo,
-        }));
-      if (unmoved && candidate) loaded = await loadManifest(savedSpec);
       signal.throwIfAborted();
       if (only && !loaded.sources.some((source) => source.id === only))
         throw new ManifestError(`no source "${only}" in the manifest`);
-      const spec = unmoved ? savedSpec : policy.spec;
+      const spec = policy.spec;
       if (spec !== savedSpec) {
         candidate?.accept();
         if (candidate) writeConfig({ manifest: spec });
@@ -156,12 +130,6 @@ export function manifestHost(
       if (options.skipTimerCheck || !host.loaded) return [];
       const drift = timerDrift(host.loaded.root.timer, state);
       return drift ? [drift] : [];
-    },
-    hookEnv(hook, changed) {
-      const note = legacyHookNote(hook.name, hook.run);
-      if (note) legacyWarning(note);
-      // The old name's, for one release.
-      return legacyHookEnv(hook.name, changed);
     },
     async beforeReport(_plan, signal) {
       if (host.loaded && host.spec !== undefined)

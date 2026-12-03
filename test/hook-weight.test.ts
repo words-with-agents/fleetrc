@@ -43,7 +43,6 @@ const HOOK_MODULES = [
   "src/index.ts",
   "src/name.ts",
   "src/hook.ts",
-  "src/legacy.ts",
   "src/paths.ts",
   "src/kinds.ts",
 ];

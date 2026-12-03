@@ -14,20 +14,8 @@ export const claudeHome = AGENT_KINDS["claude-code"]!.home;
 /** The name fleetrc's folders, records, git refs and environment variables carry. */
 const PROGRAM = "fleetrc";
 
-/** Folders read in place of this install's for the rest of the run; see `readPlacesFrom`. */
-let override: Places | undefined;
-
-/**
- * Reads the folders of `from` for the rest of this run: a dry run of the move from the old name
- * (migrate.ts), which writes nothing, still shows what a sync there would do.
- */
-export function readPlacesFrom(from: Places) {
-  override = Object.freeze({ ...from });
-}
-
 /** fleetrc's places on this machine now, which the io functions are given. */
 export const places = (): Places =>
-  override ??
   Object.freeze({ ...standardPlaces(PROGRAM, installedStateDir()), legacyHookMark: PROGRAM });
 
 /** Where `config.json` lives: XDG config, else %APPDATA% on Windows, else ~/.config. */
