@@ -1,0 +1,48 @@
+# fleetrc
+
+fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine, synced when an agent session starts or on a timer. This repository holds the manifest format (`src/manifest.ts`, `schema.json`), `config.json` and the CLI. The sync engine, file I/O, ssh hosts and `skills` live in `@loadsheet/fleet` from the [loadsheet](https://github.com/words-with-agents/loadsheet) repository and are bundled into `dist/` at build time. An engine change lands in loadsheet first, then here by updating `@loadsheet/fleet`.
+
+## Rules
+
+- The session hook (`src/hook.ts`, reached through `entry.ts` and `run` in `index.ts`) loads only small modules, makes no network call and always exits 0. It prints nothing, except the prompt text on a prompt event (`hook prompt`, or `hook run claude-code` on `UserPromptSubmit`). Anything that syncs is imported with `import()` once a sync starts.
+- `src/entry.ts` stays readable by old Node: no top-level await, and its version check matches `engines.node` in `package.json`.
+- Only the root manifest runs commands, names machines or names local folders. `loadManifest` drops an extended manifest's `hooks`, `report`, `fleet` and `hub`, its sources' `ROOT_ONLY_SOURCE_KEYS`, and its `path` and `local` sources. A new field that runs code or reads files on the machine joins that list.
+- A user's own skill folders are moved, never deleted. `init` adopts a hand-made skill into the working clone or moves it to the backup folder, replaces a link only when the manifest provides that skill, and leaves anything else with a warning. Each migration shows in `init --dry-run`.
+- `config.json` is written through `writeConfig` and `updateConfig` in `manifest.ts`; `updateConfig` never creates one. The manifest is changed through `editManifest`, which validates with `parseManifest` before it writes and edits the file's text in place, writing the whole file only when the text edit can't follow the change.
+- The parser enforces the manifest and `schema.json` documents it; `test/schema.test.ts` holds them together. Change both.
+- One timer, `fleetrc-sync`, through `@vite-hub/schedule/os`: a systemd user timer on Linux, launchd on macOS, Task Scheduler on Windows. Windows links skills with junctions, or copies with `--copy`.
+- A disabled Codex hook stays byte for byte as written (`DISABLED_POSIX`, `DISABLED_WINDOWS` in `agenthooks.ts`): Codex trusts a hook by its hash.
+
+## Easy to break
+
+- **Bumping `@loadsheet/fleet`.** `vite.config.ts` patches the engine's `sync.mjs` (`coreFormerRecordPreview`) and pins its sha256; the build fails until that backport is reviewed or removed. `skillsAgentTable` reads `skills`'s built agent table and fails the build when its shape changes.
+- **A static import in the hook path.** One new import in `hook.ts`, `index.ts`, `paths.ts`, `kinds.ts` or `name.ts` can pull git, npm and tar into every session start. `test/hook-weight.test.ts` lists the modules a hook may load.
+- **Hook commands fleetrc wrote before.** `OWN_COMMAND` in `agenthooks.ts` matches every form fleetrc has written. Change the command it writes and keep the old forms matching, or users get a second hook.
+- **Fleet host scripts.** `fleet.ts` builds POSIX sh strings that run on the remote host over ssh, with escaping for both TypeScript and sh. Read the produced string, not the template.
+- **Doctor and the CLI.** `doctor.ts` reports from the same helpers the CLI acts on (`manifestSpec` in `run-sync.ts`, hook detection in `agenthooks.ts`, timer state in `timer.ts`). Change the policy in that helper, so `doctor` and the command agree.
+- **Tests run `dist/cli.mjs`** (`cli` in `test/fixture.ts`), and the OS scheduler is faked by `test/guard/scheduler-guard.mjs`. Build before testing, or the tests check the previous build.
+
+## Quick checks
+
+| Change                                    | Narrowest check                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| Types only                                | `pnpm typecheck`                                                          |
+| Formatting or lint                        | `pnpm check`                                                              |
+| One area of `src/`                        | `pnpm build && pnpm test test/<area>.test.ts`                             |
+| Imports in the hook path                  | `pnpm build && pnpm test test/hook-weight.test.ts`                        |
+| Session hooks (`agenthooks.ts`)           | `pnpm build && pnpm test test/hooks.test.ts test/agenthooks-sync.test.ts` |
+| Manifest fields or `schema.json`          | `pnpm test test/schema.test.ts`                                           |
+| Timer (`timer.ts`)                        | `pnpm build && pnpm test test/timer.test.ts`                              |
+| Links, junctions or `--copy`              | `pnpm build && pnpm test test/platform.test.ts test/windows.test.ts`      |
+| Fleet (`fleet.ts`)                        | `pnpm build && pnpm test test/fleet.test.ts test/fleet-run.test.ts`       |
+| `package.json` exports, files or bundling | `pnpm build` (runs publint), then `pnpm test test/pack.test.ts`           |
+| Before a PR                               | `pnpm ready`                                                              |
+
+## Conventions
+
+- Comments say why, never what.
+- A `catch` that swallows an error says why in one line.
+- A fallback needs a caller that produces that input.
+- Compatibility code states the release it is removed in.
+- `src/` has no `any`; lint fails on one.
+- If a change contradicts a statement in a doc, fix that statement in the same commit. Docs describe the current state.
