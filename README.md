@@ -167,6 +167,10 @@ Works on Linux with systemd, macOS with launchd, and Windows with Task Scheduler
 
 fleetrc is at 0.1.0, so expect changes before 1.0. `hub` currently receives sync reports only.
 
+**Upgrading from skillfleet.** Before upgrading, run `npx fleetrc@0.1.1 self-install` as the user who installed skillfleet on each machine that still uses it. That version moves the install, timer, and agent hooks to fleetrc. Don't start with `init` or `fleet upgrade` from a newer release: neither migrates the old install, and the old timer and hooks can remain in place.
+
+The migration command doesn't update your manifests, tailnet policy, or hook scripts. Move `.skillfleet/manifest.json` to `.fleetrc/manifest.json` so saved folder and repository references keep working, or change those references to name the old manifest file explicitly. In your Tailscale policy, replace `github.com/onmax/skillfleet` with `github.com/onmax/fleetrc`. In hook scripts, replace `SKILLFLEET_HOOK` and `SKILLFLEET_CHANGED` with `FLEETRC_HOOK` and `FLEETRC_CHANGED`.
+
 **Develop.** Run `pnpm install` and `pnpm ready` to format, build, check and test.
 
 The core lives in `@loadsheet/fleet`, from the [loadsheet](https://github.com/words-with-agents/loadsheet) repository, and is bundled into `dist/` at build time: reading and writing files, the MCP server and hook definitions, ssh hosts, and the sync engine with `skills`. This repository keeps the manifest format, `config.json` and the CLI in `src/`. A change to the engine is made in loadsheet first, released, then picked up here by updating `@loadsheet/fleet`.
