@@ -26,6 +26,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # Only the library: the docs site (docs/) isn't part of this test.
+      - run: pnpm install --frozen-lockfile --filter fleetrc
       - run: pnpm build
       - run: pnpm test test/agents.test.ts -t "leaves a copy in Grok's former folder"
