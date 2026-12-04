@@ -119,7 +119,7 @@ Every sync except a dry run writes `last-run.json` and prints the same report as
 
 If either fails, the sync still succeeds. The report gains a warning, such as `report.run exited with 1`, and `last-run.json` is written again with it.
 
-The report gives the fleetrc version as `.program.version`. Reports before this release had it under a `fleetrc` key, which no report carries any more: not `--json`, `last-run.json`, `init --json`, the hook's stdin, `report.run` or `hub`. `fleet status` and `fleet sync` read `.program.version` from a host's report and fall back to `fleetrc` for hosts that have not upgraded.
+The report gives the fleetrc version as `.program.version`. Reports before this release had it under a `fleetrc` key, which no newly generated report carries: not `sync --json`, `last-run.json`, `init --json`, `status --json` (`lastRun.program.version`), `add`, `remove`, `adopt` or `fork --json` (`sync.program.version`), the hook's stdin, `report.run` or `hub`. `status` can still show a report saved before the upgrade, with the old key. `fleet status` and `fleet sync` read `.program.version` from a host's report and fall back to `fleetrc` for those reports and for hosts that have not upgraded.
 
 ## When a sync fails
 

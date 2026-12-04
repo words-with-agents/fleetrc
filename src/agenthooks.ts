@@ -40,9 +40,8 @@ const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
 const hookFile = (agent: HookAgent) =>
   join(agentHome(agent), agent === "claude-code" ? "settings.json" : "hooks.json");
 
-/** A hook entry in an event's matcher group: shell form, or with `args`, exec form.  * @internal Exported for the tests.
- */
-export interface HookHandler {
+/** A hook entry in an event's matcher group: shell form, or with `args`, exec form. */
+interface HookHandler {
   type: "command";
   command: string;
   args?: string[];
