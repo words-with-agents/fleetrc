@@ -187,6 +187,9 @@ importers:
       glosslint:
         specifier: ^0.2.3
         version: 0.2.3(eslint@10.16.0(jiti@2.7.0))
+      is-mcp-ok:
+        specifier: ^0.1.1
+        version: 0.1.1
       jsonc-parser:
         specifier: 3.3.1
         version: 3.3.1
@@ -6862,6 +6865,11 @@ packages:
   is-inside-container@1.0.0:
     resolution: {integrity: sha512-KIYLCCJghfHZxqjYBE7rEy0OBuTd5xCHS7tHVgvCLkx7StIoaxwNW3hCALgEUjFfeRk+MG/Qxmp/vtETEF3tRA==}
     engines: {node: '>=14.16'}
+    hasBin: true
+
+  is-mcp-ok@0.1.1:
+    resolution: {integrity: sha512-cTtlamPvAxGR5Gv5tmwtHbmYuMbJ6jZVj4V0Kob/vF7wNjs5ucRBEzN01k/+cVMKd7WW3P/pjWzA5kAqPgQLOQ==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
 
   is-module@1.0.0:
@@ -16559,6 +16567,8 @@ snapshots:
   is-inside-container@1.0.0:
     dependencies:
       is-docker: 3.0.0
+
+  is-mcp-ok@0.1.1: {}
 
   is-module@1.0.0: {}
 

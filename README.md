@@ -59,6 +59,8 @@ Your config is `.fleetrc/manifest.json` in a git repository, usually the one tha
 - **Team configs.** `extends` inherits a team's sources but never its commands, machines or local folders.
 - **Every machine.** `fleetrc fleet init <host>` sets up an SSH host or Tailscale peer, and `fleetrc fleet sync` syncs them all. Use the timer for automatic sync on machines without an active fleetrc session hook in Claude Code or Codex.
 
+Run `fleetrc doctor --mcp` to check the tools of synced Streamable HTTP MCP servers. See [Doctor](./docs/content/reference/doctor.md) for what it checks and skips.
+
 ## Upgrading from skillfleet
 
 Run `npx fleetrc@0.1.1 self-install` as the user who installed skillfleet on each machine that still uses it, before any newer `init` or `fleet upgrade`. Then move `.skillfleet/manifest.json` to `.fleetrc/manifest.json`, replace `github.com/onmax/skillfleet` with `github.com/onmax/fleetrc` in your tailnet policy, and rename `SKILLFLEET_HOOK` and `SKILLFLEET_CHANGED` in hook scripts to `FLEETRC_HOOK` and `FLEETRC_CHANGED`.

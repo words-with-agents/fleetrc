@@ -29,7 +29,7 @@ ok   agents agree: 2 agent folders show the same skills
 | `ok` | The check passed. | `0` |
 | `warn` | Worth fixing, but nothing is broken. | `0` |
 | `FAIL` | Something stops syncs or hides skills. | `1` |
-| `skip` | A check you chose not to run. No current check reports it. | `0` |
+| `skip` | A check could not run for this entry. | `0` |
 
 `--manifest <manifest>` checks another manifest than the configured one. `doctor` reads it offline, from the copy the last sync fetched.
 
@@ -54,6 +54,12 @@ ok   agents agree: 2 agent folders show the same skills
 | `Grok hooks` | `warn` when `~/.claude/settings.json` also runs a hook given to Grok. | Drop it from one of the two. |
 | `merge conflicts` | `FAIL` when a skill has unresolved conflicts. | Resolve them, then `fleetrc merge <skill>`. |
 | `agents agree` | `FAIL` when agent folders point a skill to different copies, or one is a broken link. | `fleetrc init` |
+
+## MCP servers
+
+Run `fleetrc doctor --mcp` to connect to the Streamable HTTP servers fleetrc synced into agent configs and list their tools. It does not call any tools. Compatibility findings apply only to configured agents that is-mcp-ok supports. A probe or compatibility error fails the check; HTTP `401` or `403` produces a sign-in warning instead.
+
+Entries configured for legacy SSE and URLs with variables are skipped. Cursor's config does not say which remote transport to use. For endpoints synced only to Cursor or to agents configured for legacy SSE, doctor tries Streamable HTTP first. If initialization returns HTTP `400`, `404`, or `405`, doctor checks for the legacy SSE handshake and skips the endpoint if it finds one. Local stdio servers are not started or listed. Without `--mcp`, doctor does not probe MCP endpoints.
 
 ## JSON
 

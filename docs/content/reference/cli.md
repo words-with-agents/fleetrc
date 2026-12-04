@@ -16,7 +16,7 @@ Run `fleetrc <command>` to sync skills, edit the manifest, and manage the machin
 | `fleetrc status` | Show the last run, held and pending updates, edited skills, and sessions to restart. |
 | `fleetrc list` | List the linked skills, files, and config entries, and where each comes from. |
 | `fleetrc agents` | List every agent id, which are installed here, and where each reads skills. |
-| `fleetrc doctor` | Check Node.js, git access, the sync trigger, and duplicate skills. See [Doctor](../reference/doctor.md). |
+| `fleetrc doctor [--mcp]` | Check Node.js, git access, the sync trigger, and duplicate skills. `--mcp` also checks synced Streamable HTTP MCP servers. See [Doctor](../reference/doctor.md). |
 | `fleetrc add <source>` | Add a source to the manifest, then sync. |
 | `fleetrc remove <source\|skill>` | Remove a source, or exclude one skill from its source. |
 | `fleetrc adopt <path>` | Move a hand-made skill folder into your personal repository. |

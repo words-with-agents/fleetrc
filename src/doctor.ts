@@ -284,8 +284,11 @@ async function launchdCheck(): Promise<Check | undefined> {
   };
 }
 
-/** `manifest` is the manifest to check, instead of the configured one (`--manifest`). */
-export async function doctor(manifest?: string): Promise<Check[]> {
+/**
+ * `manifest` is the manifest to check, instead of the configured one (`--manifest`); `mcp` also
+ * probes synced Streamable HTTP MCP endpoints (`--mcp`).
+ */
+export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   const checks: Check[] = [];
   checks.push(await nodeCheck());
   const gitVersion = await git(["--version"], { allowFail: true });
@@ -424,6 +427,7 @@ export async function doctor(manifest?: string): Promise<Check[]> {
         ? `${targets.length} agent folders show the same skills`
         : problems.join("; "),
   });
+  if (mcp) checks.push(...(await (await import("./doctor-mcp.ts")).mcpChecks()));
   return checks;
 }
 

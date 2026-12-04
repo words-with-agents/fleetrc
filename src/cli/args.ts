@@ -18,6 +18,7 @@ const OPTIONS = {
     help: "<s>  Seconds to wait for each host (default 30; 120 for fleet init)",
   },
   timer: { type: "boolean", help: "Install the timer too, for a machine where no agent runs" },
+  mcp: { type: "boolean", help: "Also check the tools of each remote MCP server sync wrote" },
   "no-hooks": { type: "boolean", help: "Do not install the session hooks" },
   force: { type: "boolean", help: "Go ahead even when skill names would be lost" },
   id: {
@@ -84,7 +85,9 @@ export const COMMANDS: Record<string, Command> = {
   doctor: {
     usage: "doctor",
     summary: "Check node, git access, the hooks or timer, and duplicate skills",
-    options: ["json", "manifest"],
+    details:
+      "With --mcp, it also checks the tools of synced Streamable HTTP MCP servers with is-mcp-ok. Entries configured for legacy SSE, servers that ask for sign-in, and URLs with variables are not checked.",
+    options: ["json", "manifest", "mcp"],
   },
   add: {
     usage: "add <source>",
