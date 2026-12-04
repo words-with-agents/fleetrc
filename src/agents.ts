@@ -145,6 +145,7 @@ const isLink = (path: string) => {
  * folder, mapped to that folder as fleetrc names it. `~/.codex/skills -> ~/.agents/skills` or
  * `~/.claude/skills -> ~/.agents/skills` make two agents read one folder; a link to a folder no
  * agent owns (a dotfiles repository) is not in the map.
+ * @internal Exported for the tests.
  */
 export function agentFolders(): Map<string, string> {
   const all = new Set([sharedSkillsDir(), resolve(codexLegacyDir()), ...knownSkillsDirs()]);
@@ -203,7 +204,10 @@ export function skillReplacementDirs(targets: readonly AgentTarget[]): Map<strin
   return replacements;
 }
 
-/** Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. */
+/**
+ * Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. Kept: Codex
+ * still reads it, and earlier fleetrc versions and `codex` itself left skills in it on users' machines.
+ */
 export const codexLegacyDir = () =>
   resolve(agentLocations("codex", currentPlace()).skills!.also![0]!);
 

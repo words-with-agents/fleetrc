@@ -237,12 +237,12 @@ function shims(home: string, env: NodeJS.ProcessEnv): { installs: string; shim: 
 
 /** Whether `node`, run from HOME as the timer runs it, is a Node.js fleetrc can run on. */
 function runsSupportedNode(node: string, home: string): boolean {
-  const run = spawnSync(node, ["-p", "process.versions.node"], {
-    cwd: home,
-    encoding: "utf8",
-    timeout: 15_000,
-    windowsHide: true,
-  });
+  // A process that did not start has no stdout, though the types say a string.
+  const run: { status: number | null; stdout?: string } = spawnSync(
+    node,
+    ["-p", "process.versions.node"],
+    { cwd: home, encoding: "utf8", timeout: 15_000, windowsHide: true },
+  );
   const [major = 0, minor = 0] = (run.stdout ?? "").trim().split(".").map(Number);
   return (
     run.status === 0 && (major > NODE_MIN[0] || (major === NODE_MIN[0] && minor >= NODE_MIN[1]))
@@ -468,7 +468,8 @@ function scriptsBlocked(): string | undefined {
   delete env.PSExecutionPolicyPreference;
   for (const shell of ["powershell.exe", findOnPath("pwsh")]) {
     if (!shell) continue;
-    const run = spawnSync(
+    // A shell that did not start has no stdout, though the types say a string.
+    const run: { stdout?: string } = spawnSync(
       shell,
       // Imported by name: found by autoloading, the cmdlet would first have PowerShell index every
       // module, which takes seconds under a new profile. With stdin a pipe, PowerShell waits on it.

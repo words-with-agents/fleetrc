@@ -48,7 +48,7 @@ export async function stagePolicyManifest(spec: string, savedSpec: string) {
     checkout: async (url, ref, _cacheRoot, options) => {
       const urls = checkoutUrls(url);
       const previousUrls =
-        savedUrl && urls.includes(savedUrl) && saved?.ref === ref ? checkoutUrls(savedUrl) : urls;
+        savedUrl && urls.includes(savedUrl) && saved.ref === ref ? checkoutUrls(savedUrl) : urls;
       const previous = checkoutRoute(previousUrls, ref, root, active, slots.get("*"));
       const staging = previous?.slot === "a" ? "b" : "a";
       const stagingRoot = slotRoot(root, staging);
@@ -141,12 +141,13 @@ interface Extended {
  * hub and report.
  */
 function readExtendedManifest(file: string, parent: string, warnings: string[]): Manifest {
-  let ignoredFleet = false;
+  const dropped = { fleet: false };
   const team = readManifestFile(file, {
     extended: true,
     prepare: (raw) => {
       if (!isRecord(raw)) return;
-      ignoredFleet = raw.fleet !== undefined && (!Array.isArray(raw.fleet) || raw.fleet.length > 0);
+      dropped.fleet =
+        raw.fleet !== undefined && (!Array.isArray(raw.fleet) || raw.fleet.length > 0);
       delete raw.fleet;
       if (!Array.isArray(raw.sources)) return;
       for (const [i, source] of raw.sources.entries()) {
@@ -163,7 +164,7 @@ function readExtendedManifest(file: string, parent: string, warnings: string[]):
   });
   const ignored = [
     team.hooks.length > 0 && "hooks",
-    ignoredFleet && "fleet",
+    dropped.fleet && "fleet",
     team.hub && "hub",
     team.report && "report",
   ].filter(Boolean);

@@ -289,7 +289,7 @@ async function collectImports(
     const localEntry =
       personal &&
       entries.find(({ name }) => existsSync(join(personalSkillsDir(personal), name, "SKILL.md")));
-    if (!localEntry || !personal || !personalRoot) {
+    if (!localEntry || !personalRoot) {
       for (const entry of entries) if (entry.sourceType !== "local") addSource(entry);
       continue;
     }

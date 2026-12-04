@@ -85,13 +85,13 @@ With `--json`, a command prints one document on stdout and its messages on stder
 
 | Command | The document |
 | --- | --- |
-| `sync`, `update` | The sync report, with a `fleetrc` field for the version. See [Syncing](../guide/sync.md#report). |
+| `sync`, `update` | The sync report, with the version in `program.version`. See [Syncing](../guide/sync.md#report). |
 | `init` | `{ plan, applied, sync, installed, hooks?, timer? }`. With `--dry-run`, the plan with `launcher`, `hooks`, and `timer`. |
-| `status` | `manifest`, `lastRun`, `lastChange`, `files`, `entries`, `forks`, `staleSessions`, `trigger`, `timer`, and `timerSchedule` when the schedule drifted. |
+| `status` | `manifest`, `lastRun` (the saved sync report, with the version in `lastRun.program.version`), `lastChange`, `files`, `entries`, `forks`, `staleSessions`, `trigger`, `timer`, and `timerSchedule` when the schedule drifted. |
 | `list` | `version`, `lastChange`, `skills`, `files`, and `entries`. |
 | `agents` | An array of `{ id, name, dir?, detected, linkedInto?, kinds? }`. |
 | `doctor` | An array of `{ name, ok, detail, skipped?, warn? }`. |
-| `add`, `remove`, `adopt`, `fork` | What changed, with `file`, `push`, `dryRun`, and the sync report under `sync` when a sync ran. |
+| `add`, `remove`, `adopt`, `fork` | What changed, with `file`, `push`, `dryRun`, and the sync report under `sync` when a sync ran, with the version in `sync.program.version`. |
 | `merge` | `{ merged, conflicts, into, dryRun }`, and `resolved`, `markers`, and `manifest` when they apply. |
 | `fleet sync`, `status`, `upgrade`, `init` | An array with one result per host. |
 | `fleet run` | `[{ host, reachable, exitCode, stdout, error }]`. |

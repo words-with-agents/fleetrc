@@ -27,8 +27,8 @@ if (
   args[0] !== "hook"
 )
   try {
-    // Node 22.1 and newer.
-    module.enableCompileCache?.(join(dirname(script), "compile"));
+    // Node 22.1 and newer; the engines field asks for 22.12.
+    module.enableCompileCache(join(dirname(script), "compile"));
   } catch {
     // A folder that can't be made leaves the cache off.
   }

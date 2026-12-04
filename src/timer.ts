@@ -378,6 +378,7 @@ const PS_STRING = new RegExp(`'((?:[^${PS_QUOTE}]|[${PS_QUOTE}]{2})*)'`, "y");
 /**
  * The command a systemd unit, launchd plist or Task Scheduler wrapper of @vite-hub/schedule runs,
  * as the arguments it was given: each scheduler's quoting and escaping undone.
+ * @internal Exported for the tests.
  */
 export function commandArgs(text: string): string[] | undefined {
   const exec = text.match(/^ExecStart=(.*)$/m)?.[1];
@@ -406,9 +407,6 @@ export function commandArgs(text: string): string[] | undefined {
   }
   return args.length > 0 ? args : undefined;
 }
-
-/** The program a systemd unit, launchd plist or Task Scheduler wrapper of @vite-hub/schedule runs. */
-export const commandNode = (text: string): string | undefined => commandArgs(text)?.[0];
 
 /** The node fleetrc's installed timer runs, and the file that names it. */
 export function timerNode(): { file: string; node: string } | undefined {

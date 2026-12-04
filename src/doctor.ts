@@ -53,6 +53,7 @@ export interface Check {
  * Why the timer runs at other times than the manifest's `timer.timeZone` says, or undefined. launchd
  * and Task Scheduler run a timer in the machine's zone, so an explicit zone holds only while the
  * machine stays in it; systemd takes the zone itself.
+ * @internal Exported for the tests.
  */
 export function timeZoneDrift(
   timeZone: string | undefined,

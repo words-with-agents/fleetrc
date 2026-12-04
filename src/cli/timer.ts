@@ -206,7 +206,9 @@ export async function timer(action: string | undefined) {
 }
 
 /** A last-run file in the report format version 1, which this fleetrc's syncs write. */
-const isLastRun = (value: unknown): value is Report => isRecord(value) && value.version === 1;
+/** The report as it sits on disk: a file from fleetrc 0.1, before files were linked, has no `files`. */
+type StoredReport = Omit<Report, "files"> & { files?: Report["files"] };
+const isLastRun = (value: unknown): value is StoredReport => isRecord(value) && value.version === 1;
 
 export function lastRun(): Report | undefined {
   const report = readJsonOrNothing(paths.lastRun());
