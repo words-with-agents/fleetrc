@@ -191,8 +191,8 @@ importers:
         specifier: ^0.3.25
         version: 0.3.25
       skillrc:
-        specifier: https://pkg.pr.new/words-with-agents/skillrc@d347206
-        version: https://pkg.pr.new/words-with-agents/skillrc@d347206
+        specifier: https://pkg.pr.new/words-with-agents/skillrc@e532a23
+        version: https://pkg.pr.new/words-with-agents/skillrc@e532a23
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
@@ -1433,8 +1433,8 @@ packages:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
 
-  skillrc@https://pkg.pr.new/words-with-agents/skillrc@d347206:
-    resolution: {integrity: sha512-7lFaWTbqNkCHof+OgYiljuLye+kg0PFdhqGVgMHKEY9ijl7c5eYnG931sxE5G6amAJYvcT0bu9XB7PXypfH7AA==, tarball: https://pkg.pr.new/words-with-agents/skillrc@d347206}
+  skillrc@https://pkg.pr.new/words-with-agents/skillrc@e532a23:
+    resolution: {integrity: sha512-J3ny8yT1LN83eyps1msjKXN5JpIFr2tir+tgNoJbEw3qjBrWyhdqLdmpt07THGq8mM7LDOAUMXZO1NqwuSCcQw==, tarball: https://pkg.pr.new/words-with-agents/skillrc@e532a23}
     version: 0.0.0
     engines: {node: '>=22.20.0'}
 
@@ -2447,7 +2447,7 @@ snapshots:
       mrmime: 2.0.1
       totalist: 3.0.1
 
-  skillrc@https://pkg.pr.new/words-with-agents/skillrc@d347206:
+  skillrc@https://pkg.pr.new/words-with-agents/skillrc@e532a23:
     dependencies:
       fleethosts: https://pkg.pr.new/words-with-agents/fleethosts@73b9e77
       jsonc-parser: 3.3.1
