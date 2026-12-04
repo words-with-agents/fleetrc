@@ -72,14 +72,7 @@ export const skills = (prefix: string, ...names: string[]): Files =>
   Object.fromEntries(names.map((name) => [`${prefix}${name}/SKILL.md`, skillMd(name)]));
 
 /** Agent config folders created in the temporary HOME, so `skills` detects these agents. */
-export const AGENT_HOMES = [
-  ".claude",
-  ".codex",
-  ".gemini",
-  ".config/opencode",
-  ".cursor",
-  ".copilot",
-];
+const AGENT_HOMES = [".claude", ".codex", ".gemini", ".config/opencode", ".cursor", ".copilot"];
 
 /**
  * The folders fleetrc links into for the agents in AGENT_HOMES. Codex reads ~/.agents/skills, so
@@ -126,7 +119,7 @@ function schedulerShims(root: string): string {
   return dir;
 }
 
-export interface SchedulerCall {
+interface SchedulerCall {
   /** The command line, with a PowerShell script decoded. */
   command: string;
   /** The fake answered it as an empty scheduler would; otherwise it was refused. */
@@ -477,7 +470,7 @@ export function clone(m: Machine, r: Remote, path: string): string {
 // ---------------------------------------------------------------------------
 // tar.gz archives, written by hand so tests can build unsafe ones too.
 
-export function tarHeader(name: string, size: number, type = "0", linkpath = ""): Buffer {
+function tarHeader(name: string, size: number, type = "0", linkpath = ""): Buffer {
   const header = Buffer.alloc(512);
   const put = (value: string, offset: number, length: number) =>
     header.write(value.slice(0, length), offset, length, "utf8");

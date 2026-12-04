@@ -58,7 +58,7 @@ export function tarball(entries: TarEntry[]): Buffer {
 export const sha512 = (data: Uint8Array) =>
   `sha512-${createHash("sha512").update(data).digest("base64")}`;
 
-export interface Hit {
+interface Hit {
   method: string;
   path: string;
   headers: IncomingHttpHeaders;

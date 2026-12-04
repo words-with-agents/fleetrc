@@ -16,7 +16,7 @@ import {
   defaultAgents,
   kindPath,
 } from "../src/kinds.ts";
-import { parseManifest } from "../src/manifest.ts";
+import { parseManifest } from "../src/manifest/parse.ts";
 import { timerEnv } from "../src/selfinstall.ts";
 
 const OVERRIDES = [

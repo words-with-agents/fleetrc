@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { remoteScript } from "../src/fleet.ts";
-import { parseManifest } from "../src/manifest.ts";
+import { parseManifest } from "../src/manifest/parse.ts";
 import { launchers, pathAdvice, stableNode } from "../src/selfinstall.ts";
 import { foreignTimer } from "../src/timer.ts";
 import { cli, isWindows, machine, pathWith, pathWithoutFleetrc, version } from "./fixture.ts";

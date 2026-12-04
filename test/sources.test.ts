@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { parseManifest } from "../src/manifest.ts";
+import { parseManifest } from "../src/manifest/parse.ts";
 import {
   http,
   type Http,

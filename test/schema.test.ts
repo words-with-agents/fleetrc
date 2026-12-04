@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { FILE_KINDS } from "@loadsheet/fleet/sync";
 import { agentsWith } from "../src/kinds.ts";
-import { loadManifest, parseManifest } from "../src/manifest.ts";
+import { loadManifest } from "../src/manifest/load.ts";
+import { parseManifest } from "../src/manifest/parse.ts";
 
 it("limits root hook globs without dropping sources from extensions that ignore those hooks", async () => {
   const dir = mkdtempSync(join(tmpdir(), "fleetrc-hook-globs-"));

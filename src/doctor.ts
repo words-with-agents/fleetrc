@@ -1,15 +1,16 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { delimiter, dirname, join, sep } from "node:path";
-import {
-  AGENT_NAMES,
-  describeTrigger,
-  type HookAgent,
-  installedHooks,
-  promptOnlyHooks,
-} from "./agenthooks.ts";
+import { AGENT_NAMES, describeTrigger, installedHooks, promptOnlyHooks } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
-import { conflictLines, loadState, type State, teamGitProblem } from "@loadsheet/fleet/sync";
+import type { HookAgent } from "./hook.ts";
+import {
+  conflictLines,
+  loadState,
+  type Source,
+  type State,
+  teamGitProblem,
+} from "@loadsheet/fleet/sync";
 import {
   exec,
   git,
@@ -25,7 +26,9 @@ import {
   tildify,
 } from "@loadsheet/fleet/io";
 import { claudePluginName } from "@loadsheet/fleet/definitions";
-import { loadManifest, readConfig, remoteManifest, type Source, updateConfig } from "./manifest.ts";
+import { configHasTimer, readConfig, updateConfig } from "./manifest/config.ts";
+import { loadManifest } from "./manifest/load.ts";
+import { remoteManifest } from "./manifest/locate.ts";
 import { claudeHome, paths, places } from "./paths.ts";
 import { cliName } from "./name.ts";
 import { installedBuild, installedCli, launcherNode, launcherPath } from "./selfinstall.ts";
@@ -41,6 +44,7 @@ import {
   timerNode,
   timerStatus,
 } from "./timer.ts";
+import { messageOf } from "./error-message.ts";
 
 export interface Check {
   name: string;
@@ -162,18 +166,6 @@ async function lingerCheck(): Promise<Check | undefined> {
       ? "on: the timer runs while you are logged out"
       : `off: the timer stops when you log out; run \`loginctl enable-linger ${userInfo().username}\``,
   };
-}
-
-/**
- * This machine runs the timer: `init --timer` or `timer install` put it in, and config.json says so.
- * A config.json that does not read is reported by the manifest check.
- */
-function timerWanted(): boolean {
-  try {
-    return readConfig()?.timer === true;
-  } catch {
-    return false;
-  }
 }
 
 /** What starts a sync on this machine: the session hooks, the timer, both, or nothing. */
@@ -310,7 +302,7 @@ export async function doctor(manifest?: string): Promise<Check[]> {
     detail: gitVersion.code === 0 ? gitVersion.stdout.trim() : "git is not on PATH",
   });
   await adoptTimer();
-  const timer = timerWanted();
+  const timer = configHasTimer();
   const hooks = installedHooks();
   const runs = hookRunsCheck(hooks);
   checks.push(triggerCheck(hooks, timer, runs));
@@ -328,7 +320,7 @@ export async function doctor(manifest?: string): Promise<Check[]> {
   try {
     spec = manifestSpec(places(), manifest, cliName());
   } catch (error) {
-    checks.push({ name: "manifest", ok: false, detail: (error as Error).message });
+    checks.push({ name: "manifest", ok: false, detail: messageOf(error) });
     return checks;
   }
   const loaded = await loadManifest(spec, { offline: true }).catch((error: Error) => error);

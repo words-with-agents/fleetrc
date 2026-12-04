@@ -3,17 +3,10 @@
 import type { Places } from "@loadsheet/fleet/io";
 import { agentTargets, formerTargets, skillReplacementDirs } from "./agents.ts";
 import { AGENT_KINDS } from "./kinds.ts";
-import {
-  type LoadedManifest,
-  loadManifest,
-  ManifestError,
-  readConfig,
-  recordConfiguredFleet,
-  remoteManifest,
-  stagePolicyManifest,
-  tailnetManifestSpec,
-  writeConfig,
-} from "./manifest.ts";
+import { readConfig, recordConfiguredFleet, writeConfig } from "./manifest/config.ts";
+import { loadManifest, stagePolicyManifest } from "./manifest/load.ts";
+import { type LoadedManifest, remoteManifest, tailnetManifestSpec } from "./manifest/locate.ts";
+import { ManifestError } from "./manifest/parse.ts";
 import { cliName } from "./name.ts";
 import { places } from "./paths.ts";
 import {
@@ -82,7 +75,7 @@ async function followTailnet(spec: string, warnings: string[]): Promise<{ spec: 
  * The host a sync of fleetrc's manifest runs with; `loaded` is the manifest once it loaded, `spec`
  * the spec it loaded from.
  */
-export function manifestHost(
+function manifestHost(
   where: Places,
   options: Pick<SyncOptions, "manifest" | "loaded" | "skipTimerCheck"> = {},
 ): SyncHost & { loaded?: LoadedManifest; spec?: string } {

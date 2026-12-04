@@ -12,6 +12,8 @@ import { parseCronExpression } from "cron-schedule";
 import { exec, isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "@loadsheet/fleet/io";
 import { paths, stateDir } from "./paths.ts";
 import { findOnPath, launcherPath, timerEnv } from "./selfinstall.ts";
+import { messageOf } from "./error-message.ts";
+import { shQuote } from "./sh.ts";
 
 export const TIMER_NAME = "fleetrc-sync";
 
@@ -63,7 +65,7 @@ export function cronProblem(cron: string): string | undefined {
   try {
     parseCronExpression(cron);
   } catch (error) {
-    return `"${cron}" is not a valid cron: ${(error as Error).message.replace(/^Failed to parse [^:]*: /, "")}`;
+    return `"${cron}" is not a valid cron: ${messageOf(error).replace(/^Failed to parse [^:]*: /, "")}`;
   }
   return undefined;
 }
@@ -88,7 +90,9 @@ export function timeZoneProblem(timeZone: string): string | undefined {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone });
     known = timeZone.includes("/") || SLASHLESS_ZONES.has(timeZone);
-  } catch {}
+  } catch {
+    // Intl throws a RangeError on a zone it does not know, which leaves known false.
+  }
   return known
     ? undefined
     : `"${timeZone}" is not an IANA time zone; use one such as "Europe/Madrid" or "UTC", or "local" for the machine's zone`;
@@ -99,8 +103,6 @@ const SCHEDULERS: Record<string, string> = {
   darwin: "launchd",
   win32: "Task Scheduler",
 };
-
-const shQuote = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
 
 const unxml = (text: string) =>
   text.replace(/&(lt|gt|quot|apos|amp);/g, (_, name: string) =>
@@ -117,7 +119,9 @@ export function foreignTimer(name: string, resource: string): string {
   let text = "";
   try {
     if (isAbsolute(resource)) text = readFileSync(resource, "utf8");
-  } catch {}
+  } catch {
+    // A resource that does not read names no install; the text below says so.
+  }
   // The timer runs <node> <state>/app/cli.mjs sync; systemd doubles "%", a plist escapes XML.
   const plain = unxml(text).replace(/%%/g, "%");
   // An argument in a plist <string> or a quoted ExecStart one may have spaces; a bare one has none.
@@ -298,14 +302,17 @@ export function forgetTimer() {
   rmSync(recordFile(), { force: true });
 }
 
+/** A record fleetrc wrote at install; its spec is compared whole, and files are checked one by one. */
+const isTimerRecord = (value: unknown): value is TimerRecord =>
+  isRecord(value) && isRecord(value.spec) && Array.isArray(value.files);
+
 /**
  * Whether `spec` is the timer fleetrc installed last, with its files still in place. Undefined
  * when there is no record of an install (an older fleetrc, or none).
  */
 export function sameAsInstalled(spec: TimerSpec): boolean | undefined {
-  const raw = readJsonOrNothing(recordFile());
-  if (!isRecord(raw) || !isRecord(raw.spec) || !Array.isArray(raw.files)) return undefined;
-  const record = raw as unknown as TimerRecord;
+  const record = readJsonOrNothing(recordFile());
+  if (!isTimerRecord(record)) return undefined;
   // The log appears with the first run; the unit files, plist or task wrapper must still be there.
   const held = record.files.filter((file) => typeof file === "string" && !file.endsWith(".log"));
   if (!held.every((file) => existsSync(file))) return false;
@@ -313,7 +320,7 @@ export function sameAsInstalled(spec: TimerSpec): boolean | undefined {
 }
 
 /** The schedule of the timer fleetrc installed last, from its record. */
-export function installedSchedule(): { cron: string; timeZone: string } | undefined {
+function installedSchedule(): { cron: string; timeZone: string } | undefined {
   const raw = readJsonOrNothing(recordFile());
   if (!isRecord(raw) || !isRecord(raw.spec)) return undefined;
   const { cron, timeZone } = raw.spec;

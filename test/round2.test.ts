@@ -15,7 +15,7 @@ import {
 import { dirname, join } from "node:path";
 import { osScheduleErrors } from "@vite-hub/schedule/os";
 import { describe, expect, it } from "vite-plus/test";
-import { canonicalManifestSpec, remoteManifest } from "../src/manifest.ts";
+import { canonicalManifestSpec, remoteManifest } from "../src/manifest/locate.ts";
 import { pathAdvice } from "../src/selfinstall.ts";
 import { TimerError } from "../src/timer.ts";
 import {

@@ -27,7 +27,9 @@ if (
   args[0] !== "hook"
 )
   try {
-    // Node 22.1 and newer; a folder that can't be made leaves the cache off.
+    // Node 22.1 and newer.
     module.enableCompileCache?.(join(dirname(script), "compile"));
-  } catch {}
+  } catch {
+    // A folder that can't be made leaves the cache off.
+  }
 void import("./index.ts").then(({ run }) => run(args, "fleetrc"));

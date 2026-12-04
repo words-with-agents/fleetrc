@@ -31,6 +31,7 @@ import {
 } from "@loadsheet/fleet/io";
 import { AGENT_XDG_CONFIG_HOME, currentPlace, openCodeXdgOverride } from "./kinds.ts";
 import { paths, places } from "./paths.ts";
+import { messageOf } from "./error-message.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -50,7 +51,7 @@ export function installedBuild(): string | undefined {
 }
 
 /** A path inside sh double quotes, where `$`, a backtick, `"` and `\` keep a special meaning. */
-const shQuote = (path: string) => `"${path.replace(/[$`"\\]/g, "\\$&")}"`;
+const dqQuote = (path: string) => `"${path.replace(/[$`"\\]/g, "\\$&")}"`;
 
 /**
  * Beside the .cmd launcher, a junction to node's folder when node's path is not ASCII: cmd reads a
@@ -82,7 +83,7 @@ export function launchers(
   const run = (dir: string) => `@"${cmdNode(dir)}" "${dir}..\\app\\cli.mjs" %*`;
   const psNode = `'${node.replace(/['\u2018\u2019\u201A\u201B]/g, "$&$&")}'`;
   return {
-    sh: `#!/bin/sh\nexec ${shQuote(posix(node))} ${shQuote(posix(cli))} "$@"\n`,
+    sh: `#!/bin/sh\nexec ${dqQuote(posix(node))} ${dqQuote(posix(cli))} "$@"\n`,
     cmd: [
       `@if not exist "%~dp0..\\app\\cli.mjs" goto path`,
       run("%~dp0"),
@@ -174,7 +175,9 @@ export function findOnPath(command: string): string | undefined {
       const file = join(dir, name);
       try {
         if (statSync(file).isFile() && isExecutable(file)) return file;
-      } catch {}
+      } catch {
+        // No such file in this folder: try the next one.
+      }
     }
   return undefined;
 }
@@ -350,16 +353,20 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   let current: string | undefined;
   try {
     current = readFileSync(entry, "utf8");
-  } catch {}
+  } catch {
+    // No launcher entry yet: the stub below writes the first one.
+  }
   if (current !== stub) {
     const temp = join(app, `.cli.mjs.${process.pid}.tmp`);
     writeFileSync(temp, stub);
     renameOver(temp, entry);
     // Node's compile cache (entry.ts) holds the build this one replaced, which no run reads now. A
-    // run still writing to it may keep it from going; the next install tries again.
+    // run may still be writing to it.
     try {
       rmSync(join(app, "compile"), { recursive: true, force: true });
-    } catch {}
+    } catch {
+      // A run still writing to it may keep it from going; the next install tries again.
+    }
   }
   retireBuilds(app, id);
   const bin = paths.bin();
@@ -377,7 +384,7 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
       nodeLink = unicode;
     } catch (error) {
       notes.push(
-        `could not link ${link} to ${dirname(node)} (${(error as Error).message}), so ${unicode ? "the .cmd launcher names node's path, which cmd may read in another code page, and " : ""}Claude Code's hook runs ${node}, which a Node.js upgrade may remove`,
+        `could not link ${link} to ${dirname(node)} (${messageOf(error)}), so ${unicode ? "the .cmd launcher names node's path, which cmd may read in another code page, and " : ""}Claude Code's hook runs ${node}, which a Node.js upgrade may remove`,
       );
     }
   }
