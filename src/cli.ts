@@ -69,7 +69,8 @@ import {
   tagProblem,
 } from "@loadsheet/fleet/hosts";
 import { HOOK_AGENTS, type HookAgent, runHook } from "./hook.ts";
-import { applyPlan, applySkillBackups, cloneBeforeAdopt, formatPlan, planInit } from "./init.ts";
+import { applyPlan, applySkillBackups, cloneBeforeAdopt } from "./init/apply.ts";
+import { formatPlan, planInit } from "./init/plan.ts";
 import { skillList } from "./list.ts";
 import {
   configHasTimer,

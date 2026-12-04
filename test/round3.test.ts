@@ -15,7 +15,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { applyPlan, type InitPlan } from "../src/init.ts";
+import { applyPlan } from "../src/init/apply.ts";
+import { type InitPlan } from "../src/init/plan.ts";
 import { timerNode } from "../src/timer.ts";
 import {
   clone,
