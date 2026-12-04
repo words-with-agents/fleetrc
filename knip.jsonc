@@ -1,11 +1,22 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // The CLI, the library entry, and the fake hosts the tests spawn. In production mode knip reads
-  // only the patterns that end in `!`; without one it resolves no file and checks nothing.
-  "entry": ["src/entry.ts!", "src/index.ts!", "test/guard/test-hosts.mjs"],
-  "project": ["src/**/*.ts!", "test/**/*.{ts,mjs}"],
-  // vite.config.ts turns on `publint` for the pack, which knip does not see.
-  "ignoreDependencies": ["publint"],
-  // Programs and Windows tools the code or the tests run from the machine, not packages.
-  "ignoreBinaries": ["fish", "icacls", "script", "setsid", "subst", "where.exe"],
+  "workspaces": {
+    ".": {
+      // The CLI, the library entry, and the fake hosts the tests spawn. In production mode knip reads
+      // only the patterns that end in `!`; without one it resolves no file and checks nothing.
+      "entry": ["src/entry.ts!", "src/index.ts!", "test/guard/test-hosts.mjs"],
+      "project": ["src/**/*.ts!", "test/**/*.{ts,mjs}"],
+      // vite.config.ts turns on `publint` for the pack, which knip does not see.
+      "ignoreDependencies": ["publint"],
+      // Programs and Windows tools the code or the tests run from the machine, not packages.
+      "ignoreBinaries": ["fish", "icacls", "script", "setsid", "subst", "where.exe"],
+    },
+    "docs": {
+      // Loaded by Nuxt and ViteHub by folder convention, which knip does not follow: the content
+      // components, the comark parser from nuxt.config.ts, and the database ViteHub deploys to D1.
+      "entry": ["app/components/content/*.vue", "parser.ts", "server/databases/*.ts"],
+      // Icon packs are used by `i-<pack>-<name>` strings in the config, content and parser.
+      "ignoreDependencies": ["@iconify-json/simple-icons", "@iconify-json/vscode-icons"],
+    },
+  },
 }
