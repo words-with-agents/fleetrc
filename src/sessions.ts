@@ -25,7 +25,7 @@ export interface AgentProcess {
 }
 
 /** Which agent a command line runs, judged by the program and, for node/bun, its script. */
-export function agentOf(args: string[]): AgentProcess["agent"] | undefined {
+function agentOf(args: string[]): AgentProcess["agent"] | undefined {
   const name = (token: string | undefined) =>
     basename(token ?? "")
       .replace(/\.(exe|cmd|js|mjs|cjs)$/i, "")
@@ -40,7 +40,7 @@ export function agentOf(args: string[]): AgentProcess["agent"] | undefined {
 }
 
 /** This user's running Codex processes, with their start times. */
-export async function agentProcesses(): Promise<AgentProcess[]> {
+async function agentProcesses(): Promise<AgentProcess[]> {
   if (process.platform === "win32") {
     const script =
       // Asking WMI for these executables only keeps the query to a few seconds. Other users'

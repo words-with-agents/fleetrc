@@ -157,7 +157,7 @@ export function initArgs(version: string, { spec, flags }: InitSetup): string[] 
 }
 
 /** The npx arguments that run `fleetrc self-install` on a host, from the package `initArgs` names. */
-export function upgradeArgs(version: string): string[] {
+function upgradeArgs(version: string): string[] {
   const pkg = process.env.FLEETRC_PACKAGE || `fleetrc@${version}`;
   return ["-y", "--package", pkg, "--", "fleetrc", "self-install"];
 }
@@ -712,7 +712,7 @@ export function markBehind(results: HostResult[], now = Date.now()) {
   }
 }
 
-export function age(iso: string, now = Date.now()): string {
+function age(iso: string, now = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
   if (seconds < 60) return `${seconds}s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)}m`;

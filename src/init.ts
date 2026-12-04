@@ -14,6 +14,7 @@ import {
   cloneAt,
   confine,
   confirmCloneSkills,
+  type Fork,
   isFileKind,
   listSkills,
   personalSkillsDir,
@@ -47,7 +48,6 @@ import {
 import {
   defaultSourceId,
   editManifest,
-  type Fork,
   loadManifest,
   type LoadedManifest,
   locateManifest,
@@ -78,7 +78,7 @@ export type Migration =
 
 const ADOPTED_ELSEWHERE = "is adopted from another folder";
 
-export interface Imports {
+interface Imports {
   sources: Record<string, unknown>[];
   forks: Record<string, Fork>;
   /** Local copies with no edits, which init backs up so the upstream source links the skill. */
@@ -127,7 +127,7 @@ interface LockEntry {
 }
 
 /** Entries of a `skills-lock.json` (versions 1 and 2 share these fields). */
-export function readSkillsLock(file: string): LockEntry[] {
+function readSkillsLock(file: string): LockEntry[] {
   if (!existsSync(file)) return [];
   const raw = readJsonFile(file);
   if (!isRecord(raw) || (raw.version !== 1 && raw.version !== 2) || !isRecord(raw.skills))

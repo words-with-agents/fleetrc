@@ -4,12 +4,18 @@ import { delimiter, dirname, join, sep } from "node:path";
 import {
   AGENT_NAMES,
   describeTrigger,
-  type HookAgent,
   installedHooks,
   promptOnlyHooks,
 } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
-import { conflictLines, loadState, type State, teamGitProblem } from "@loadsheet/fleet/sync";
+import type { HookAgent } from "./hook.ts";
+import {
+  conflictLines,
+  loadState,
+  type Source,
+  type State,
+  teamGitProblem,
+} from "@loadsheet/fleet/sync";
 import {
   exec,
   git,
@@ -25,7 +31,7 @@ import {
   tildify,
 } from "@loadsheet/fleet/io";
 import { claudePluginName } from "@loadsheet/fleet/definitions";
-import { loadManifest, readConfig, remoteManifest, type Source, updateConfig } from "./manifest.ts";
+import { loadManifest, readConfig, remoteManifest, updateConfig } from "./manifest.ts";
 import { claudeHome, paths, places } from "./paths.ts";
 import { cliName } from "./name.ts";
 import { installedBuild, installedCli, launcherNode, launcherPath } from "./selfinstall.ts";

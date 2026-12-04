@@ -24,8 +24,6 @@ import { AGENT_KINDS } from "./kinds.ts";
 import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstall.ts";
 import { places } from "./paths.ts";
 
-export { HOOK_AGENTS, type HookAgent };
-
 /** The events fleetrc's hook runs on. Older versions also ran on UserPromptSubmit. */
 const EVENTS = ["SessionStart"] as const;
 
@@ -35,10 +33,10 @@ export const AGENT_NAMES: Record<HookAgent, string> = {
 };
 
 /** The agent's config folder, whose presence means the agent is installed here. */
-export const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
+const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
 
 /** The file that holds the agent's hooks. */
-export const hookFile = (agent: HookAgent) =>
+const hookFile = (agent: HookAgent) =>
   join(agentHome(agent), agent === "claude-code" ? "settings.json" : "hooks.json");
 
 /** A hook entry in an event's matcher group: shell form, or with `args`, exec form. */
@@ -169,7 +167,7 @@ const isDisabled = (hook: unknown) =>
   hook.args === undefined &&
   isDisabledCommand(hook.command);
 
-export const isOwnCommand = (command: unknown) =>
+const isOwnCommand = (command: unknown) =>
   typeof command === "string" && OWN_COMMAND.test(command.trim());
 
 /**

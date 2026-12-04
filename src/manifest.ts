@@ -61,25 +61,8 @@ import { cronProblem, timeZoneProblem } from "./timer.ts";
 import { HOOK_DEF_AGENTS } from "@loadsheet/fleet/definitions";
 import { agentsWith, defaultAgents } from "./kinds.ts";
 
-export type {
-  CloneSource,
-  FileSpecs,
-  Fork,
-  GitSource,
-  Hook,
-  InPlaceSource,
-  IndexSource,
-  LocalSource,
-  NpmSource,
-  Source,
-  SourceCommon,
-  UpdateMode,
-  VendoredSource,
-} from "@loadsheet/fleet/sync";
-export { isVendored, isVendoredKind } from "@loadsheet/fleet/sync";
-
 /** A manifest `extends` names, and what the extending manifest leaves out of it. */
-export interface Extends {
+interface Extends {
   manifest: string;
   /** Skill names left out of every source it (and what it extends) declares. */
   exclude: string[];
@@ -334,7 +317,7 @@ function parseSource(file: string, at: string, raw: unknown, base: string): Sour
 }
 
 /** Ids of the agents the `skills` package knows, which `agents` may name. */
-export const agentIds = () => getSupportedAgents().map((agent) => agent.id);
+const agentIds = () => getSupportedAgents().map((agent) => agent.id);
 
 /** The one of `known` closest to a mistyped `word`, or undefined when none is close. */
 export function closest(word: string, known: readonly string[]): string | undefined {
@@ -571,7 +554,7 @@ const MANIFEST_DIR = ".fleetrc";
  * The manifest file a repository or folder holds when a spec names only the repository or folder,
  * as in `init owner/repo` or `init .`.
  */
-export const DEFAULT_MANIFEST = `${MANIFEST_DIR}/manifest.json`;
+const DEFAULT_MANIFEST = `${MANIFEST_DIR}/manifest.json`;
 
 /** `owner/repo`, `github:owner/repo`, `gitlab:group/repo`, or a git URL ending in `.git`. */
 const isRepository = (spec: string) =>

@@ -18,9 +18,6 @@ const PROGRAM = "fleetrc";
 export const places = (): Places =>
   Object.freeze({ ...standardPlaces(PROGRAM, installedStateDir()), legacyHookMark: PROGRAM });
 
-/** Where `config.json` lives: XDG config, else %APPDATA% on Windows, else ~/.config. */
-export const configDir = (): string => places().config;
-
 /**
  * Per-machine state: explicit XDG state, existing Windows state or the installed copy, then the
  * platform default. The Windows installed choice stays fixed for the invocation.

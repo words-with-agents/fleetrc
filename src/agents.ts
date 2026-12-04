@@ -15,7 +15,7 @@ import type { Manifest } from "./manifest.ts";
 export type { AgentTarget };
 
 /** The folder every universal agent reads, and Codex's own. */
-export const sharedSkillsDir = () => resolve(join(homedir(), ".agents", "skills"));
+const sharedSkillsDir = () => resolve(join(homedir(), ".agents", "skills"));
 
 /** A universal agent that also reads ~/.agents/skills, so linking its own folder too shows each skill twice. */
 const skillLocations = (agent: AgentInfo) =>

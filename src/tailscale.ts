@@ -3,7 +3,7 @@ import { isRecord } from "@loadsheet/fleet/io";
 import { places } from "./paths.ts";
 
 /** The capability a tailnet policy's `nodeAttrs` grants to hand machines the manifest's location. */
-export const TAILSCALE_CAPABILITY = "github.com/onmax/fleetrc";
+const TAILSCALE_CAPABILITY = "github.com/onmax/fleetrc";
 
 /**
  * The manifest the tailnet policy names for this machine, from

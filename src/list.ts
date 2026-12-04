@@ -7,7 +7,7 @@ import { isRecord, readJsonOrNothing } from "@loadsheet/fleet/io";
 import { paths } from "./paths.ts";
 import { skillRecord } from "@loadsheet/fleet/sync";
 
-export interface ListedSkill {
+interface ListedSkill {
   name: string;
   /** The manifest source it comes from. */
   source: string;
@@ -17,7 +17,7 @@ export interface ListedSkill {
   changedAt: string;
 }
 
-export interface ListedFile {
+interface ListedFile {
   /** Where the file is linked, in an agent's folder. */
   path: string;
   /** `<kind>/<path in the source>`, such as `instructions/AGENTS.md`. */
@@ -29,7 +29,7 @@ export interface ListedFile {
   target: string;
 }
 
-export interface ListedEntry {
+interface ListedEntry {
   /** `mcp/<agent>/<server>`, or `agentHooks/<agent>/...`. */
   id: string;
   /** The config file it is in. */

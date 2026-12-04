@@ -313,7 +313,7 @@ export function sameAsInstalled(spec: TimerSpec): boolean | undefined {
 }
 
 /** The schedule of the timer fleetrc installed last, from its record. */
-export function installedSchedule(): { cron: string; timeZone: string } | undefined {
+function installedSchedule(): { cron: string; timeZone: string } | undefined {
   const raw = readJsonOrNothing(recordFile());
   if (!isRecord(raw) || !isRecord(raw.spec)) return undefined;
   const { cron, timeZone } = raw.spec;
