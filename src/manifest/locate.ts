@@ -471,7 +471,7 @@ export async function locate(
 }
 
 /** Throws unless `file`, links followed, is inside `root`. */
-export function within(root: string, file: string, spec: string) {
+function within(root: string, file: string, spec: string) {
   if (!existsSync(file)) return;
   if (!inside(realpathSync(root), realpathSync(file)))
     throw new ManifestBoundaryError(
