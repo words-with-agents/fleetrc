@@ -53,7 +53,7 @@
     "typecheck": "tsrs --noEmit",
     "test": "vp test",
     "check": "vp check && pnpm typecheck && pnpm lint:words",
-    "knip": "knip && knip --production --include exports,files",
+    "knip": "knip && knip --production --include exports,types,files",
     "check:doctor": "vite-doctor . --framework vite --strict --max-warnings 0 --config doctor.config.json",
     "ready": "vp fmt && pnpm build && pnpm check && pnpm check:doctor && pnpm knip && pnpm test",
     "prepare": "vp config",
