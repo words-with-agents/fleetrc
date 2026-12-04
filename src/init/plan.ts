@@ -10,13 +10,12 @@ import {
   personalSource,
   type Report,
   type Source,
-} from "@loadsheet/fleet/sync";
+} from "skillrc/sync";
 import { agentTargets, aliasOf, codexLegacyDir } from "../agents.ts";
 import {
   type DesiredLink,
   dict,
   fetchClone,
-  git,
   gitUrl,
   hashDir,
   inside,
@@ -30,7 +29,8 @@ import {
   sha256,
   UserError,
   tildify,
-} from "@loadsheet/fleet/io";
+} from "skillrc/io";
+import { git } from "fleethosts/exec";
 import { loadManifest } from "../manifest/load.ts";
 import {
   type LoadedManifest,
@@ -40,7 +40,7 @@ import {
 } from "../manifest/locate.ts";
 import { defaultSourceId, type Manifest, parseManifest } from "../manifest/parse.ts";
 import { paths, places } from "../paths.ts";
-import { claudePluginName } from "@loadsheet/fleet/definitions";
+import { claudePluginName } from "skillrc/definitions";
 import { syncManifest } from "../run-sync.ts";
 import { messageOf } from "../error-message.ts";
 
@@ -90,7 +90,7 @@ export interface InitPlan {
 /** Names shown in a skills folder (following a whole-folder link), without dotfiles. */
 function entries(dir: string): string[] {
   try {
-    // ~/.claude/skills/fleetrc is fleetrc's own plugin folder (@loadsheet/fleet/sync), not a skill.
+    // ~/.claude/skills/fleetrc is fleetrc's own plugin folder (skillrc/sync), not a skill.
     return readdirSync(dir).filter(
       (name) => !name.startsWith(".") && name !== claudePluginName(places()),
     );

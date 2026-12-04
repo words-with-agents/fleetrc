@@ -19,8 +19,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { changedFiles, hashDir } from "@loadsheet/fleet/io";
-import { LockHeldError, type readLock, takeLock } from "@loadsheet/fleet/io";
+import { changedFiles, hashDir } from "skillrc/io";
+import { LockHeldError, type readLock, takeLock } from "skillrc/io";
 import {
   clone,
   http,
@@ -81,7 +81,7 @@ function containing(needle: string, ...dirs: string[]): string[] {
 function privateFolder(m: Machine): string {
   const dir = join(m.root, "private");
   writeFiles(dir, {
-    "secret/SKILL.md": skillMd("secret", "PRIVATE skill body"),
+    "secret/SKILL.md": skillMd("secret", "PRIVATE KEY in a skill body"),
     "secret/key.txt": "PRIVATE KEY\n",
     id_rsa: "PRIVATE KEY\n",
   });
@@ -129,7 +129,7 @@ describe("CX1. discovery stays inside a fetched source", () => {
       });
       const run = await init(m, manifest);
       expect(names(m.at(".claude/skills"))).not.toContain("secret");
-      expect(containing("PRIVATE", m.home)).toEqual([]);
+      expect(containing("PRIVATE KEY", m.home)).toEqual([]);
       expect([...run.warnings, ...run.errors].join("\n")).toContain(link);
     },
   );
@@ -151,7 +151,7 @@ describe("CX1. discovery stays inside a fetched source", () => {
       });
       await m.run("init", manifest, "--no-hooks");
       expect(names(m.at(".claude/skills"))).not.toContain("secret");
-      expect(containing("PRIVATE", m.home)).toEqual([]);
+      expect(containing("PRIVATE KEY", m.home)).toEqual([]);
     },
   );
 });
@@ -184,7 +184,7 @@ describe("CX2. fork merge never reads through upstream links", () => {
       commitLink(m, vendor.work, "skills/tool", outside);
       const merge = await m.run("merge", "tool");
       expect(merge.code).not.toBe(0);
-      expect(containing("PRIVATE", work)).toEqual([]);
+      expect(containing("PRIVATE KEY", work)).toEqual([]);
       expect(read(join(work, "skills/tool/ref.md"))).toBe("ref v1\n");
     },
   );
@@ -197,7 +197,7 @@ describe("CX2. fork merge never reads through upstream links", () => {
       vendor.commit({ "skills/tool/ref.md": null });
       commitLink(m, vendor.work, "skills/tool/ref.md", join(outside, "id_rsa"));
       await m.run("merge", "tool");
-      expect(containing("PRIVATE", work)).toEqual([]);
+      expect(containing("PRIVATE KEY", work)).toEqual([]);
     },
   );
 });

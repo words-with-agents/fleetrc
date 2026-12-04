@@ -1,4 +1,4 @@
-import type { RunResult } from "@loadsheet/fleet/hosts";
+import type { RunResult } from "fleethosts";
 import { setCliName } from "./name.ts";
 
 export type { RunResult };
@@ -22,7 +22,7 @@ export async function runOnFleet(
   const fleet = root.fleet.filter((entry) => entry.trim() !== "");
   if (fleet.length === 0) return undefined;
   const { resolveFleet } = await import("./fleet.ts");
-  const { runOnHosts } = await import("@loadsheet/fleet/hosts");
+  const { runOnHosts } = await import("fleethosts");
   const { places } = await import("./paths.ts");
   return runOnHosts(
     places(),

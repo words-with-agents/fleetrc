@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
-import { isRecord, readJson, writeJson } from "@loadsheet/fleet/io";
-import { recordHosts } from "@loadsheet/fleet/hosts";
+import { isRecord, readJson, writeJson } from "skillrc/io";
+import { recordHosts } from "fleethosts";
 import { paths, places } from "../paths.ts";
 import { locateManifest, remoteManifest, sameManifestHere } from "./locate.ts";
 import { ManifestError } from "./parse.ts";

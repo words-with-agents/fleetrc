@@ -2,11 +2,10 @@ import { existsSync, realpathSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRemoteGit, type Plan, rewriteUrl, teamGitProblem } from "@loadsheet/fleet/sync";
+import { isRemoteGit, type Plan, rewriteUrl, teamGitProblem } from "skillrc/sync";
 import {
   cloneKey,
   fetchClone,
-  git,
   gitUrl,
   hasCachedClone,
   inside,
@@ -18,7 +17,8 @@ import {
   writeJson,
   expandPath,
   tildify,
-} from "@loadsheet/fleet/io";
+} from "skillrc/io";
+import { git } from "fleethosts/exec";
 import { paths, places } from "../paths.ts";
 import { tailscaleManifest } from "../tailscale.ts";
 import { type Manifest, ManifestBoundaryError, ManifestError } from "./parse.ts";

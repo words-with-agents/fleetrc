@@ -1,5 +1,5 @@
-import { tildify } from "@loadsheet/fleet/io";
-import type { Report } from "@loadsheet/fleet/sync";
+import { tildify } from "skillrc/io";
+import type { Report } from "skillrc/sync";
 
 /** A report as fleetrc writes it: the engine's, with the version under the program's name. */
 export type FleetrcReport = Report & { fleetrc: string };

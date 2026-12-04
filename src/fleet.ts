@@ -7,8 +7,8 @@ import {
   sshRoute,
   sshRun,
   stableCacheKey,
-} from "@loadsheet/fleet/hosts";
-import { dict, isRecord, readJsonOrNothing, writeJson } from "@loadsheet/fleet/io";
+} from "fleethosts";
+import { dict, isRecord, readJsonOrNothing, writeJson } from "skillrc/io";
 import { paths, places } from "./paths.ts";
 import type { FleetrcReport } from "./report-format.ts";
 import { shQuote } from "./sh.ts";

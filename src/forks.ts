@@ -2,11 +2,11 @@
 // it comes from, and the forks edits that `fork` and `merge` hand the engine.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { gitUrl, isRecord, type Places, repoKey, UserError } from "@loadsheet/fleet/io";
+import { gitUrl, isRecord, type Places, repoKey, UserError } from "skillrc/io";
 import { editManifest } from "./manifest/load.ts";
 import { type LoadedManifest, remoteManifest } from "./manifest/locate.ts";
 import { defaultSourceId } from "./manifest/parse.ts";
-import type { ForkChange, PlanEdit } from "@loadsheet/fleet/sync";
+import type { ForkChange, PlanEdit } from "skillrc/sync";
 
 /** The file a command changes: the root manifest, or a working clone of the repository it is in. */
 export interface ManifestTarget {

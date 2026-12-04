@@ -27,7 +27,7 @@ import {
   withHook,
   withoutHooks,
 } from "../src/agenthooks.ts";
-import { create, LockHeldError, lockText, takeLock } from "@loadsheet/fleet/io";
+import { create, LockHeldError, lockText, takeLock } from "skillrc/io";
 import {
   cli,
   isWindows,

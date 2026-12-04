@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { tailscaleFallbacks, tailscaleStatus } from "@loadsheet/fleet/hosts";
+import { tailscaleFallbacks, tailscaleStatus } from "fleethosts";
 import { places } from "../src/paths.ts";
 import { machine, type Machine, names, remote, sha256, skills } from "./fixture.ts";
 

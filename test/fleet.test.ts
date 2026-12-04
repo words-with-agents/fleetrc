@@ -23,7 +23,7 @@ import {
   resolveFleet,
   unpublished,
 } from "../src/fleet.ts";
-import { recordedHosts, recordHosts, shCommand } from "@loadsheet/fleet/hosts";
+import { recordedHosts, recordHosts, shCommand } from "fleethosts";
 import { places } from "../src/paths.ts";
 import { recordConfiguredFleet, writeConfig } from "../src/manifest/config.ts";
 import { loadManifest } from "../src/manifest/load.ts";
@@ -46,8 +46,8 @@ import {
   version,
 } from "./fixture.ts";
 
-const { execChunk, routeExec } = await vi.hoisted(() => import("./core-exec.ts"));
-vi.mock(execChunk, routeExec);
+const { routeExec } = await vi.hoisted(() => import("./core-exec.ts"));
+vi.mock("fleethosts/exec", routeExec);
 
 /**
  * A fake `ssh`: skips options and the `--` after them, takes the host, and runs the remote command with `sh -c` on this

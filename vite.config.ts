@@ -1,14 +1,17 @@
-import { createHash } from "node:crypto";
 import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { defineConfig } from "vite-plus";
 
+/** The installed folder of a package the core is made of: skillrc or fleethosts. */
+const corePackage = (name: "skillrc" | "fleethosts") =>
+  dirname(createRequire(import.meta.url).resolve(`${name}/package.json`));
+
 /**
  * Facts from the agent table of `skills` that its public API leaves out, read at build time so a
- * new agent in `skills` needs no change here. `skills` is a dependency of @loadsheet/fleet, so it
- * resolves from there: the copy the build bundles. A `skills` whose table this can't find fails the
- * build.
+ * new agent in `skills` needs no change here. It reads the copy skillrc vendors in dist/vendor,
+ * with its `fetch(` calls bound to skillrc's checks: the copy the build bundles. A `skills` whose
+ * table this can't find fails the build.
  * - `__SKILLS_AGENT_ENV__`: the environment variables that place agents' folders, such as
  *   CODEX_HOME and GROK_HOME. The timer passes them on, so a scheduled sync links the folders the
  *   installing shell would.
@@ -16,8 +19,7 @@ import { defineConfig } from "vite-plus";
  *   ~/.agents/skills (`globalReadsCanonical: false`), such as Antigravity.
  */
 function skillsAgentTable() {
-  const core = createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json");
-  const dist = dirname(createRequire(core).resolve("skills"));
+  const dist = join(corePackage("skillrc"), "dist", "vendor", "skills", "dist");
   const files = [dist, join(dist, "_chunks")].flatMap((dir) =>
     readdirSync(dir)
       .filter((name) => name.endsWith(".mjs"))
@@ -51,20 +53,12 @@ function skillsAgentTable() {
 const define = skillsAgentTable();
 
 /**
- * `skills` has no fetch option, so the core scopes its checks (size caps, digests, a team manifest's
- * host rules, the sync's signal) to one source through `skillsFetch`. This points the `fetch(` calls
- * of the bundled `skills` at it. Left out, `skills` would read indexes through the global fetch,
- * outside those checks.
- */
-/**
- * The bundle carries code @loadsheet/fleet vendors, so the package ships the licenses and notices
- * the core ships for it, in dist/third-party.
+ * The bundle carries code skillrc vendors, so the package ships the licenses and notices skillrc
+ * ships for it, in dist/third-party.
  */
 function coreNotices() {
-  const core = dirname(createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json"));
-  const notices = join(core, "dist", "third-party");
-  if (!existsSync(notices))
-    throw new Error("vite.config.ts: no dist/third-party in @loadsheet/fleet");
+  const notices = join(corePackage("skillrc"), "dist", "third-party");
+  if (!existsSync(notices)) throw new Error("vite.config.ts: no dist/third-party in skillrc");
   return {
     name: "fleetrc-core-notices",
     writeBundle(options: { dir?: string }) {
@@ -73,63 +67,24 @@ function coreNotices() {
   };
 }
 
-function skillsFetchBinding() {
-  const core = dirname(createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json"));
-  const adapter = join(core, "dist", "sync", "skills-fetch.mjs");
-  if (!existsSync(adapter))
-    throw new Error("vite.config.ts: no dist/sync/skills-fetch.mjs in @loadsheet/fleet");
-  return {
-    name: "fleetrc-skills-fetch",
-    transform(code: string, id: string) {
-      if (!/[\\/]node_modules[\\/]skills[\\/]dist[\\/].*\.mjs$/.test(id)) return;
-      if (!/\bfetch\(/.test(code)) return;
-      return `import { skillsFetch as fetch } from ${JSON.stringify(adapter)};\n${code}`;
-    },
-  };
-}
+/**
+ * A module of skillrc's or fleethosts' build, such as skillrc/dist/io/lock.mjs, or of a package
+ * skillrc vendors in dist/vendor, and its path below dist. The two packages share no path.
+ */
+const CORE_MODULE = /[\\/](?:skillrc|fleethosts)[\\/]dist[\\/](.+)\.mjs$/;
 
-/** Backport the former removal-record write check until @loadsheet/fleet ships it. */
-function coreFormerRecordPreview() {
-  return {
-    name: "fleetrc-core-former-record-preview",
-    transform(code: string, id: string) {
-      if (!/@loadsheet[\\/]fleet[\\/]dist[\\/]sync[\\/]sync\.mjs$/.test(id)) return;
-      if (
-        createHash("sha256").update(code).digest("hex") !==
-        "bb7c31e28c0367838072e4de76b8c6c1e79b89eb5aebc5f9ee56066838b24f39"
-      ) {
-        throw new Error("Review or remove the former-record preview backport for the new core");
-      }
-      return code
-        .replace(
-          "if (dryRun) wouldRemove(aside);",
-          "if (dryRun) { wouldRemove(aside); forgot = true; }",
-        )
-        .replace(
-          "delete record.pruneAside;\n\t\t\t\t\t\tforgot = true;\n\t\t\t\t\t}",
-          "delete record.pruneAside;\n\t\t\t\t\t}\n\t\t\t\t\tforgot = true;",
-        )
-        .replace(
-          "if (!dryRun) {\n\t\t\tif (Object.keys(manifest.links).length === 0)",
-          "if (dryRun) { if (forgot) wouldWrite(dir); } else {\n\t\t\tif (Object.keys(manifest.links).length === 0)",
-        );
-    },
-  };
-}
-
-/** A module of @loadsheet/fleet's build, such as dist/io/lock.mjs, and its path below dist. */
-const CORE_MODULE = /@loadsheet[\\/]fleet[\\/]dist[\\/](.+)\.mjs$/;
-
-/** A module of a package @loadsheet/fleet depends on, such as tar, and that package's name. */
+/** A module of a package skillrc or fleethosts depends on, such as tar, and that package's name. */
 const CORE_DEPENDENCY = (() => {
-  const manifest = createRequire(import.meta.url).resolve("@loadsheet/fleet/package.json");
-  const { dependencies = {} } = JSON.parse(readFileSync(manifest, "utf8")) as {
-    dependencies?: Record<string, string>;
-  };
-  const names = Object.keys(dependencies).map((name) =>
-    name.replaceAll(/[.+?^${}()|[\]\\]/g, "\\$&"),
-  );
-  return new RegExp(`node_modules[\\\\/](${names.join("|")})[\\\\/]`);
+  const names = (["skillrc", "fleethosts"] as const)
+    .flatMap((name) => {
+      const { dependencies = {} } = JSON.parse(
+        readFileSync(join(corePackage(name), "package.json"), "utf8"),
+      ) as { dependencies?: Record<string, string> };
+      return Object.keys(dependencies);
+    })
+    .filter((name) => name !== "fleethosts")
+    .map((name) => name.replaceAll(/[.+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`node_modules[\\\\/](${[...new Set(names)].join("|")})[\\\\/]`);
 })();
 
 export default defineConfig({
@@ -137,16 +92,15 @@ export default defineConfig({
   // ESM only, for Node, and publint fails the build on a broken package.json.
   // Every dependency is bundled, so dist/cli.mjs runs on its own: the timer runs a copy of it from
   // the state folder, away from node_modules. dist/index.mjs, the library, shares its chunks. The
-  // core keeps its own dependencies external, so they are bundled here: tar, skills, jsonc-parser
-  // and smol-toml from @loadsheet/fleet, and what @loadsheet/harnesses imports.
+  // core keeps its own dependencies external, so they are bundled here: tar, jsonc-parser and
+  // smol-toml from skillrc, skills as skillrc vendors it, and what @loadsheet/harnesses imports.
   pack: {
-    noExternal: ["@vite-hub/schedule", "@loadsheet/fleet", "@loadsheet/harnesses"],
+    noExternal: ["@vite-hub/schedule", "skillrc", "fleethosts", "@loadsheet/harnesses"],
     deps: {
       onlyBundle: [
-        "@loadsheet/fleet",
+        "skillrc",
+        "fleethosts",
         "@loadsheet/harnesses",
-        "skills",
-        "yaml",
         "nostics",
         "tar",
         "jsonc-parser",
@@ -158,7 +112,7 @@ export default defineConfig({
       ],
     },
     define,
-    plugins: [skillsFetchBinding(), coreNotices(), coreFormerRecordPreview()],
+    plugins: [coreNotices()],
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
@@ -194,7 +148,7 @@ export default defineConfig({
     // Scheduler commands that tests run in-process go to a fake too (test/guard).
     setupFiles: ["test/guard/scheduler-guard.mjs"],
     // Through Vite, so a test can mock a chunk inside the core's build (test/core-exec.ts).
-    server: { deps: { inline: ["@loadsheet/fleet"] } },
+    server: { deps: { inline: ["skillrc", "fleethosts"] } },
     // End-to-end tests run the built CLI against real git and HTTP.
     testTimeout: 120_000,
     hookTimeout: 120_000,

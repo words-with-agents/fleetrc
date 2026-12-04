@@ -10,7 +10,7 @@ import {
   type PlanRoot,
   type Source,
   type SourceCommon,
-} from "@loadsheet/fleet/sync";
+} from "skillrc/sync";
 import {
   dict,
   isRecord,
@@ -19,10 +19,10 @@ import {
   sourceIdProblem,
   splitHookPattern,
   expandPath,
-} from "@loadsheet/fleet/io";
-import { isTag, tagProblem } from "@loadsheet/fleet/hosts";
+} from "skillrc/io";
+import { isTag, tagProblem } from "fleethosts";
 import { cronProblem, timeZoneProblem } from "../timer.ts";
-import { HOOK_DEF_AGENTS } from "@loadsheet/fleet/definitions";
+import { HOOK_DEF_AGENTS } from "skillrc/definitions";
 import { agentsWith, defaultAgents } from "../kinds.ts";
 
 /** A manifest `extends` names, and what the extending manifest leaves out of it. */

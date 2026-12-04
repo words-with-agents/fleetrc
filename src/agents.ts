@@ -8,7 +8,7 @@ import {
   detectAgents,
   type FileKind,
   getSupportedAgents,
-} from "@loadsheet/fleet/sync";
+} from "skillrc/sync";
 import { agentKindPaths, currentPlace } from "./kinds.ts";
 import type { Manifest } from "./manifest/parse.ts";
 

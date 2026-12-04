@@ -6,8 +6,8 @@ import { expect, it, vi } from "vite-plus/test";
 import { fleet, notInFleet, resolveFleet, type FleetAction } from "../src/fleet.ts";
 import { core } from "./core-exec.ts";
 
-const { execChunk, routeExec } = await vi.hoisted(() => import("./core-exec.ts"));
-vi.mock(execChunk, routeExec);
+const { routeExec } = await vi.hoisted(() => import("./core-exec.ts"));
+vi.mock("fleethosts/exec", routeExec);
 const exec = vi.spyOn(core, "exec");
 
 /** The script a remote command carries in base64. */

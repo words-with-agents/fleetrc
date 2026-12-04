@@ -12,7 +12,7 @@ import {
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { copyDir, hashDir, listFiles, sha256 } from "@loadsheet/fleet/io";
+import { copyDir, hashDir, listFiles, sha256 } from "skillrc/io";
 import { paths, places } from "../src/paths.ts";
 import {
   clone,

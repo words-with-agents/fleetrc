@@ -1,16 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import {
-  create,
-  exec,
-  isRecord,
-  nameKey,
-  readJsonOrNothing,
-  sha256,
-  writeJson,
-} from "@loadsheet/fleet/io";
+import { create, isRecord, nameKey, readJsonOrNothing, sha256, writeJson } from "skillrc/io";
+import { exec } from "fleethosts/exec";
 import { claudeHome, paths } from "./paths.ts";
-import type { State } from "@loadsheet/fleet/sync";
+import type { State } from "skillrc/sync";
 
 /**
  * A running agent that reads its skill list when its session starts, so it needs a restart to see

@@ -9,7 +9,8 @@ import {
   uninstallOsSchedule,
 } from "@vite-hub/schedule/os";
 import { parseCronExpression } from "cron-schedule";
-import { exec, isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "@loadsheet/fleet/io";
+import { isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "skillrc/io";
+import { exec } from "fleethosts/exec";
 import { paths, stateDir } from "./paths.ts";
 import { findOnPath, launcherPath, timerEnv } from "./selfinstall.ts";
 import { messageOf } from "./error-message.ts";

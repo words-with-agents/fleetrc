@@ -1,6 +1,6 @@
 # fleetrc
 
-fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine, synced when an agent session starts or on a timer. This repository holds the manifest format (`src/manifest/`, `schema.json`), `config.json` and the CLI. The sync engine, file I/O, ssh hosts and `skills` live in `@loadsheet/fleet` from the [loadsheet](https://github.com/words-with-agents/loadsheet) repository and are bundled into `dist/` at build time. An engine change lands in loadsheet first, then here by updating `@loadsheet/fleet`.
+fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine, synced when an agent session starts or on a timer. This repository holds the manifest format (`src/manifest/`, `schema.json`), `config.json` and the CLI. The sync engine, file I/O and `skills` live in [skillrc](https://github.com/words-with-agents/skillrc) (`skillrc/io`, `skillrc/definitions`, `skillrc/sync`), and ssh hosts, `exec` and the state folders in [fleethosts](https://github.com/words-with-agents/fleethosts) (`fleethosts`, `fleethosts/exec`, `fleethosts/places`). Both are bundled into `dist/` at build time. An engine change lands in that repository first, then here by updating the dependency.
 
 ## Rules
 
@@ -15,7 +15,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 
 ## Easy to break
 
-- **Bumping `@loadsheet/fleet`.** `vite.config.ts` patches the engine's `sync.mjs` (`coreFormerRecordPreview`) and pins its sha256; the build fails until that backport is reviewed or removed. `skillsAgentTable` reads `skills`'s built agent table and fails the build when its shape changes.
+- **Bumping `skillrc`.** `skillsAgentTable` in `vite.config.ts` reads the agent table of the `skills` copy skillrc vendors in `dist/vendor` and fails the build when its shape changes. `test/core-exec.ts` fakes `exec` by mocking `fleethosts/exec`, which works only while every caller imports exec from that file.
 - **A static import in the hook path.** One new import in `hook.ts`, `index.ts`, `paths.ts`, `kinds.ts` or `name.ts` can pull git, npm and tar into every session start. `test/hook-weight.test.ts` lists the modules a hook may load.
 - **Hook commands fleetrc wrote before.** `OWN_COMMAND` in `agenthooks.ts` matches every form fleetrc has written. Change the command it writes and keep the old forms matching, or users get a second hook.
 - **Fleet host scripts.** `fleet.ts` builds POSIX sh strings that run on the remote host over ssh, with escaping for both TypeScript and sh. Read the produced string, not the template.

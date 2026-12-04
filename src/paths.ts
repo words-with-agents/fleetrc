@@ -1,12 +1,6 @@
 import { join } from "node:path";
-import {
-  installedStateDir,
-  isRecord,
-  type Places,
-  placePaths,
-  readJsonOrNothing,
-  standardPlaces,
-} from "@loadsheet/fleet/io";
+import { isRecord, type Places, readJsonOrNothing } from "skillrc/io";
+import { installedStateDir, placePaths, standardPlaces } from "fleethosts/places";
 import { AGENT_KINDS } from "./kinds.ts";
 
 export const claudeHome = AGENT_KINDS["claude-code"]!.home;

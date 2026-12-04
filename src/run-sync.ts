@@ -1,6 +1,6 @@
 // How fleetrc runs the sync engine: the host that loads its manifest (config.json's spec, the
 // tailnet policy's, or one passed in), names its agents and their folders, and words its notes.
-import type { Places } from "@loadsheet/fleet/io";
+import type { Places } from "skillrc/io";
 import { agentTargets, formerTargets, skillReplacementDirs } from "./agents.ts";
 import { AGENT_KINDS } from "./kinds.ts";
 import { readConfig, recordConfiguredFleet, writeConfig } from "./manifest/config.ts";
@@ -15,7 +15,7 @@ import {
   sync,
   type SyncHost,
   type SyncOptions as EngineOptions,
-} from "@loadsheet/fleet/sync";
+} from "skillrc/sync";
 import { scheduleDrift } from "./timer.ts";
 import { version } from "./version.ts";
 

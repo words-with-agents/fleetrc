@@ -1,5 +1,5 @@
-import { type Report } from "@loadsheet/fleet/sync";
-import { LockHeldError } from "@loadsheet/fleet/io";
+import { type Report } from "skillrc/sync";
+import { LockHeldError } from "skillrc/io";
 import { updateConfig } from "../manifest/config.ts";
 import { formatReport } from "../report-format.ts";
 import { syncManifest, type SyncOptions } from "../run-sync.ts";

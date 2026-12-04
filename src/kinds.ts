@@ -1,17 +1,12 @@
 // Where each agent reads the files fleetrc links besides skills (its user-level instruction file,
 // its subagents and its commands), and where it keeps the MCP servers and hooks fleetrc merges in
-// (@loadsheet/fleet/sync). Each cell is the agent's documented user-level location; a cell the vendor's
+// (skillrc/sync). Each cell is the agent's documented user-level location; a cell the vendor's
 // docs do not confirm is left out.
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, normalize, resolve } from "node:path";
 import { agentLocations } from "@loadsheet/harnesses/locations";
-import {
-  type AgentHooksCell,
-  type AgentKinds,
-  FILE_KINDS,
-  type FileKind,
-} from "@loadsheet/fleet/sync";
+import { type AgentHooksCell, type AgentKinds, FILE_KINDS, type FileKind } from "skillrc/sync";
 
 /**
  * A relative `XDG_CONFIG_HOME` the timer saves for the agent locations table only: `skills` would

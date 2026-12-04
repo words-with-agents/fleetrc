@@ -19,16 +19,7 @@ import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cwdAgentOverrides } from "@loadsheet/harnesses/locations";
-import {
-  hashDir,
-  isErrno,
-  lstat,
-  removeLink,
-  sameTree,
-  sha256,
-  tildify,
-  xdgDir,
-} from "@loadsheet/fleet/io";
+import { hashDir, isErrno, lstat, removeLink, sameTree, sha256, tildify, xdgDir } from "skillrc/io";
 import { AGENT_XDG_CONFIG_HOME, currentPlace, openCodeXdgOverride } from "./kinds.ts";
 import { paths, places } from "./paths.ts";
 import { messageOf } from "./error-message.ts";
@@ -297,7 +288,7 @@ export function stableNode(
   return execPath;
 }
 
-/** How long a build `selfInstall` replaced stays: longer than a sync may run (@loadsheet/fleet/sync). */
+/** How long a build `selfInstall` replaced stays: longer than a sync may run (skillrc/sync). */
 const RETIRED_MS = 3 * 60 * 60_000;
 
 /** The folder name of a build in the state folder: from its files' hashes, so one build has one folder. */

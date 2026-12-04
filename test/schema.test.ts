@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { FILE_KINDS } from "@loadsheet/fleet/sync";
+import { FILE_KINDS } from "skillrc/sync";
 import { agentsWith } from "../src/kinds.ts";
 import { loadManifest } from "../src/manifest/load.ts";
 import { parseManifest } from "../src/manifest/parse.ts";
