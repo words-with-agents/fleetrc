@@ -86,7 +86,7 @@ export const COMMANDS: Record<string, Command> = {
     usage: "doctor",
     summary: "Check node, git access, the hooks or timer, and duplicate skills",
     details:
-      "With --mcp, it also connects to each remote MCP server sync wrote into an agent's config and checks its tools with is-mcp-ok. A server that asks for sign-in, or whose url has a ${VAR}, is not checked.",
+      "With --mcp, it also checks the tools of synced Streamable HTTP MCP servers with is-mcp-ok. Entries configured for legacy SSE, servers that ask for sign-in, and URLs with variables are not checked.",
     options: ["json", "manifest", "mcp"],
   },
   add: {

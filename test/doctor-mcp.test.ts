@@ -17,12 +17,16 @@ interface Check {
 const hits: string[] = [];
 const server = createServer((req, res) => {
   hits.push(`${req.method} ${req.url}`);
-  if (req.url === "/locked") {
+  if (req.url?.startsWith("/locked/")) {
     res.writeHead(401, { "www-authenticate": 'Bearer realm="mcp"' }).end();
     return;
   }
-  if (req.url === "/down") {
+  if (req.url?.startsWith("/down/")) {
     res.writeHead(500).end("boom");
+    return;
+  }
+  if (req.url === "/sse") {
+    res.writeHead(405, { allow: "GET" }).end();
     return;
   }
   let body = "";
@@ -43,7 +47,12 @@ const server = createServer((req, res) => {
               {
                 name: "search",
                 description: "Search the fixture docs. Use when the user asks about them.",
-                inputSchema: { type: "object", properties: { q: { type: "string" } } },
+                inputSchema: {
+                  type: "object",
+                  properties: {
+                    [req.url === "/client-rules" ? "full name" : "q"]: { type: "string" },
+                  },
+                },
                 annotations: { readOnlyHint: true },
               },
             ],
@@ -53,27 +62,31 @@ const server = createServer((req, res) => {
       .end(JSON.stringify({ jsonrpc: "2.0", id: message.id, result }));
   });
 });
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+await new Promise<void>((done, fail) => {
+  server.once("error", fail);
+  server.listen(0, "127.0.0.1", done);
+});
 const address = server.address();
 const base = `http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}`;
 afterAll(() => new Promise<void>((done) => server.close(() => done())));
 
-async function setup() {
+const defaultServers = {
+  good: { url: `${base}/mcp?token=good-secret` },
+  locked: { url: `${base}/locked/auth-secret` },
+  down: { url: `${base}/down/error-secret` },
+  vars: { url: "${MCP_HOST}/variable-secret" },
+  local: { command: "npx", args: ["-y", "local-mcp"] },
+};
+
+async function setup(agents = ["claude-code"], servers: Record<string, unknown> = defaultServers) {
   const m = machine({ scheduler: "empty" });
   const defs = join(m.root, "defs");
-  const servers = {
-    good: { url: `${base}/mcp` },
-    locked: { url: `${base}/locked` },
-    down: { url: `${base}/down` },
-    vars: { url: "${MCP_HOST}/mcp" },
-    local: { command: "npx", args: ["-y", "local-mcp"] },
-  };
   writeFiles(defs, {
     ...skills("skills/", "tool"),
     "mcp.json": `${JSON.stringify({ mcpServers: servers }, null, 2)}\n`,
   });
   const manifest = m.manifest({
-    agents: ["claude-code"],
+    agents,
     sources: [{ id: "defs", local: defs, skills: "skills/*", mcp: "mcp.json" }],
   });
   await m.json("init", manifest, "--no-hooks");
@@ -101,7 +114,37 @@ describe("doctor --mcp", () => {
     expect(by("locked").detail).toContain("HTTP 401");
     expect(by("down")).toMatchObject({ ok: false });
     expect(by("vars")).toMatchObject({ ok: true, skipped: true });
-    expect(hits.some((hit) => hit.startsWith("POST /mcp"))).toBe(true);
+    expect(hits).toContain("POST /mcp?token=good-secret");
+    expect(JSON.stringify(mcp)).not.toContain("-secret");
+    expect((await m.run("doctor", "--mcp")).stdout).not.toContain("-secret");
+  });
+
+  it("skips legacy SSE configured in Claude Code and Gemini without connecting", async () => {
+    const m = await setup(["claude-code", "gemini-cli"], {
+      events: { type: "sse", url: `${base}/sse` },
+    });
+    hits.length = 0;
+    const mcp = (await checks(m, "--mcp")).filter((check) => check.name.startsWith("mcp "));
+    expect(mcp).toEqual([
+      expect.objectContaining({
+        name: "mcp events",
+        ok: true,
+        skipped: true,
+        detail: expect.stringContaining("legacy SSE (claude-code, gemini-cli)"),
+      }),
+    ]);
+    expect(hits).toEqual([]);
+  });
+
+  it.each([
+    ["codex", true],
+    ["opencode", true],
+    ["claude-code", false],
+  ] as const)("checks only compatibility rules that apply to %s", async (agent, ok) => {
+    const m = await setup([agent], { rules: { url: `${base}/client-rules` } });
+    const check = (await checks(m, "--mcp")).find((item) => item.name === "mcp rules");
+    expect(check).toMatchObject({ ok });
+    expect(check?.detail).toContain(ok ? "1 tool, no findings" : "failing in Claude Code");
   });
 
   it("opens no connection without the flag", async () => {

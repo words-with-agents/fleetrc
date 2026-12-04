@@ -286,7 +286,7 @@ async function launchdCheck(): Promise<Check | undefined> {
 
 /**
  * `manifest` is the manifest to check, instead of the configured one (`--manifest`); `mcp` also
- * connects to each remote MCP server sync wrote (`--mcp`).
+ * probes synced Streamable HTTP MCP endpoints (`--mcp`).
  */
 export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   const checks: Check[] = [];

@@ -3,34 +3,44 @@
 // command loads it.
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
-import { checkMcpToolList, fetchMcpToolList, McpFetchError } from "is-mcp-ok";
+import {
+  checkMcpToolList,
+  fetchMcpToolList,
+  mcpClientRules,
+  mcpEndpointLabel,
+  McpFetchError,
+  type McpClient,
+} from "is-mcp-ok";
 import { isRecord, readConfigFile, valueAt } from "skillrc/io";
 import { parse as parseToml } from "smol-toml";
 import type { Check } from "./doctor.ts";
 import { skillList } from "./list.ts";
-import { messageOf } from "./error-message.ts";
+
+const supportedClients = new Set<string>(mcpClientRules.map((rule) => rule.client));
 
 /** One server and the agents whose config carries it. */
 interface Remote {
   server: string;
   url: string;
   agents: string[];
+  sseAgents: string[];
 }
 
-/** The `url` (or Gemini's `httpUrl`) of the server `key` names in `file`, or undefined. */
-function urlIn(file: string, key: string): string | undefined {
+function endpointIn(file: string, path: string[], agent: string) {
   let root: Record<string, unknown> | undefined;
   if (extname(file) === ".toml") {
     try {
       root = parseToml(readFileSync(file, "utf8"));
     } catch {
+      // An unreadable or invalid agent config has no endpoint we can probe.
       return undefined;
     }
   } else root = readConfigFile(file).root;
-  const entry = valueAt(root, key.split("."));
+  const entry = valueAt(root, path);
   if (!isRecord(entry)) return undefined;
   const url = entry.httpUrl ?? entry.url;
-  return typeof url === "string" ? url : undefined;
+  if (typeof url !== "string" || !url) return undefined;
+  return { url, sse: entry.type === "sse" || (agent === "gemini-cli" && entry.httpUrl == null) };
 }
 
 /** The remote servers in `mcp/*` entries, one per server and URL. A local server has no url. */
@@ -38,50 +48,62 @@ function remotes(): Remote[] {
   const found = new Map<string, Remote>();
   for (const { id, file, key } of skillList().entries) {
     const [kind, agent, ...name] = id.split("/");
-    if (kind !== "mcp") continue;
+    if (kind !== "mcp" || !agent || name.length === 0) continue;
     const server = name.join("/");
-    // The key is `<table>.<server>`, and the table name has no dot.
-    const url = urlIn(file, `${key.slice(0, key.length - server.length - 1)}.${server}`);
-    if (!url) continue;
-    const seen = found.get(`${server} ${url}`);
-    if (seen) seen.agents.push(agent!);
-    else found.set(`${server} ${url}`, { server, url, agents: [agent!] });
+    // Split the table path without splitting dots in the server name itself.
+    const table = key.slice(0, key.length - server.length - 1).split(".");
+    const endpoint = endpointIn(file, [...table, server], agent);
+    if (!endpoint) continue;
+    const { url, sse } = endpoint;
+    const endpointKey = JSON.stringify([server, url]);
+    const remote = found.get(endpointKey) ?? { server, url, agents: [], sseAgents: [] };
+    (sse ? remote.sseAgents : remote.agents).push(agent);
+    found.set(endpointKey, remote);
   }
   return [...found.values()];
 }
 
-async function checkRemote({ server, url, agents }: Remote): Promise<Check> {
+async function checkRemote({ server, url, agents, sseAgents }: Remote): Promise<Check> {
   const name = `mcp ${server}`;
+  const label = mcpEndpointLabel(url);
+  const sse = sseAgents.length ? `legacy SSE (${sseAgents.join(", ")}) not checked` : "";
+  if (agents.length === 0) return { name, ok: true, skipped: true, detail: `${label}: ${sse}` };
+  const report = (check: Omit<Check, "name">): Check => ({
+    ...check,
+    name,
+    detail: `${label} (${agents.join(", ")}): ${check.detail}${sse ? `; ${sse}` : ""}`,
+  });
   // A reference such as ${VAR} is resolved by the agent, which this does not know.
   if (/\$|\{env:/.test(url))
-    return { name, ok: true, skipped: true, detail: `${url} has a variable; not checked` };
+    return report({ ok: true, skipped: true, detail: "URL has a variable; not checked" });
   let list;
   try {
     list = await fetchMcpToolList(url, { timeout: 15_000, deadline: 30_000 });
   } catch (error) {
     // The config's headers are references this does not resolve, so a sign-in wall is not a fault.
     if (error instanceof McpFetchError && (error.status === 401 || error.status === 403))
-      return {
-        name,
+      return report({
         ok: true,
         warn: true,
-        detail: `${url} asks for sign-in (HTTP ${error.status}), so its tools were not checked`,
-      };
-    return { name, ok: false, detail: `${url}: ${messageOf(error)}` };
+        detail: `asks for sign-in (HTTP ${error.status}), so its tools were not checked`,
+      });
+    return report({
+      ok: false,
+      detail: error instanceof McpFetchError ? error.message : "MCP probe failed",
+    });
   }
-  const found = checkMcpToolList(list, { url, serverName: server });
+  const clients = agents.filter((agent): agent is McpClient => supportedClients.has(agent));
+  const found = checkMcpToolList(list, { serverName: server, clients });
   const errors = found.filter((item) => item.severity === "error");
   const warns = found.filter((item) => item.severity === "warn");
   const shown = [...errors, ...warns].map((item) => item.brief);
   const tools = `${list.tools.length} tool${list.tools.length === 1 ? "" : "s"}`;
-  const where = `${url} (${agents.join(", ")})`;
-  if (shown.length === 0) return { name, ok: true, detail: `${where}: ${tools}, no findings` };
-  return {
-    name,
+  if (shown.length === 0) return report({ ok: true, detail: `${tools}, no findings` });
+  return report({
     ok: errors.length === 0,
     ...(errors.length === 0 ? { warn: true } : {}),
-    detail: `${where}: ${tools}; ${shown.join("; ")}`,
-  };
+    detail: `${tools}; ${shown.join("; ")}`,
+  });
 }
 
 /** One check per remote MCP server sync wrote. Empty when it wrote none. */

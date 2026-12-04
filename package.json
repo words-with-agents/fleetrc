@@ -18,7 +18,7 @@
     "sync",
     "tailscale"
   ],
-  "homepage": "https://github.com/words-with-agents/fleetrc#readme",
+  "homepage": "https://fleetrc.loadsheet.dev",
   "bugs": "https://github.com/words-with-agents/fleetrc/issues",
   "license": "MIT",
   "author": "onmax",
