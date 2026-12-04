@@ -1097,6 +1097,110 @@ const ROOT_ONLY_SOURCE_KEYS = {
 } as const;
 
 /**
+ * What the `extends` entries on one path from the root to a manifest leave out: every entry's
+ * `exclude` and `excludeSources` on the path count, and `via` is the root's entry it starts at.
+ */
+interface Through {
+  via: number;
+  exclude: string[];
+  excludeSources: Set<string>;
+}
+
+/** A manifest the root extends, read once, with every path it was reached by. */
+interface Extended {
+  manifest: Manifest;
+  parent: string;
+  paths: (Through & { within: string })[];
+}
+
+/**
+ * Reads a manifest the root extends without the fields only the root may set, with a warning for
+ * each it had: its fleet, and its sources' ROOT_ONLY_SOURCE_KEYS before it parses, then its hooks,
+ * hub and report.
+ */
+function readExtendedManifest(file: string, parent: string, warnings: string[]): Manifest {
+  let ignoredFleet = false;
+  const team = readManifestFile(file, {
+    extended: true,
+    prepare: (raw) => {
+      if (!isRecord(raw)) return;
+      ignoredFleet = raw.fleet !== undefined && (!Array.isArray(raw.fleet) || raw.fleet.length > 0);
+      delete raw.fleet;
+      if (!Array.isArray(raw.sources)) return;
+      for (const [i, source] of raw.sources.entries()) {
+        if (!isRecord(source)) continue;
+        for (const [key, why] of Object.entries(ROOT_ONLY_SOURCE_KEYS)) {
+          if (source[key] === undefined) continue;
+          delete source[key];
+          warnings.push(
+            `extends ${parent}: ignored "${key}" of source "${typeof source.id === "string" ? source.id : `sources[${i}]`}"; ${why}`,
+          );
+        }
+      }
+    },
+  });
+  const ignored = [
+    team.hooks.length > 0 && "hooks",
+    ignoredFleet && "fleet",
+    team.hub && "hub",
+    team.report && "report",
+  ].filter(Boolean);
+  if (ignored.length > 0)
+    warnings.push(
+      `extends ${parent}: ignored ${ignored.join(", ")}; only the root manifest can run commands or name machines`,
+    );
+  return team;
+}
+
+/**
+ * Adds an extended manifest's sources. A manifest reached by several paths gets what any of them
+ * leaves out: a source one path excludes is left out, and a skill's exclusions are those of every
+ * path. A source that names a folder, breaks a team rule or repeats an id is left out with a warning.
+ */
+async function addExtendedSources(
+  { manifest: team, parent, paths: through }: Extended,
+  {
+    sources,
+    ids,
+    tokenOrigins,
+    warnings,
+  }: {
+    sources: Source[];
+    ids: Set<string>;
+    tokenOrigins: ReadonlySet<string | undefined>;
+    warnings: string[];
+  },
+) {
+  for (const source of team.sources) {
+    if (through.some((filter) => filter.excludeSources.has(nameKey(source.id)))) continue;
+    source.via = through[0]!.via;
+    const exclude = through.flatMap((filter) => filter.exclude);
+    if (exclude.length > 0) source.exclude = [...new Set([...(source.exclude ?? []), ...exclude])];
+    if (source.kind === "clone" || source.kind === "local") {
+      warnings.push(
+        `extends ${parent}: ignored source "${source.id}"; only the root manifest can name a folder on this machine (${source.kind === "clone" ? "path" : "local"})`,
+      );
+      continue;
+    }
+    const problem = await teamSourceProblem(source);
+    if (problem) {
+      warnings.push(`extends ${parent}: ignored source "${source.id}"; ${problem}`);
+      continue;
+    }
+    if (ids.has(nameKey(source.id))) {
+      warnings.push(
+        `extends ${parent}: source "${source.id}" is already declared; the first one is used`,
+      );
+      continue;
+    }
+    ids.add(nameKey(source.id));
+    if (source.kind === "npm")
+      source.sendToken = !source.registry || tokenOrigins.has(urlOrigin(source.registry));
+    sources.push(source);
+  }
+}
+
+/**
  * Loads the root manifest and everything it extends. Extended manifests add sources only:
  * their hooks, fleet, hub and report are dropped, so a team manifest cannot run commands
  * on a teammate's machine.
@@ -1126,20 +1230,8 @@ export async function loadManifest(
       source.kind === "npm" && source.registry ? [urlOrigin(source.registry)] : [],
     ),
   ]);
-  /**
-   * What the `extends` entries on one path from the root to a manifest leave out: every entry's
-   * `exclude` and `excludeSources` on the path count, and `via` is the root's entry it starts at.
-   */
-  interface Through {
-    via: number;
-    exclude: string[];
-    excludeSources: Set<string>;
-  }
   /** Each manifest extended, once, with every path it was reached by, in the order first reached. */
-  const extended = new Map<
-    string,
-    { manifest: Manifest; parent: string; paths: (Through & { within: string })[] }
-  >();
+  const extended = new Map<string, Extended>();
   /** Where each `extends` entry led, by manifest, index and boundary; null when it failed. */
   const located = new Map<string, { file: string; root: string } | null>();
   const unreadable = new Set<string>();
@@ -1196,44 +1288,14 @@ export async function loadManifest(
       let known = extended.get(at.file);
       if (!known) {
         let team: Manifest;
-        let ignoredFleet = false;
         try {
-          team = readManifestFile(at.file, {
-            extended: true,
-            prepare: (raw) => {
-              if (!isRecord(raw)) return;
-              ignoredFleet =
-                raw.fleet !== undefined && (!Array.isArray(raw.fleet) || raw.fleet.length > 0);
-              delete raw.fleet;
-              if (!Array.isArray(raw.sources)) return;
-              for (const [i, source] of raw.sources.entries()) {
-                if (!isRecord(source)) continue;
-                for (const [key, why] of Object.entries(ROOT_ONLY_SOURCE_KEYS)) {
-                  if (source[key] === undefined) continue;
-                  delete source[key];
-                  warnings.push(
-                    `extends ${parent}: ignored "${key}" of source "${typeof source.id === "string" ? source.id : `sources[${i}]`}"; ${why}`,
-                  );
-                }
-              }
-            },
-          });
+          team = readExtendedManifest(at.file, parent, warnings);
         } catch (error) {
           warnings.push(`extends ${parent}: ${messageOf(error)}`);
           failures.push({ parent });
           unreadable.add(at.file);
           continue;
         }
-        const ignored = [
-          team.hooks.length > 0 && "hooks",
-          ignoredFleet && "fleet",
-          team.hub && "hub",
-          team.report && "report",
-        ].filter(Boolean);
-        if (ignored.length > 0)
-          warnings.push(
-            `extends ${parent}: ignored ${ignored.join(", ")}; only the root manifest can run commands or name machines`,
-          );
         known = { manifest: team, parent, paths: [] };
         extended.set(at.file, known);
       }
@@ -1246,38 +1308,8 @@ export async function loadManifest(
     }
   };
   await visit(root, undefined, undefined, []);
-  // A manifest reached by several paths gets what any of them leaves out: a source one path
-  // excludes is left out, and a skill's exclusions are those of every path.
-  for (const { manifest: team, parent, paths: through } of extended.values()) {
-    for (const source of team.sources) {
-      if (through.some((filter) => filter.excludeSources.has(nameKey(source.id)))) continue;
-      source.via = through[0]!.via;
-      const exclude = through.flatMap((filter) => filter.exclude);
-      if (exclude.length > 0)
-        source.exclude = [...new Set([...(source.exclude ?? []), ...exclude])];
-      if (source.kind === "clone" || source.kind === "local") {
-        warnings.push(
-          `extends ${parent}: ignored source "${source.id}"; only the root manifest can name a folder on this machine (${source.kind === "clone" ? "path" : "local"})`,
-        );
-        continue;
-      }
-      const problem = await teamSourceProblem(source);
-      if (problem) {
-        warnings.push(`extends ${parent}: ignored source "${source.id}"; ${problem}`);
-        continue;
-      }
-      if (ids.has(nameKey(source.id))) {
-        warnings.push(
-          `extends ${parent}: source "${source.id}" is already declared; the first one is used`,
-        );
-        continue;
-      }
-      ids.add(nameKey(source.id));
-      if (source.kind === "npm")
-        source.sendToken = !source.registry || tokenOrigins.has(urlOrigin(source.registry));
-      sources.push(source);
-    }
-  }
+  for (const team of extended.values())
+    await addExtendedSources(team, { sources, ids, tokenOrigins, warnings });
   const failed = failures
     .filter(({ refusedEntry }) => refusedEntry === undefined || !loadedEntries.has(refusedEntry))
     .map(({ parent }) => parent);
