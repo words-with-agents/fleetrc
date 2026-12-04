@@ -116,6 +116,7 @@ const unxml = (text: string) =>
  * XDG_STATE_HOME under the same user), it names that install's state folder and how to remove it.
  */
 export function foreignTimer(name: string, resource: string): string {
+  // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the key comes from a closed set of this table's own names
   const scheduler = SCHEDULERS[process.platform] ?? "the scheduler";
   let text = "";
   try {
@@ -213,6 +214,7 @@ interface ScheduleError {
 
 /** A scheduler failure, said in fleetrc's terms: the manifest's `timer` fields and its commands. */
 function explain(error: ScheduleError): string {
+  // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the key comes from a closed set of this table's own names
   const scheduler = SCHEDULERS[process.platform] ?? "the scheduler";
   const bug = `fleetrc asked ${scheduler} for a timer it refused, which is a bug in fleetrc; please report it at https://github.com/words-with-agents/fleetrc/issues`;
   if (osScheduleErrors.SCHEDULE_OS_COMMAND_FAILED.is(error)) {

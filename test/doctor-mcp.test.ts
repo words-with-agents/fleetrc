@@ -34,6 +34,11 @@ const server = createServer((req, res) => {
     res.writeHead(405, { allow: "GET" }).end();
     return;
   }
+  if (req.url === "/sse-401" || req.url === "/sse-403") {
+    const status = req.url === "/sse-401" ? 401 : 403;
+    res.writeHead(req.method === "GET" ? status : 405).end();
+    return;
+  }
   if (req.url === "/wrong-path") {
     res.writeHead(req.method === "GET" ? 200 : 405, { "content-type": "text/event-stream" });
     res.end("event: message\ndata: Not an MCP endpoint\n\n");
@@ -172,6 +177,19 @@ describe("doctor --mcp", () => {
       "GET /sse",
     ]);
     expect(hits).not.toContain("GET /mcp");
+  });
+
+  it.each([401, 403])("warns on HTTP %i from the Cursor SSE fallback", async (status) => {
+    const path = `/sse-${status}`;
+    const m = await setup(["cursor"], { locked: { type: "sse", url: `${base}${path}` } });
+    hits.length = 0;
+    const check = (await checks(m, "--mcp")).find((item) => item.name === "mcp locked");
+    expect(check).toMatchObject({
+      ok: true,
+      warn: true,
+      detail: expect.stringContaining(`asks for sign-in (HTTP ${status})`),
+    });
+    expect(hits).toEqual([`POST ${path}`, `GET ${path}`]);
   });
 
   it.each([

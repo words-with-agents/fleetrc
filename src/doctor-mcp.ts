@@ -98,9 +98,9 @@ async function startsWithSseEndpoint(body: ReadableStream<Uint8Array>): Promise<
 }
 
 /** Recognize the legacy handshake without sending anything to the advertised session URL. */
-async function isLegacySse(url: string): Promise<boolean> {
+async function probeLegacySse(url: string): Promise<"legacy" | 401 | 403 | undefined> {
   const endpoint = parseMcpEndpoint(url);
-  if (!endpoint) return false;
+  if (!endpoint) return;
   try {
     const response = await fetch(endpoint, {
       headers: { accept: "text/event-stream" },
@@ -109,13 +109,12 @@ async function isLegacySse(url: string): Promise<boolean> {
     });
     const mime = response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
     if (response.ok && mime === "text/event-stream" && response.body) {
-      return await startsWithSseEndpoint(response.body);
+      return (await startsWithSseEndpoint(response.body)) ? "legacy" : undefined;
     }
     await response.body?.cancel();
-    return false;
+    if (response.status === 401 || response.status === 403) return response.status;
   } catch {
     // An inconclusive handshake must not hide the original Streamable HTTP failure.
-    return false;
   }
 }
 
@@ -149,18 +148,22 @@ async function checkRemote({ server, url, agents, sseAgents }: Remote): Promise<
       }),
     });
   } catch (error) {
+    let status = error instanceof McpFetchError ? error.status : undefined;
     if (
       error instanceof McpFetchError &&
-      (initialStatus === 400 || initialStatus === 404 || initialStatus === 405) &&
-      (await isLegacySse(url))
-    )
-      return report({ ok: true, skipped: true, detail: "legacy SSE (cursor) not checked" });
+      (initialStatus === 400 || initialStatus === 404 || initialStatus === 405)
+    ) {
+      const fallback = await probeLegacySse(url);
+      if (fallback === "legacy")
+        return report({ ok: true, skipped: true, detail: "legacy SSE (cursor) not checked" });
+      status = fallback ?? status;
+    }
     // The config's headers are references this does not resolve, so a sign-in wall is not a fault.
-    if (error instanceof McpFetchError && (error.status === 401 || error.status === 403))
+    if (status === 401 || status === 403)
       return report({
         ok: true,
         warn: true,
-        detail: `asks for sign-in (HTTP ${error.status}), so its tools were not checked`,
+        detail: `asks for sign-in (HTTP ${status}), so its tools were not checked`,
       });
     return report({
       ok: false,
