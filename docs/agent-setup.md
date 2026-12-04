@@ -10,14 +10,14 @@ You are setting up fleetrc on the machines your user picks. Learn the primitives
 - **Extends**: a team manifest whose sources are inherited. It can't run commands on the machine.
 - **Agents**: every installed agent, or a list of ids. `fleetrc agents` prints each agent's folders ([`agents.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/agents.ts)).
 - **Controller and fleet**: you run on the controller. `fleet` lists SSH hosts and Tailscale `tag:<name>` peers; `fleetrc fleet init <host>` runs `init` on each over SSH and adds it to `fleet` ([`fleet.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/fleet.ts)).
-- **Sync**: `init` installs session-start hooks in Claude Code and Codex. Machines with no agent use `--timer` instead.
-- **Preview**: `fleetrc init <repo> --dry-run --json` reports what that machine would gain, replace and migrate (`sync.skills`, `sync.files`, `sync.entries`, `sync.previewLimitations`). See [`init/plan.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/init/plan.ts).
+- **Sync**: `init` can install session-start hooks in Claude Code and Codex. For automatic sync on a machine without an active fleetrc session hook, use `--timer`.
+- **Preview**: `fleetrc init <repo> --dry-run --json` reports what that machine would gain, replace and migrate (`sync.skills`, `sync.files`, `sync.entries`, `sync.previewLimitations`). See [`init/plan.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/init/plan.ts) and [`report-format.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/report-format.ts).
 
 ## Questions for the user
 
 First look at the controller: installed agents, their skills, user-level instruction files, subagents, commands and MCP servers, the machines in `~/.ssh/config` and `tailscale status`, and (with `gh`) the user's repositories that hold skills or agent config. Then ask, in one message:
 
-1. **Machines.** Which hosts or Tailscale tags sync? Which have no agent and need the timer?
+1. **Machines.** Which hosts or Tailscale tags sync? Which need the timer because they won't have an active fleetrc session hook?
 2. **Repository.** Which repository holds the manifest: an existing one or a new private one? Where does its working clone live?
 3. **Own items.** Which current skills, instruction files, subagents, commands and MCP servers go in? Once you can reach the other machines, show what they have that the controller lacks and ask again.
 4. **Outside skills.** Which GitHub repos, npm packages or skill indexes to add, all of their skills or only some? Should updates wait for review?

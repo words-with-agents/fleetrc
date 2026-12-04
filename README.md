@@ -10,11 +10,9 @@
 [![CI](https://comark-ui.onmax.me/badge.svg?source=github-actions&repository=words-with-agents%2Ffleetrc&workflow=ci.yml&icon=github)](https://github.com/words-with-agents/fleetrc/actions/workflows/ci.yml)
 [![license: MIT](https://comark-ui.onmax.me/badge.svg?label=license&value=MIT)](./LICENSE)
 
-[![docs](https://comark-ui.onmax.me/badge.svg?label=docs&value=fleetrc.loadsheet.dev)](https://fleetrc.loadsheet.dev)
+One config for your agent skills across Claude Code, Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot, synced by Claude Code or Codex session hooks or by a timer. It also syncs user-level instruction files, subagents, commands, MCP servers and agent hooks.
 
-One config for your agent skills across Claude Code, Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot, synced on every machine when an agent session starts. It also syncs user-level instruction files, subagents, commands, MCP servers and agent hooks.
-
-[Docs](https://fleetrc.loadsheet.dev) · [Installation](https://fleetrc.loadsheet.dev/guide/installation) · [Manifest](https://fleetrc.loadsheet.dev/guide/manifest) · [Hooks and MCP](https://fleetrc.loadsheet.dev/guide/hooks-and-mcp) · [Fleet](https://fleetrc.loadsheet.dev/guide/fleet) · [CLI](https://fleetrc.loadsheet.dev/reference/cli) · [npm](https://www.npmjs.com/package/fleetrc)
+[Installation](#install) · [Manifest](#the-manifest) · [Hooks and MCP](./docs/content/guide/hooks-and-mcp.md) · [Fleet](./docs/content/guide/fleet.md) · [CLI reference](./docs/content/reference/cli.md) · [Schema reference](./docs/content/reference/schema.md) · [npm](https://www.npmjs.com/package/fleetrc)
 
 ## Set up with your agent
 
@@ -57,9 +55,9 @@ Your config is `.fleetrc/manifest.json` in a git repository, usually the one tha
 ```
 
 - **One copy per skill.** fleetrc fetches `git`, `npm`, `index` and `local` sources and links each skill into every installed agent's folder. The first source with a skill name wins.
-- **Safe edits.** A skill you edit locally holds upstream changes until you run `diff` and `merge`. `"update": "review"` holds a source's changes until `fleetrc update`.
+- **Safe edits.** A skill you edit locally holds upstream changes until you run `diff` and `merge`. `"update": "review"` holds later changes until `fleetrc update`. The first successful fetch can link skills immediately, so inspect third-party sources before adding them.
 - **Team configs.** `extends` inherits a team's sources but never its commands, machines or local folders.
-- **Every machine.** `fleetrc fleet init <host>` sets up an SSH host or Tailscale peer, and `fleetrc fleet sync` syncs them all. Servers without an agent sync on a timer.
+- **Every machine.** `fleetrc fleet init <host>` sets up an SSH host or Tailscale peer, and `fleetrc fleet sync` syncs them all. Use the timer for automatic sync on machines without an active fleetrc session hook in Claude Code or Codex.
 
 ## Upgrading from skillfleet
 

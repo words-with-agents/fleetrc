@@ -59,7 +59,7 @@ if (copiesLog) process.on("exit", () => appendFileSync(copiesLog, `${copiedFiles
 const locked = (command: string, work: () => Promise<number>) =>
   dryRun ? work() : withSyncLock(places(), command, work);
 
-export async function adopt() {
+async function adopt() {
   const spec = manifestSpec(places(), values.manifest, cliName());
   const path = resolve(one("path"));
   const result = await adoptSkill(places(), await loadManifest(spec, { offline: true }), path, {
@@ -74,7 +74,7 @@ export async function adopt() {
   return syncAfter({ ...result, dryRun });
 }
 
-export async function fork() {
+async function fork() {
   const spec = manifestSpec(places(), values.manifest, cliName());
   const typed = one("skill");
   const loaded = await loadManifest(spec, { offline: true });
@@ -100,7 +100,7 @@ export async function fork() {
   return syncAfter(details);
 }
 
-export async function merge() {
+async function merge() {
   const spec = manifestSpec(places(), values.manifest, cliName());
   const typed = one("skill");
   const loaded = await loadManifest(spec, { offline: true });

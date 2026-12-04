@@ -1,6 +1,6 @@
 ---
 title: fleetrc
-description: One manifest in git for your agent skills, instruction files, MCP servers and hooks, synced on every machine when an agent session starts.
+description: One manifest in git for your agent skills, instruction files, MCP servers and hooks, synced by session hooks or a timer.
 layout: home
 seo.title: fleetrc · The same agent skills on every machine
 ---
@@ -8,7 +8,7 @@ seo.title: fleetrc · The same agent skills on every machine
 ::fleetrc-hero
 # The same agent skills on every machine
 
-One manifest in git lists your skills, instruction files, MCP servers and hooks. fleetrc links them into every agent and syncs them when a session starts.
+One manifest in git lists your skills, instruction files, MCP servers and hooks. fleetrc links them into every supported agent and syncs them through Claude Code or Codex session hooks, or on a timer.
 
 #agents
 ```text
@@ -57,6 +57,6 @@ SSH hosts and Tailscale tags
 
 ## When it syncs
 
-- `init` installs session-start hooks in Claude Code and Codex. A session starts a background sync when none ran in the last 15 minutes.
-- A server with no agent uses the [timer](/guide/timer): systemd, launchd or Task Scheduler.
+- An active fleetrc session hook in Claude Code or Codex starts a background sync when none was tried in the last 15 minutes and none is running.
+- For automatic sync on any machine without an active fleetrc session hook, use the [timer](/guide/timer): systemd, launchd or Task Scheduler.
 - `fleetrc fleet sync` syncs every machine in `fleet` from the one you're on.

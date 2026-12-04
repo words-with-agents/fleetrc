@@ -42,7 +42,7 @@ fleetrc installs no prompt hook. An old `UserPromptSubmit` entry (`fleetrc hook 
 > [!NOTE]
 > Codex runs a new hook only after you approve it. Open `/hooks` in Codex once per machine and approve fleetrc's hook. Codex records approval with a hash of each hook, so fleetrc rewrites its own entry in place and leaves a no-op where it removes one that other hooks follow.
 
-On a machine with no agent, such as a server, use the [timer](/guide/timer) instead.
+On a machine without an active fleetrc session hook in Claude Code or Codex, use the [timer](/guide/timer) for automatic sync.
 
 ## MCP servers
 

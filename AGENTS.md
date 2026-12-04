@@ -39,6 +39,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 | Fleet (`fleet.ts`)                        | `pnpm build && pnpm test test/fleet.test.ts test/fleet-run.test.ts`       |
 | `package.json` exports, files or bundling | `pnpm build` (runs publint), then `pnpm test test/pack.test.ts`           |
 | Docs site (`docs/`)                       | `pnpm --filter fleetrc-docs build`, then `check:doctor`                   |
+| Unused files, exports or dependencies     | `pnpm knip`                                                               |
 | Before a PR                               | `pnpm ready`                                                              |
 
 ## Conventions

@@ -93,7 +93,7 @@ Without `skills`, fleetrc finds skills the way the `skills` package does. An `in
 
 ### Review updates
 
-Set `"update": "review"` on a source you want to read before it changes. A sync still fetches it, but it applies nothing:
+Set `"update": "review"` to hold later changes for review. The first successful fetch can link skills immediately, so inspect third-party sources before adding them. Later syncs fetch the source and report held changes without applying them:
 
 ```txt
 review ag-grid: updates for <skill>; see `fleetrc diff <skill>`, apply with `fleetrc update ag-grid`

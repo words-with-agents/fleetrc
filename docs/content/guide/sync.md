@@ -79,7 +79,7 @@ Resolve the markers by hand and run `merge` again. Until then the skill stays he
 
 ## Review updates
 
-Set `"update": "review"` on a source to read changes before they land. A sync still fetches it and applies nothing:
+Set `"update": "review"` to hold later changes for review. The first successful fetch can link skills immediately, so inspect third-party sources before adding them. Later syncs fetch the source and report held changes without applying them:
 
 ```txt
   review ag-grid: updates for ag-grid; see `fleetrc diff <skill>`, apply with `fleetrc update ag-grid`

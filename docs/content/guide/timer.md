@@ -5,7 +5,7 @@ navigation.order: 7
 icon: i-lucide-timer
 ---
 
-The timer runs `fleetrc sync` on a schedule, with no agent involved. Use it on a machine where no agent runs, such as a server. Everywhere else, [session hooks](/guide/hooks-and-mcp#session-hooks) start the syncs.
+The timer runs `fleetrc sync` on a schedule, with no agent involved. Use it for automatic sync on any machine without an active fleetrc [session hook](/guide/hooks-and-mcp#session-hooks) in Claude Code or Codex, including servers and machines that run only other agents.
 
 ```sh
 fleetrc timer install

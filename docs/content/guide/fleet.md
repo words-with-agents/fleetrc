@@ -28,7 +28,7 @@ Only your own manifest names machines. The `fleet` of an `extends` manifest is i
 | `fleet sync [host...]` | Runs a sync on each host. |
 | `fleet status [host...]` | Shows each host's last run. |
 | `fleet upgrade [host...]` | Installs this version of fleetrc on each host, then syncs. |
-| `fleet run [host...] -- <command>` | Runs a command here and on each host. |
+| `fleet run [host...] -- <command>` | Runs a command on the named targets, or here and across the fleet if no hosts are named. |
 
 Without hosts, `sync`, `status` and `upgrade` use the whole `fleet`. Naming hosts narrows the run to them. All commands take `--json`. `init`, `add` and `sync` take `--dry-run`.
 
@@ -61,7 +61,7 @@ web1.tail1234.ts.net (tag:servers): last run 12m ago, 38 skills
 gone.example: unreachable (no answer within 30 s); last run 5h ago, 38 skills; behind: last run 5h ago
 ```
 
-An unreachable host shows its last run from the controller's cache. A host is behind when its last run is over two hours old, a source sits at another commit than on the freshest host, or it holds updates for review. The command exits `1` when a host is unreachable or reports an error.
+An unreachable host shows its last run from the controller's cache. A host is behind when its last run is over two hours old, a source sits at another commit than on the freshest host, or it holds updates for review. The command exits `1` if it cannot retrieve a host's status. A failed previous sync is shown as `with errors` but does not by itself make `fleet status` exit nonzero.
 
 ## Run a command
 
@@ -75,6 +75,8 @@ vps2: v22.12.0
 ```
 
 Each line is printed after its host, and stderr goes to stderr with the same prefix. A host that is unreachable, times out or exits nonzero is reported, and `fleet run` exits `1`. With `--json` it prints an array of `host`, `reachable`, `exitCode`, `stdout` and `error`.
+
+With explicit hosts, the command runs only on those targets. A named Tailscale tag includes the controller if it matches the tag.
 
 ## Timeout
 

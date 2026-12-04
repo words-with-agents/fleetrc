@@ -51,7 +51,7 @@ These flags belong to one or a few commands:
 
 | Flag | Commands | Meaning |
 | --- | --- | --- |
-| `--timer` | `init`, `fleet init` | Install the timer too, for a machine where no agent runs. |
+| `--timer` | `init`, `fleet init` | Install the timer too, for automatic sync without a fleetrc session hook. |
 | `--no-hooks` | `init`, `fleet init` | Do not install the session hooks. |
 | `--force` | `init`, `fleet init` | Go ahead even when skill names would be lost. |
 | `--timeout <s>` | `fleet` | Seconds to wait for each host. Default 30, or 120 for `fleet init`. |
@@ -59,7 +59,7 @@ These flags belong to one or a few commands:
 | `--skills <glob>` | `add` | Skill folders inside the source, such as `skills/*`. |
 | `--include <name>` | `add` | Only this skill. Repeat for more. |
 | `--exclude <name>` | `add` | Never this skill. Repeat for more. |
-| `--review` | `add` | Hold the source's updates for review: sets `"update": "review"`. |
+| `--review` | `add` | Hold later updates for review: sets `"update": "review"`. The first successful fetch can still link skills. |
 
 `diff` takes `--manifest` only. `status` and `list` take `--json` only.
 
@@ -197,9 +197,9 @@ Each command edits the manifest and then syncs. A manifest fetched from a reposi
 | `fleet upgrade [host...]` | Install this version on each host with `npx`. |
 | `fleet init <host...>` | Run `init` on each new host with this machine's manifest, then add it to `fleet`. The manifest must be in a repository. |
 | `fleet add [host...]` | Add hosts to the manifest. With none, suggest machines and tags on your tailnet. |
-| `fleet run [host...] -- <command>` | Run the command here and on each host, and print each host's output after its name. |
+| `fleet run [host...] -- <command>` | Run the command on the named targets, or here and across the fleet if no hosts are named. Prefix output with the host's name. |
 
-`fleet init` passes `--copy`, `--no-copy`, `--timer`, `--no-hooks`, and `--force` to each host. `fleet status`, `upgrade`, and `run` reject `--dry-run`. All actions but `add` exit `1` when a host is unreachable or fails. See [Fleet](/guide/fleet).
+`fleet init` passes `--copy`, `--no-copy`, `--timer`, `--no-hooks`, and `--force` to each host. `fleet status`, `upgrade`, and `run` reject `--dry-run`. All actions but `add` exit `1` when a host is unreachable or the requested action fails. A failed previous sync is shown as `with errors` but does not by itself make `fleet status` exit nonzero. When `fleet run` names a Tailscale tag, it includes the controller if it matches the tag. See [Fleet](/guide/fleet).
 
 ## hook and self-install
 
