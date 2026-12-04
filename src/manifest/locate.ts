@@ -78,7 +78,7 @@ export function webPage(spec: string): WebPage | undefined {
   const [, repo, kind, ref, path] = page.map((part) => part && decoded(part));
   return {
     repo: repo!.replace(/^http:/, "https:").replace("://www.", "://"),
-    ...(kind ? { kind: kind as "blob" | "tree", ref } : {}),
+    ...(kind === "blob" || kind === "tree" ? { kind, ref } : {}),
     ...(path ? { path } : {}),
   };
 }
