@@ -131,7 +131,6 @@ function manifestHost(
           signal,
         });
     },
-    legacyVersionKey: where.program,
     command: cliName(),
     version,
   };

@@ -307,7 +307,6 @@ describe("fleet", () => {
     });
     const synced = await m.run("sync", "--json");
     expect(synced.code, synced.stderr).toBe(0);
-    expect(JSON.parse(synced.stdout).fleetrc).toBeTypeOf("string");
     expect(JSON.parse(readFileSync(join(m.stateDir, "hosts.json"), "utf8"))).toMatchObject({
       version: 1,
       hosts: ["box", "laptop"],
