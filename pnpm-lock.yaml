@@ -182,8 +182,8 @@ importers:
         specifier: 1.0.16
         version: 1.0.16
       fleethosts:
-        specifier: https://pkg.pr.new/words-with-agents/fleethosts@73b9e77
-        version: https://pkg.pr.new/words-with-agents/fleethosts@73b9e77
+        specifier: ^0.1.0
+        version: 0.1.0
       jsonc-parser:
         specifier: 3.3.1
         version: 3.3.1
@@ -191,8 +191,8 @@ importers:
         specifier: ^0.3.25
         version: 0.3.25
       skillrc:
-        specifier: https://pkg.pr.new/words-with-agents/skillrc@e532a23
-        version: https://pkg.pr.new/words-with-agents/skillrc@e532a23
+        specifier: ^0.1.0
+        version: 0.1.0
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
@@ -1217,9 +1217,8 @@ packages:
   flatted@3.4.4:
     resolution: {integrity: sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==}
 
-  fleethosts@https://pkg.pr.new/words-with-agents/fleethosts@73b9e77:
-    resolution: {integrity: sha512-9P6rbjblsYOJSVOn+yqVXd1r02qq3AHbnhGq5Wz2wmrzTU9/5jG3/1w7+md47Q5jRGVwhb87DGUwfN+iYV698w==, tarball: https://pkg.pr.new/words-with-agents/fleethosts@73b9e77}
-    version: 0.0.0
+  fleethosts@0.1.0:
+    resolution: {integrity: sha512-spjlCBm4Ac2gRm1tVrIrU/cAB0KbNxkfddOUyPEPwEnlnSJz6krWKnMnR1heJxq4OOc7LElz6IFYIg1dKku9fA==}
     engines: {node: '>=22.20.0'}
 
   fsevents@2.3.3:
@@ -1433,9 +1432,8 @@ packages:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
 
-  skillrc@https://pkg.pr.new/words-with-agents/skillrc@e532a23:
-    resolution: {integrity: sha512-J3ny8yT1LN83eyps1msjKXN5JpIFr2tir+tgNoJbEw3qjBrWyhdqLdmpt07THGq8mM7LDOAUMXZO1NqwuSCcQw==, tarball: https://pkg.pr.new/words-with-agents/skillrc@e532a23}
-    version: 0.0.0
+  skillrc@0.1.0:
+    resolution: {integrity: sha512-fGDq/VCImw6PlAQgWfO9v5EdMproTAcKgkPC9ERmwzTtqTGWXlL7hHtdBKXLowaIl0cNjCMcNkjq01oWYEbliw==}
     engines: {node: '>=22.20.0'}
 
   skills@1.9.0:
@@ -2261,7 +2259,7 @@ snapshots:
 
   flatted@3.4.4: {}
 
-  fleethosts@https://pkg.pr.new/words-with-agents/fleethosts@73b9e77: {}
+  fleethosts@0.1.0: {}
 
   fsevents@2.3.3:
     optional: true
@@ -2447,9 +2445,9 @@ snapshots:
       mrmime: 2.0.1
       totalist: 3.0.1
 
-  skillrc@https://pkg.pr.new/words-with-agents/skillrc@e532a23:
+  skillrc@0.1.0:
     dependencies:
-      fleethosts: https://pkg.pr.new/words-with-agents/fleethosts@73b9e77
+      fleethosts: 0.1.0
       jsonc-parser: 3.3.1
       skills: 1.9.0
       smol-toml: 1.9.1
