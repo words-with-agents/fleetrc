@@ -174,7 +174,9 @@ export function findOnPath(command: string): string | undefined {
       const file = join(dir, name);
       try {
         if (statSync(file).isFile() && isExecutable(file)) return file;
-      } catch {}
+      } catch {
+        // No such file in this folder: try the next one.
+      }
     }
   return undefined;
 }
@@ -350,16 +352,20 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   let current: string | undefined;
   try {
     current = readFileSync(entry, "utf8");
-  } catch {}
+  } catch {
+    // No launcher entry yet: the stub below writes the first one.
+  }
   if (current !== stub) {
     const temp = join(app, `.cli.mjs.${process.pid}.tmp`);
     writeFileSync(temp, stub);
     renameOver(temp, entry);
     // Node's compile cache (entry.ts) holds the build this one replaced, which no run reads now. A
-    // run still writing to it may keep it from going; the next install tries again.
+    // run may still be writing to it.
     try {
       rmSync(join(app, "compile"), { recursive: true, force: true });
-    } catch {}
+    } catch {
+      // A run still writing to it may keep it from going; the next install tries again.
+    }
   }
   retireBuilds(app, id);
   const bin = paths.bin();

@@ -533,7 +533,9 @@ export function writeConfig(change: Partial<Config> & { manifest: string }) {
   let config: Config | undefined;
   try {
     config = readConfig();
-  } catch {}
+  } catch {
+    // A config.json that does not read is written anew from `change`.
+  }
   writeJson(paths.config(), { ...config, ...change });
 }
 

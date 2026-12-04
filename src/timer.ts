@@ -88,7 +88,9 @@ export function timeZoneProblem(timeZone: string): string | undefined {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone });
     known = timeZone.includes("/") || SLASHLESS_ZONES.has(timeZone);
-  } catch {}
+  } catch {
+    // Intl throws a RangeError on a zone it does not know, which leaves known false.
+  }
   return known
     ? undefined
     : `"${timeZone}" is not an IANA time zone; use one such as "Europe/Madrid" or "UTC", or "local" for the machine's zone`;
@@ -117,7 +119,9 @@ export function foreignTimer(name: string, resource: string): string {
   let text = "";
   try {
     if (isAbsolute(resource)) text = readFileSync(resource, "utf8");
-  } catch {}
+  } catch {
+    // A resource that does not read names no install; the text below says so.
+  }
   // The timer runs <node> <state>/app/cli.mjs sync; systemd doubles "%", a plist escapes XML.
   const plain = unxml(text).replace(/%%/g, "%");
   // An argument in a plist <string> or a quoted ExecStart one may have spaces; a bare one has none.

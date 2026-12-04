@@ -114,7 +114,9 @@ function sessionOf(input: string): string {
   try {
     const parsed: unknown = JSON.parse(input);
     if (isRecord(parsed) && typeof parsed.session_id === "string") return parsed.session_id;
-  } catch {}
+  } catch {
+    // Input that is not JSON names no session.
+  }
   return "unknown";
 }
 
@@ -169,7 +171,9 @@ function pruneRecords(now: Date) {
     const file = join(paths.sessions(), name);
     try {
       if (now.getTime() - statSync(file).mtimeMs > WEEK_MS) rmSync(file, { force: true });
-    } catch {}
+    } catch {
+      // Another hook pruned it first; cleanup only.
+    }
   }
 }
 

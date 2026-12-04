@@ -124,7 +124,9 @@ function markRan(agent: HookAgent) {
   const file = paths.hookRan(agent);
   try {
     if (Date.now() - statSync(file).mtimeMs < 60 * 60_000) return;
-  } catch {}
+  } catch {
+    // No mark yet, or one that does not read: write it.
+  }
   mkdirSync(stateDir(), { recursive: true });
   writeFileSync(file, String(Date.now()));
 }
@@ -175,11 +177,15 @@ export async function runHook(agent: HookAgent, promptOnly = false) {
     let input = "";
     try {
       input = readFileSync(0, "utf8");
-    } catch {}
+    } catch {
+      // An agent may run the hook with stdin closed: no input.
+    }
     let parsed: unknown;
     try {
       parsed = JSON.parse(input);
-    } catch {}
+    } catch {
+      // Input that is not JSON names no event, as with no input.
+    }
     const name = promptOnly
       ? "UserPromptSubmit"
       : isRecord(parsed)
@@ -224,13 +230,19 @@ export async function runHook(agent: HookAgent, promptOnly = false) {
       try {
         const { sessionStarted } = await import("./sessions.ts");
         sessionStarted(input);
-      } catch {}
+      } catch {
+        // The session record is for doctor only; the sync below still runs.
+      }
     try {
       markRan(agent);
-    } catch {}
+    } catch {
+      // The mark is for doctor only; the sync below still runs.
+    }
     try {
       await syncIfStale(`${agent} ${name ?? "a session hook"}`);
-    } catch {}
+    } catch {
+      // A hook never fails the agent's session; the sync's own log keeps its errors.
+    }
   } catch {
     // The agent shows a hook's failure to the user, and the hook is the agent's, not fleetrc's.
   } finally {

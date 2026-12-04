@@ -234,7 +234,9 @@ export async function unpublished(
       signal: AbortSignal.timeout(15_000),
     });
     if (response.status === 404) return `fleetrc ${version} is not on ${registry}; ${fix}`;
-  } catch {}
+  } catch {
+    // The registry did not answer, which is no sign that the version is missing.
+  }
   return undefined;
 }
 
