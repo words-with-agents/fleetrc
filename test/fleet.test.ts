@@ -180,7 +180,11 @@ describe("fleet", () => {
       error?: string;
       behind: string[];
     }[];
-    expect(hosts[0]).toMatchObject({ host: "localhost", reachable: true, lastRun: { skills: 1 } });
+    expect(hosts[0]).toMatchObject({
+      host: "localhost",
+      reachable: true,
+      lastRun: { skills: 1, fleetrc: version },
+    });
     const gone = await m.runWith(
       { env },
       "fleet",
@@ -213,9 +217,11 @@ describe("fleet", () => {
     vendor.commit({ "skills/second/SKILL.md": "---\nname: second\ndescription: Second\n---\n" });
     const synced = await m.runWith({ env }, "fleet", "sync", "localhost", "--json");
     expect(synced.code, synced.stdout + synced.stderr).toBe(0);
-    expect(
-      (JSON.parse(synced.stdout) as { lastRun: { skills: number } }[])[0]!.lastRun.skills,
-    ).toBe(2);
+    const [syncedHost] = JSON.parse(synced.stdout) as {
+      lastRun: { skills: number; fleetrc: string };
+    }[];
+    expect(syncedHost!.lastRun.skills).toBe(2);
+    expect(syncedHost!.lastRun.fleetrc).toBe(version);
   });
 
   it("fleet add records only the hosts named", async () => {

@@ -85,7 +85,7 @@ With `--json`, a command prints one document on stdout and its messages on stder
 
 | Command | The document |
 | --- | --- |
-| `sync`, `update` | The sync report, with a `fleetrc` field for the version. See [Syncing](../guide/sync.md#report). |
+| `sync`, `update` | The sync report, with the version in `program.version`. See [Syncing](../guide/sync.md#report). |
 | `init` | `{ plan, applied, sync, installed, hooks?, timer? }`. With `--dry-run`, the plan with `launcher`, `hooks`, and `timer`. |
 | `status` | `manifest`, `lastRun`, `lastChange`, `files`, `entries`, `forks`, `staleSessions`, `trigger`, `timer`, and `timerSchedule` when the schedule drifted. |
 | `list` | `version`, `lastChange`, `skills`, `files`, and `entries`. |

@@ -119,6 +119,8 @@ Every sync except a dry run writes `last-run.json` and prints the same report as
 
 If either fails, the sync still succeeds. The report gains a warning, such as `report.run exited with 1`, and `last-run.json` is written again with it.
 
+The report gives the fleetrc version as `.program.version`. Reports before this release had it under a `fleetrc` key, which no report carries any more: not `--json`, `last-run.json`, `init --json`, the hook's stdin, `report.run` or `hub`. `fleet status` and `fleet sync` read `.program.version` from a host's report and fall back to `fleetrc` for hosts that have not upgraded.
+
 ## When a sync fails
 
 A source that fails to fetch keeps its last good copy. The report warns `kept the last good copy` and records the failure in `errors`. A manifest in `extends` that does not load keeps the skills it gave last time.

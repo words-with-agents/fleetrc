@@ -16,7 +16,7 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import type { FleetrcReport } from "../src/report-format.ts";
+import type { Report } from "skillrc/sync";
 import {
   type Machine,
   isLink,
@@ -382,11 +382,11 @@ describe("agents", () => {
   it("finishes removing a former Grok copy that a stopped sync left moved aside", async () => {
     const { m, former } = await stoppedMidRemoval();
 
-    const preview = await m.json<FleetrcReport>("sync", "--no-copy", "--dry-run");
+    const preview = await m.json<Report>("sync", "--no-copy", "--dry-run");
     expect(preview.ok, preview.errors.join("\n")).toBe(true);
     expect(existsSync(join(former, ".pruning-Ab12Cd", "copy", "SKILL.md"))).toBe(true);
 
-    const report = await m.json<FleetrcReport>("sync", "--no-copy");
+    const report = await m.json<Report>("sync", "--no-copy");
     expect(report.ok, report.errors.join("\n")).toBe(true);
     expect(readdirSync(former)).toEqual([]);
   });
@@ -405,23 +405,23 @@ describe("agents", () => {
 
         const actual = await m.run("sync", "--no-copy", "--json");
         expect(actual.code).toBe(1);
-        const cleanup: FleetrcReport = JSON.parse(actual.stdout);
+        const cleanup: Report = JSON.parse(actual.stdout);
         expect(cleanup.errors.join("\n")).toContain(".fleetrc-manifest.json");
         expect(existsSync(staged)).toBe(false);
         expect(readFileSync(record, "utf8")).toBe(before);
 
         expect(preview.code, preview.stdout + preview.stderr).toBe(actual.code);
-        const planned: FleetrcReport = JSON.parse(preview.stdout);
+        const planned: Report = JSON.parse(preview.stdout);
         expect(planned.errors.join("\n")).toContain(".fleetrc-manifest.json");
 
-        const retry = await m.json<FleetrcReport>("sync", "--no-copy", "--dry-run");
+        const retry = await m.json<Report>("sync", "--no-copy", "--dry-run");
         expect(retry.ok).toBe(false);
         expect(retry.errors.join("\n")).toContain(".fleetrc-manifest.json");
         expect(readFileSync(record, "utf8")).toBe(before);
       } finally {
         chmodSync(former, 0o755);
       }
-      const recovered = await m.json<FleetrcReport>("sync", "--no-copy");
+      const recovered = await m.json<Report>("sync", "--no-copy");
       expect(recovered.ok, recovered.errors.join("\n")).toBe(true);
       expect(existsSync(record)).toBe(false);
     },
@@ -431,7 +431,7 @@ describe("agents", () => {
     const { m, former } = await stoppedMidRemoval();
     writeFiles(join(former, ".pruning-Ab12Cd", "copy"), { "mine.txt": "mine" });
 
-    const report = await m.json<FleetrcReport>("sync", "--no-copy");
+    const report = await m.json<Report>("sync", "--no-copy");
     expect(report.ok, report.errors.join("\n")).toBe(true);
     expect(JSON.stringify(report)).toContain("changed since");
     expect(readdirSync(former)).toEqual(["note"]);

@@ -110,6 +110,7 @@ export const agentsWith = (kind: FileKind): string[] =>
 /**
  * Where `agent` reads `kind`: the instruction file, or the subagents or commands folder. Undefined
  * when the agent has none.
+ * @internal Exported for the tests.
  */
 export function kindPath(agent: string, kind: FileKind): string | undefined {
   const cell = Object.hasOwn(AGENT_KINDS, agent) ? AGENT_KINDS[agent]! : undefined;

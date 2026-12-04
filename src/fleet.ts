@@ -10,7 +10,7 @@ import {
 } from "fleethosts";
 import { dict, isRecord, readJsonOrNothing, writeJson } from "skillrc/io";
 import { paths, places } from "./paths.ts";
-import type { FleetrcReport } from "./report-format.ts";
+import type { Report } from "skillrc/sync";
 import { shQuote } from "./sh.ts";
 
 export type FleetAction = "status" | "sync" | "upgrade" | "init";
@@ -32,7 +32,9 @@ export interface HostResult {
   /** False when fleetrc could not try the host: ssh is not installed, or the name is not one ssh takes. */
   checked: boolean;
   /** The host's last run, fresh or from the local cache when unreachable. */
-  lastRun?: Pick<FleetrcReport, "finishedAt" | "ok" | "fleetrc" | "host"> & {
+  lastRun?: Pick<Report, "finishedAt" | "ok" | "host"> & {
+    /** The version the host runs: `program.version` of its report, or the `fleetrc` key of an older host's. */
+    fleetrc: string;
     skills: number;
     held: string[];
     errors: string[];
@@ -170,6 +172,7 @@ export const commandLine = (args: readonly string[]) =>
 /**
  * The POSIX sh script each action runs on a host. A dry run asks the host's sync for one too.
  * `init` needs `setup`.
+ * @internal Exported for the tests.
  */
 export function remoteScript(
   action: FleetAction,
@@ -280,11 +283,17 @@ function summarize(raw: unknown): HostResult["lastRun"] {
       for (const [id, status] of Object.entries(raw.sourceStatuses))
         if (typeof status === "string") sourceStatuses[id] = status;
   }
+  const version =
+    isRecord(raw.program) && typeof raw.program.version === "string"
+      ? raw.program.version
+      : typeof raw.fleetrc === "string"
+        ? raw.fleetrc
+        : "";
   return {
     host: typeof raw.host === "string" ? raw.host : "",
     finishedAt: raw.finishedAt,
     ok: raw.ok === true,
-    fleetrc: typeof raw.fleetrc === "string" ? raw.fleetrc : "",
+    fleetrc: version,
     skills,
     held,
     errors,
@@ -729,6 +738,7 @@ function heldSource(run: NonNullable<HostResult["lastRun"]>, source: string): bo
  * on the freshest host that synced that source online. An offline revision can be compared but
  * cannot set the reference. A host holding a source is reported as held instead. Only a host that
  * answered can be said to have never run.
+ * @internal Exported for the tests.
  */
 export function markBehind(results: HostResult[], now = Date.now()) {
   const runs = results

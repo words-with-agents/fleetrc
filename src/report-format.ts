@@ -1,9 +1,6 @@
 import { tildify } from "skillrc/io";
 import type { Report } from "skillrc/sync";
 
-/** A report as fleetrc writes it: the engine's, with the version under the program's name. */
-export type FleetrcReport = Report & { fleetrc: string };
-
 const list = (names: readonly string[]) => names.join(", ");
 
 /** The human summary `sync` prints. */

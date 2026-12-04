@@ -14,7 +14,7 @@ import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { timeZoneDrift } from "../src/doctor.ts";
 import { stableNode } from "../src/selfinstall.ts";
-import { commandArgs, commandNode, systemdMissing } from "../src/timer.ts";
+import { commandArgs, systemdMissing } from "../src/timer.ts";
 import { isWindows, machine, read, remote, skills, systemdShim, version } from "./fixture.ts";
 
 const kind =
@@ -165,23 +165,24 @@ describe("timer", () => {
   );
 
   it("R3-7. reads the node each scheduler's file runs", () => {
-    expect(commandNode("# x\n[Service]\nExecStart=/opt/node/bin/node /s/app/cli.mjs sync\n")).toBe(
+    const nodeOf = (text: string) => commandArgs(text)?.[0];
+    expect(nodeOf("# x\n[Service]\nExecStart=/opt/node/bin/node /s/app/cli.mjs sync\n")).toBe(
       "/opt/node/bin/node",
     );
     expect(
-      commandNode('[Service]\nExecStart="/opt/my node/100%%/$$x/node" "/s/app/cli.mjs" sync\n'),
+      nodeOf('[Service]\nExecStart="/opt/my node/100%%/$$x/node" "/s/app/cli.mjs" sync\n'),
     ).toBe("/opt/my node/100%/$x/node");
     expect(
-      commandNode(
+      nodeOf(
         "<key>ProgramArguments</key>\n\t<array>\n\t\t<string>/Users/a b/.volta/bin/node&amp;</string>\n",
       ),
     ).toBe("/Users/a b/.volta/bin/node&");
     expect(
-      commandNode(
+      nodeOf(
         "$log = 'C:\\x.log'\n& 'C:\\Program Files\\nodejs\\node.exe' 'C:\\s\\app\\cli.mjs' 'sync' 2>&1\n",
       ),
     ).toBe("C:\\Program Files\\nodejs\\node.exe");
-    expect(commandNode("& 'C:\\it''s\\node.exe' 'x'\n")).toBe("C:\\it's\\node.exe");
+    expect(nodeOf("& 'C:\\it''s\\node.exe' 'x'\n")).toBe("C:\\it's\\node.exe");
   });
 
   it("R5-10. reads every argument of the timer's command, with each scheduler's escapes undone", () => {

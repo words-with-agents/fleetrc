@@ -40,7 +40,8 @@ const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
 const hookFile = (agent: HookAgent) =>
   join(agentHome(agent), agent === "claude-code" ? "settings.json" : "hooks.json");
 
-/** A hook entry in an event's matcher group: shell form, or with `args`, exec form. */
+/** A hook entry in an event's matcher group: shell form, or with `args`, exec form.  * @internal Exported for the tests.
+ */
 export interface HookHandler {
   type: "command";
   command: string;
@@ -97,6 +98,7 @@ function shellCommand(
  * PowerShell without it, which refuses a quoted path followed by arguments; and exec form needs a
  * real executable, not the .cmd launcher. So it runs node, through the node link in bin/ that
  * `self-install` points at each new node, with the installed copy's entry, as the launcher does.
+ * @internal Exported for the tests.
  */
 export function hookHandler(
   agent: HookAgent,
@@ -174,6 +176,7 @@ const isOwnCommand = (command: unknown) =>
 /**
  * An entry fleetrc wrote: a command above, a disabled placeholder, or exec form, node with
  * fleetrc's installed copy (`…/fleetrc/app/cli.mjs`) and `hook run <agent>`.
+ * @internal Exported for the tests.
  */
 export function isOwnHandler(hook: unknown): boolean {
   if (!isRecord(hook)) return false;
@@ -298,6 +301,7 @@ const copy = (value: Json): Json => structuredClone(value);
  * read: the agent or the user may write it meanwhile. Then it tries once more, and after that
  * reports a conflict and writes nothing. A link to a file that does not exist is left alone. `step`
  * runs before that last check, for tests.
+ * @internal Exported for the tests.
  */
 export function editHooksFile(
   file: string,
@@ -372,6 +376,7 @@ function chosen(
  * already holds it, once, is left alone. fleetrc's entries under any other event, such as the
  * UserPromptSubmit older versions wrote, are removed or replaced with a no-op if removing them
  * would shift another Codex hook's indices and invalidate its approval.
+ * @internal Exported for the tests.
  */
 export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
   const hooks: Json = isRecord(raw.hooks) ? raw.hooks : {};
@@ -432,6 +437,7 @@ export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
 /**
  * Takes every entry of fleetrc's out of `raw`, and the groups and events left empty by it; in
  * Codex, one a hook of the user's follows becomes a no-op instead.
+ * @internal Exported for the tests.
  */
 export function withoutHooks(raw: Json, agent?: HookAgent) {
   if (!isRecord(raw.hooks)) return;
