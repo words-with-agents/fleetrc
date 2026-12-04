@@ -159,9 +159,10 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: { ignorePatterns: ["**/dist/**"] },
+  // docs/ is a Nuxt app with its own style, checked by its build and Vite Doctor.
+  fmt: { ignorePatterns: ["**/dist/**", "docs/**"] },
   lint: {
-    ignorePatterns: ["**/dist/**"],
+    ignorePatterns: ["**/dist/**", "docs/**"],
     options: { typeAware: true, typeCheck: false },
     overrides: [
       {

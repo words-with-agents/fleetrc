@@ -5,13 +5,13 @@ You are setting up fleetrc on the machines your user picks. Learn the primitives
 ## Primitives
 
 - **Manifest**: `.fleetrc/manifest.json` in a git repository, usually the user's own skills repo. Every machine points at it with `fleetrc init <repo>`. Fields: [`schema.json`](https://github.com/words-with-agents/fleetrc/blob/main/schema.json); loading and `extends`: [`manifest/load.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/manifest/load.ts).
-- **Source**: where items come from: `git`, `npm`, `index` (`/.well-known/agent-skills/index.json`) or `local`. A source carries skills (`skills`, `include`, `exclude`, `update: "review"`) and can also carry user-level `instructions`, `subagents` and `commands` (linked as they are), an `mcp` file in Claude Code format that is translated into each agent's config, and `agentHooks`. See [`sources.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/sources.ts), [`files.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/files.ts) and [`mcp.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/mcp.ts).
+- **Source**: where items come from: `git`, `npm`, `index` (`/.well-known/agent-skills/index.json`) or `local`. A source carries skills (`skills`, `include`, `exclude`, `update: "review"`) and can also carry user-level `instructions`, `subagents` and `commands` (linked as they are), an `mcp` file in Claude Code format that is translated into each agent's config, and `agentHooks`. Sources, files and MCP translation live in the sync engine, [skillrc](https://github.com/words-with-agents/skillrc).
 - **Working clone**: a git source's `path`, the user's own checkout. Edits there are the source. `adopt: true` moves hand-made skills found in agent folders into it.
 - **Extends**: a team manifest whose sources are inherited. It can't run commands on the machine.
 - **Agents**: every installed agent, or a list of ids. `fleetrc agents` prints each agent's folders ([`agents.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/agents.ts)).
 - **Controller and fleet**: you run on the controller. `fleet` lists SSH hosts and Tailscale `tag:<name>` peers; `fleetrc fleet init <host>` runs `init` on each over SSH and adds it to `fleet` ([`fleet.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/fleet.ts)).
 - **Sync**: `init` installs session-start hooks in Claude Code and Codex. Machines with no agent use `--timer` instead.
-- **Preview**: `fleetrc init <repo> --dry-run --json` reports what that machine would gain, replace and migrate (`sync.skills`, `sync.files`, `sync.entries`, `sync.previewLimitations`). See [`init/plan.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/init/plan.ts) and [`report.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/report.ts).
+- **Preview**: `fleetrc init <repo> --dry-run --json` reports what that machine would gain, replace and migrate (`sync.skills`, `sync.files`, `sync.entries`, `sync.previewLimitations`). See [`init/plan.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/init/plan.ts).
 
 ## Questions for the user
 
