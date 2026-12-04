@@ -496,6 +496,7 @@ function cacheRun(
   },
 ) {
   if (cacheKey !== host) {
+    // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- readCache builds this record with a null prototype
     const previous = cache[cacheKey];
     const stableEndpoint = stableCacheKey(cacheKey) ? endpoint : undefined;
     const known =
@@ -506,6 +507,7 @@ function cacheRun(
     cache[host] = { run };
     if (verifiedRefresh) {
       const { key, endpoint, taggedHost } = verifiedRefresh;
+      // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- readCache builds this record with a null prototype
       const previous = cache[key];
       const known = previous?.destinations?.includes(host) || taggedHost;
       if (known && (!previous || previous.endpoint === endpoint)) {
@@ -617,6 +619,7 @@ async function fleetHost(
   }
   // The host answered, but has no report to give.
   if ("note" in answer && answer.note) {
+    // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the key comes from a closed set of this table's own names
     const note = HOST_NOTES[answer.note];
     return {
       host,

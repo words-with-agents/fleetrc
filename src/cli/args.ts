@@ -199,6 +199,7 @@ export const usageText = () =>
   ].join("\n");
 
 export function commandHelp(name: string): string {
+  // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the caller has already rejected any name that is not a command
   const entry = COMMANDS[name]!;
   return [
     `Usage: ${cliName()} ${entry.usage}${entry.options.length ? " [options]" : ""}`,
@@ -235,7 +236,7 @@ const parse = (args: string[]) =>
   parseArgs({
     args,
     allowPositionals: true,
-    // Object.fromEntries types its result Record<string, …>; the keys are OPTIONS' own.
+    // SAFETY: Object.fromEntries types its result Record<string, …>; the keys are OPTIONS' own.
     options: Object.fromEntries(
       Object.entries(OPTIONS).map(([name, { help: _help, ...option }]) => [name, option]),
     ) as { [name in Option]: Omit<(typeof OPTIONS)[name], "help"> },

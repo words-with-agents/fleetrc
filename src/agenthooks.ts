@@ -403,7 +403,7 @@ export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
       // Codex keys a hook's approval to its place, so an older entry of fleetrc's is replaced
       // where it stands, and any others become no-ops where a hook after them would move. Claude
       // Code's is replaced where it stands too, and its others removed.
-      // Typed by assertion: the callback below sets it, which a plain `undefined` would hide.
+      // SAFETY: Typed by assertion: the callback below sets it, which a plain `undefined` would hide.
       let placed = undefined as HookHandler | undefined;
       const groups = existing.map((group: unknown) =>
         isRecord(group) && Array.isArray(group.hooks)

@@ -59,6 +59,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Vite Doctor, strict, fails on any error or warning.
+      - run: pnpm check:doctor
 
   # Vitest against the built CLI, on Linux, macOS and Windows, with Node 22 and 24 (Linux only on PRs).
   test:

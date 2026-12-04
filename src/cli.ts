@@ -145,7 +145,7 @@ async function main(): Promise<number> {
   // The hooks the agents run take no options.
   const allowed =
     command === "hook" && rest[0] !== "install" && rest[0] !== "remove" ? [] : entry.options;
-  // parseArgs fills `values` only with the options it was given, so each key is an Option.
+  // SAFETY: parseArgs fills `values` only with the options it was given, so each key is an Option.
   for (const name of Object.keys(values) as Option[])
     if (!allowed.includes(name) && name !== "help")
       usageError(
@@ -205,7 +205,7 @@ async function main(): Promise<number> {
     case "timer":
       return timer(rest[0]);
     case "fleet":
-      // checkFleetArgs has rejected any other action.
+      // SAFETY: checkFleetArgs has rejected any other action.
       return fleetCommand(rest[0] as Parameters<typeof fleetCommand>[0]);
     case "hook":
       return hookCommand(rest[0]);
@@ -242,6 +242,7 @@ function explain(error: unknown): { message: string; expected: boolean } {
   )
     return { message: error.message, expected: true };
   if (error instanceof GitError) return { message: gitProblem(error), expected: true };
+  // doctor-disable-next-line typescript/boundaries/no-cross-realm-builtin-instanceof -- errors come from this process's own realm
   if (error instanceof Error && "code" in error && "path" in error)
     return { message: `${errorText(error)}: ${String(error.path)}`, expected: true };
   return { message: error instanceof Error ? error.message : String(error), expected: false };
