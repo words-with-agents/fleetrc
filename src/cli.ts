@@ -80,6 +80,7 @@ import {
   manifestCheckoutRoute,
   type Manifest,
   ManifestError,
+  configHasTimer,
   readConfig,
   recordConfiguredFleet,
   hostManifestSpec,
@@ -975,14 +976,7 @@ async function remove() {
 }
 
 /** Whether this machine runs the timer: `--timer`, or it was installed before (config.json). */
-function timerWanted(): boolean {
-  if (values.timer) return true;
-  try {
-    return readConfig()?.timer === true;
-  } catch {
-    return false;
-  }
-}
+const timerWanted = () => values.timer === true || configHasTimer();
 
 /** Saves the environment a sync started by a session hook runs with: the timer's, from this shell. */
 function saveHookEnv(node: string) {

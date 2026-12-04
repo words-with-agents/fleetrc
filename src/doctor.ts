@@ -26,7 +26,13 @@ import {
   tildify,
 } from "@loadsheet/fleet/io";
 import { claudePluginName } from "@loadsheet/fleet/definitions";
-import { loadManifest, readConfig, remoteManifest, updateConfig } from "./manifest.ts";
+import {
+  configHasTimer,
+  loadManifest,
+  readConfig,
+  remoteManifest,
+  updateConfig,
+} from "./manifest.ts";
 import { claudeHome, paths, places } from "./paths.ts";
 import { cliName } from "./name.ts";
 import { installedBuild, installedCli, launcherNode, launcherPath } from "./selfinstall.ts";
@@ -166,18 +172,6 @@ async function lingerCheck(): Promise<Check | undefined> {
   };
 }
 
-/**
- * This machine runs the timer: `init --timer` or `timer install` put it in, and config.json says so.
- * A config.json that does not read is reported by the manifest check.
- */
-function timerWanted(): boolean {
-  try {
-    return readConfig()?.timer === true;
-  } catch {
-    return false;
-  }
-}
-
 /** What starts a sync on this machine: the session hooks, the timer, both, or nothing. */
 function triggerCheck(
   hooks: ReturnType<typeof installedHooks>,
@@ -312,7 +306,7 @@ export async function doctor(manifest?: string): Promise<Check[]> {
     detail: gitVersion.code === 0 ? gitVersion.stdout.trim() : "git is not on PATH",
   });
   await adoptTimer();
-  const timer = timerWanted();
+  const timer = configHasTimer();
   const hooks = installedHooks();
   const runs = hookRunsCheck(hooks);
   checks.push(triggerCheck(hooks, timer, runs));

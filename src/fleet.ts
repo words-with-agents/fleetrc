@@ -11,6 +11,7 @@ import {
 import { dict, isRecord, readJsonOrNothing, writeJson } from "@loadsheet/fleet/io";
 import { paths, places } from "./paths.ts";
 import type { FleetrcReport } from "./report-format.ts";
+import { shQuote } from "./sh.ts";
 
 export type FleetAction = "status" | "sync" | "upgrade" | "init";
 
@@ -164,7 +165,7 @@ function upgradeArgs(version: string): string[] {
 
 /** `npx <args>` as a person would type it, quoting only the words a shell would split. */
 export const commandLine = (args: readonly string[]) =>
-  ["npx", ...args.map((arg) => (/^[\w@%+=:,./-]+$/.test(arg) ? arg : quote(arg)))].join(" ");
+  ["npx", ...args.map((arg) => (/^[\w@%+=:,./-]+$/.test(arg) ? arg : shQuote(arg)))].join(" ");
 
 /**
  * The POSIX sh script each action runs on a host. A dry run asks the host's sync for one too.
@@ -181,18 +182,18 @@ export function remoteScript(
     case "sync":
       return `${ANSWERED}; ${LAUNCHER_NODE}; ${FIND}; if [ -n "$g" ] && [ "$f" = "$l" ]; then echo "${NOTE} node-gone"; elif [ -n "$f" ]; then ${watched(`"$f" sync --json${dryRun ? " --dry-run" : ""}`)}; else ${MISSING}; fi`;
     case "upgrade":
-      return `${ANSWERED}; ${LAUNCHER_NODE}; ${WAS}; ${NPX}; if [ -n "$x" ]; then "$x" ${upgradeArgs(version).map(quote).join(" ")} </dev/null && l=${STATE}/bin/fleetrc && ${NOW} && ${watched('"$l" sync --json')}; elif [ -n "$g" ]; then echo "${NOTE} node-gone"; else echo "${NOTE} no-node"; fi`;
+      return `${ANSWERED}; ${LAUNCHER_NODE}; ${WAS}; ${NPX}; if [ -n "$x" ]; then "$x" ${upgradeArgs(version).map(shQuote).join(" ")} </dev/null && l=${STATE}/bin/fleetrc && ${NOW} && ${watched('"$l" sync --json')}; elif [ -n "$g" ]; then echo "${NOTE} node-gone"; else echo "${NOTE} no-node"; fi`;
     case "init": {
       if (!setup) throw new Error("remoteScript: init needs a setup");
       // A relative FLEETRC_PACKAGE is a path from the login folder, which `cd /` leaves.
       const word = (arg: string, i: number) =>
         i === 2 && (/^\.\.?\//.test(arg) || /^[^/:@]*\.(?:tgz|tar\.gz|tar)$/i.test(arg))
-          ? `"$o"/${quote(arg)}`
-          : quote(arg);
+          ? `"$o"/${shQuote(arg)}`
+          : shQuote(arg);
       const init = ['"$x"', ...initArgs(version, setup).map(word), "--json"].join(" ");
-      const expected = quote(setup.expectedConfig ?? setup.spec);
+      const expected = shQuote(setup.expectedConfig ?? setup.spec);
       const unshadowed = (spec: string) =>
-        `"$k" -e ${quote(NOT_SHADOWED)} -- ${spec} </dev/null 2>/dev/null`;
+        `"$k" -e ${shQuote(NOT_SHADOWED)} -- ${spec} </dev/null 2>/dev/null`;
       const already =
         setup.flags.length === 0
           ? `if [ "$m" = ${expected} ] && [ -n "$f" ] && [ -z "$g" ] && [ ! -e ${STATE}/init-pending ]; then echo "${NOTE} already" >&2; ${watched('"$f" sync --json')}; fi;`
@@ -201,7 +202,7 @@ export function remoteScript(
       const other = setup.force
         ? ""
         : `if ${mismatch}; then printf '%s has %s\\n' "${NOTE}" "$m" >&2; echo "${NOTE} other-manifest"; exit; fi;`;
-      return `${ANSWERED}; case "\${XDG_STATE_HOME:-}" in /*) ;; *) unset XDG_STATE_HOME;; esac; ${LAUNCHER_NODE}; ${FIND}; ${NPX}; if [ -z "$n" ] && ! command -v node >/dev/null 2>&1; then echo "${NOTE} init-no-node"; exit; fi; if ! { ${CONFIGURED}; }; then echo "${NOTE} unreadable-config"; exit; fi; ${other} ${already} if [ -n "$x" ]; then o=$(pwd) && cd / || exit 1; if ! ${unshadowed(quote(setup.spec))}; then echo "${NOTE} local-manifest"; exit; fi; ${watched(init)}; else echo "${NOTE} no-npx"; fi`;
+      return `${ANSWERED}; case "\${XDG_STATE_HOME:-}" in /*) ;; *) unset XDG_STATE_HOME;; esac; ${LAUNCHER_NODE}; ${FIND}; ${NPX}; if [ -z "$n" ] && ! command -v node >/dev/null 2>&1; then echo "${NOTE} init-no-node"; exit; fi; if ! { ${CONFIGURED}; }; then echo "${NOTE} unreadable-config"; exit; fi; ${other} ${already} if [ -n "$x" ]; then o=$(pwd) && cd / || exit 1; if ! ${unshadowed(shQuote(setup.spec))}; then echo "${NOTE} local-manifest"; exit; fi; ${watched(init)}; else echo "${NOTE} no-npx"; fi`;
     }
     default: {
       const exhaustive: never = action;
@@ -242,8 +243,6 @@ export async function unpublished(
 
 const isHostNote = (note: string): note is keyof typeof HOST_NOTES =>
   Object.hasOwn(HOST_NOTES, note);
-
-const quote = (script: string) => `'${script.replace(/'/g, `'\\''`)}'`;
 
 function summarize(raw: unknown): HostResult["lastRun"] {
   if (!isRecord(raw) || typeof raw.finishedAt !== "string") return undefined;

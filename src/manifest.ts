@@ -531,6 +531,16 @@ export async function recordConfiguredFleet(
   }
 }
 
+/** Whether config.json says this machine has the timer; one that does not read says no. */
+export function configHasTimer(): boolean {
+  try {
+    return readConfig()?.timer === true;
+  } catch {
+    // doctor reports a config.json that does not read; this only decides the timer.
+    return false;
+  }
+}
+
 /** Changes config.json, keeping the settings `change` does not name. */
 export function writeConfig(change: Partial<Config> & { manifest: string }) {
   let config: Config | undefined;

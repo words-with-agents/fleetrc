@@ -51,7 +51,7 @@ export function installedBuild(): string | undefined {
 }
 
 /** A path inside sh double quotes, where `$`, a backtick, `"` and `\` keep a special meaning. */
-const shQuote = (path: string) => `"${path.replace(/[$`"\\]/g, "\\$&")}"`;
+const dqQuote = (path: string) => `"${path.replace(/[$`"\\]/g, "\\$&")}"`;
 
 /**
  * Beside the .cmd launcher, a junction to node's folder when node's path is not ASCII: cmd reads a
@@ -83,7 +83,7 @@ export function launchers(
   const run = (dir: string) => `@"${cmdNode(dir)}" "${dir}..\\app\\cli.mjs" %*`;
   const psNode = `'${node.replace(/['\u2018\u2019\u201A\u201B]/g, "$&$&")}'`;
   return {
-    sh: `#!/bin/sh\nexec ${shQuote(posix(node))} ${shQuote(posix(cli))} "$@"\n`,
+    sh: `#!/bin/sh\nexec ${dqQuote(posix(node))} ${dqQuote(posix(cli))} "$@"\n`,
     cmd: [
       `@if not exist "%~dp0..\\app\\cli.mjs" goto path`,
       run("%~dp0"),

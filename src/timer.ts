@@ -13,6 +13,7 @@ import { exec, isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "@
 import { paths, stateDir } from "./paths.ts";
 import { findOnPath, launcherPath, timerEnv } from "./selfinstall.ts";
 import { messageOf } from "./error-message.ts";
+import { shQuote } from "./sh.ts";
 
 export const TIMER_NAME = "fleetrc-sync";
 
@@ -102,8 +103,6 @@ const SCHEDULERS: Record<string, string> = {
   darwin: "launchd",
   win32: "Task Scheduler",
 };
-
-const shQuote = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
 
 const unxml = (text: string) =>
   text.replace(/&(lt|gt|quot|apos|amp);/g, (_, name: string) =>
