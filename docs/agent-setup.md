@@ -11,7 +11,7 @@ You are setting up fleetrc on the machines your user picks. Learn the primitives
 - **Agents**: every installed agent, or a list of ids. `fleetrc agents` prints each agent's folders ([`agents.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/agents.ts)).
 - **Controller and fleet**: you run on the controller. `fleet` lists SSH hosts and Tailscale `tag:<name>` peers; `fleetrc fleet init <host>` runs `init` on each over SSH and adds it to `fleet` ([`fleet.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/fleet.ts)).
 - **Sync**: `init` installs session-start hooks in Claude Code and Codex. Machines with no agent use `--timer` instead.
-- **Preview**: `fleetrc init <repo> --dry-run --json` reports what that machine would gain, replace and migrate (`sync.skills`, `sync.files`, `sync.entries`, `sync.previewLimitations`). See [`init/plan.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/init/plan.ts) and [`report.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/report.ts).
+- **Preview**: `fleetrc init <repo> --dry-run --json` reports what that machine would gain, replace and migrate (`sync.skills`, `sync.files`, `sync.entries`, `sync.previewLimitations`). See [`init/plan.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/init/plan.ts) and [`report-format.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/report-format.ts).
 
 ## Questions for the user
 
