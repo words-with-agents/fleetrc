@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // The CLI, the library entry, and the fake hosts the tests spawn.
+  "entry": ["src/entry.ts", "src/index.ts", "test/guard/test-hosts.mjs"],
+  "project": ["src/**/*.ts", "test/**/*.{ts,mjs}"],
+  // vite.config.ts turns on `publint` for the pack, which knip does not see.
+  "ignoreDependencies": ["publint"],
+  // Programs and Windows tools the code or the tests run from the machine, not packages.
+  "ignoreBinaries": ["fish", "icacls", "script", "setsid", "subst", "where.exe"],
+}
