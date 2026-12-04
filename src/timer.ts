@@ -12,6 +12,7 @@ import { parseCronExpression } from "cron-schedule";
 import { exec, isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "@loadsheet/fleet/io";
 import { paths, stateDir } from "./paths.ts";
 import { findOnPath, launcherPath, timerEnv } from "./selfinstall.ts";
+import { messageOf } from "./error-message.ts";
 
 export const TIMER_NAME = "fleetrc-sync";
 
@@ -63,7 +64,7 @@ export function cronProblem(cron: string): string | undefined {
   try {
     parseCronExpression(cron);
   } catch (error) {
-    return `"${cron}" is not a valid cron: ${(error as Error).message.replace(/^Failed to parse [^:]*: /, "")}`;
+    return `"${cron}" is not a valid cron: ${messageOf(error).replace(/^Failed to parse [^:]*: /, "")}`;
   }
   return undefined;
 }
@@ -302,14 +303,17 @@ export function forgetTimer() {
   rmSync(recordFile(), { force: true });
 }
 
+/** A record fleetrc wrote at install; its spec is compared whole, and files are checked one by one. */
+const isTimerRecord = (value: unknown): value is TimerRecord =>
+  isRecord(value) && isRecord(value.spec) && Array.isArray(value.files);
+
 /**
  * Whether `spec` is the timer fleetrc installed last, with its files still in place. Undefined
  * when there is no record of an install (an older fleetrc, or none).
  */
 export function sameAsInstalled(spec: TimerSpec): boolean | undefined {
-  const raw = readJsonOrNothing(recordFile());
-  if (!isRecord(raw) || !isRecord(raw.spec) || !Array.isArray(raw.files)) return undefined;
-  const record = raw as unknown as TimerRecord;
+  const record = readJsonOrNothing(recordFile());
+  if (!isTimerRecord(record)) return undefined;
   // The log appears with the first run; the unit files, plist or task wrapper must still be there.
   const held = record.files.filter((file) => typeof file === "string" && !file.endsWith(".log"));
   if (!held.every((file) => existsSync(file))) return false;

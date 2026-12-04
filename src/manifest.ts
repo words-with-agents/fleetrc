@@ -60,6 +60,7 @@ import { tailscaleManifest } from "./tailscale.ts";
 import { cronProblem, timeZoneProblem } from "./timer.ts";
 import { HOOK_DEF_AGENTS } from "@loadsheet/fleet/definitions";
 import { agentsWith, defaultAgents } from "./kinds.ts";
+import { messageOf } from "./error-message.ts";
 
 /** A manifest `extends` names, and what the extending manifest leaves out of it. */
 interface Extends {
@@ -109,6 +110,23 @@ const ROOT_KEYS = new Set([
   "report",
   "timer",
 ]);
+
+/** The manifest's `agents`: "all", or a list of agent ids `fleetrc agents` knows. */
+function agentsField(file: string, value: unknown): "all" | string[] {
+  if (value === undefined || value === "all") return "all";
+  const ids = stringList(file, "agents", value) ?? fail(file, "agents", 'must be "all" or a list');
+  const known = agentIds();
+  const unknown = ids.filter((id) => !known.includes(id));
+  if (unknown.length > 0) {
+    const near = closest(unknown[0]!, known);
+    fail(
+      file,
+      "agents",
+      `names ${unknown.map((id) => `"${id}"`).join(", ")}, which ${unknown.length === 1 ? "is not an agent id" : "are not agent ids"}${near ? ` (did you mean "${near}"?)` : ""}; \`fleetrc agents\` lists the ids`,
+    );
+  }
+  return ids;
+}
 
 function fail(file: string, at: string, message: string): never {
   throw new ManifestError(`${file}: ${at} ${message}`);
@@ -197,7 +215,7 @@ function fileSpecs(file: string, at: string, raw: Record<string, unknown>): File
         fail(file, `${at}.agentHooks`, "must be a path, or an object of paths by agent id");
       const specs = dict<string>();
       for (const [agent, path] of Object.entries(hooks)) {
-        if (!(HOOK_DEF_AGENTS as readonly string[]).includes(agent))
+        if (!HOOK_DEF_AGENTS.some((known) => known === agent))
           fail(
             file,
             `${at}.agentHooks.${agent}`,
@@ -362,25 +380,9 @@ export function parseManifest(
   if (!isRecord(raw)) fail(file, "the manifest", "must be a JSON object");
   for (const key of Object.keys(raw))
     if (!ROOT_KEYS.has(key)) fail(file, key, "is not a manifest field");
-  const agents = raw.agents ?? "all";
-  if (agents !== "all") {
-    const ids =
-      stringList(file, "agents", agents) ?? fail(file, "agents", 'must be "all" or a list');
-    const known = agentIds();
-    const unknown = ids.filter((id) => !known.includes(id));
-    if (unknown.length > 0) {
-      const near = closest(unknown[0]!, known);
-      fail(
-        file,
-        "agents",
-        `names ${unknown.map((id) => `"${id}"`).join(", ")}, which ${unknown.length === 1 ? "is not an agent id" : "are not agent ids"}${near ? ` (did you mean "${near}"?)` : ""}; \`fleetrc agents\` lists the ids`,
-      );
-    }
-  }
-  if (!Array.isArray(raw.sources ?? [])) fail(file, "sources", "must be an array");
-  const sources = ((raw.sources ?? []) as unknown[]).map((source, i) =>
-    parseSource(file, `sources[${i}]`, source, base),
-  );
+  const rawSources = raw.sources ?? [];
+  if (!Array.isArray(rawSources)) fail(file, "sources", "must be an array");
+  const sources = rawSources.map((source, i) => parseSource(file, `sources[${i}]`, source, base));
   const ids = new Map<string, string>();
   for (const source of sources) {
     const seen = ids.get(nameKey(source.id));
@@ -407,17 +409,18 @@ export function parseManifest(
           fail(file, `forks.${name}.path`, "is required"),
       };
       const base = optionalString(file, `forks.${name}.base`, fork.base);
-      if (base !== undefined) forks[name]!.base = base;
+      if (base !== undefined) forks[name].base = base;
       const upstream = fork.upstream;
       if (upstream !== undefined) {
         if (upstream !== "git" && upstream !== "index")
           fail(file, `forks.${name}.upstream`, 'must be "git" or "index"');
-        forks[name]!.upstream = upstream;
+        forks[name].upstream = upstream;
       }
     }
   }
-  if (!Array.isArray(raw.hooks ?? [])) fail(file, "hooks", "must be an array");
-  const hooks = ((raw.hooks ?? []) as unknown[]).map((hook, i): Hook => {
+  const rawHooks = raw.hooks ?? [];
+  if (!Array.isArray(rawHooks)) fail(file, "hooks", "must be an array");
+  const hooks = rawHooks.map((hook, i): Hook => {
     if (!isRecord(hook)) fail(file, `hooks[${i}]`, "must be an object");
     const run =
       optionalString(file, `hooks[${i}].run`, hook.run) ??
@@ -447,7 +450,7 @@ export function parseManifest(
         fail(file, "report.run", "is required"),
     };
   }
-  const timer = { cron: "*/30 * * * *", timeZone: undefined as string | undefined };
+  const timer: Manifest["timer"] = { cron: "*/30 * * * *" };
   if (raw.timer !== undefined) {
     if (!isRecord(raw.timer)) fail(file, "timer", "must be an object");
     timer.cron = optionalString(file, "timer.cron", raw.timer.cron) ?? timer.cron;
@@ -460,7 +463,7 @@ export function parseManifest(
   return {
     file,
     extends: extendsList(file, raw.extends),
-    agents: agents === "all" ? "all" : (agents as string[]),
+    agents: agentsField(file, raw.agents),
     sources,
     forks,
     hooks,
@@ -493,9 +496,9 @@ export function readConfig(): Config | undefined {
       throw new ManifestError(`${paths.config()}: "${key}" must be true or false`);
   return {
     manifest: raw.manifest,
-    ...(raw.copy === undefined ? {} : { copy: raw.copy as boolean }),
-    ...(raw.timer === undefined ? {} : { timer: raw.timer as boolean }),
-    ...(raw.tailscale === undefined ? {} : { tailscale: raw.tailscale as boolean }),
+    ...(typeof raw.copy === "boolean" ? { copy: raw.copy } : {}),
+    ...(typeof raw.timer === "boolean" ? { timer: raw.timer } : {}),
+    ...(typeof raw.tailscale === "boolean" ? { tailscale: raw.tailscale } : {}),
   };
 }
 
@@ -1067,7 +1070,7 @@ function readManifestFile(
   try {
     raw = readJsonFile(file);
   } catch (error) {
-    throw new ManifestError(`${file}: ${(error as Error).message}`);
+    throw new ManifestError(`${file}: ${messageOf(error)}`);
   }
   prepare?.(raw);
   return parseManifest(file, raw, { extended });
@@ -1166,7 +1169,7 @@ export async function loadManifest(
             ...(within === undefined ? {} : { team: { within } }),
           });
         } catch (error) {
-          warnings.push(`extends ${parent}: ${(error as Error).message}`);
+          warnings.push(`extends ${parent}: ${messageOf(error)}`);
           failures.push({
             parent,
             ...(error instanceof ManifestBoundaryError ? { refusedEntry: entryKey } : {}),
@@ -1206,7 +1209,7 @@ export async function loadManifest(
             },
           });
         } catch (error) {
-          warnings.push(`extends ${parent}: ${(error as Error).message}`);
+          warnings.push(`extends ${parent}: ${messageOf(error)}`);
           failures.push({ parent });
           unreadable.add(at.file);
           continue;

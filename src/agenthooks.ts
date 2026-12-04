@@ -23,6 +23,7 @@ import { HOOK_AGENTS, type HookAgent } from "./hook.ts";
 import { AGENT_KINDS } from "./kinds.ts";
 import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstall.ts";
 import { places } from "./paths.ts";
+import { messageOf } from "./error-message.ts";
 
 /** The events fleetrc's hook runs on. Older versions also ran on UserPromptSubmit. */
 const EVENTS = ["SessionStart"] as const;
@@ -283,13 +284,13 @@ function parseObject(text: string, file: string): Json {
   try {
     raw = JSON.parse(text.replace(/^﻿/, ""));
   } catch (error) {
-    throw new JsonFileError(`${file} is not valid JSON: ${(error as Error).message}`);
+    throw new JsonFileError(`${file} is not valid JSON: ${messageOf(error)}`);
   }
   if (!isRecord(raw)) throw new JsonFileError(`${file} is not a JSON object`);
   return raw;
 }
 
-const copy = (value: Json): Json => JSON.parse(JSON.stringify(value)) as Json;
+const copy = (value: Json): Json => structuredClone(value);
 
 /**
  * Changes a hooks file with `change`, keeping its layout and mode, through a link to its target.
@@ -320,7 +321,7 @@ export function editHooksFile(
     try {
       before = snapshot === undefined ? {} : parseObject(snapshot, file);
     } catch (error) {
-      return { changed: false, error: (error as Error).message };
+      return { changed: false, error: messageOf(error) };
     }
     const after = copy(before);
     change(after);
@@ -375,7 +376,7 @@ function chosen(
 export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
   const hooks: Json = isRecord(raw.hooks) ? raw.hooks : {};
   for (const [event, groups] of Object.entries(hooks)) {
-    if ((EVENTS as readonly string[]).includes(event)) continue;
+    if (EVENTS.some((known) => known === event)) continue;
     const { groups: kept, changed } = withoutOwn(groups, agent === "codex");
     if (!changed) continue;
     if (kept.length > 0) hooks[event] = kept;
@@ -384,8 +385,9 @@ export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
   for (const event of EVENTS) {
     const own = ownHandlers({ hooks: { [event]: hooks[event] } });
     // Already there once, in a group that runs for every session start: nothing to do.
-    const holder = Array.isArray(hooks[event])
-      ? (hooks[event] as unknown[]).find(
+    const existing: unknown = hooks[event];
+    const holder = Array.isArray(existing)
+      ? existing.find(
           (group: unknown) =>
             isRecord(group) && Array.isArray(group.hooks) && group.hooks.includes(own[0]?.handler),
         )
@@ -397,12 +399,13 @@ export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
       catchAll(holder, agent)
     )
       continue;
-    if (Array.isArray(hooks[event])) {
+    if (Array.isArray(existing)) {
       // Codex keys a hook's approval to its place, so an older entry of fleetrc's is replaced
       // where it stands, and any others become no-ops where a hook after them would move. Claude
       // Code's is replaced where it stands too, and its others removed.
+      // Typed by assertion: the callback below sets it, which a plain `undefined` would hide.
       let placed = undefined as HookHandler | undefined;
-      const groups = (hooks[event] as unknown[]).map((group: unknown) =>
+      const groups = existing.map((group: unknown) =>
         isRecord(group) && Array.isArray(group.hooks)
           ? {
               ...group,
@@ -499,7 +502,7 @@ export function installedHooks(): { agent: HookAgent; file: string }[] {
   return hookEntries().flatMap(({ agent, file, handlers }) => {
     const starts = handlers.some(
       ({ event, handler }) =>
-        (EVENTS as readonly string[]).includes(event) &&
+        EVENTS.some((known) => known === event) &&
         !isDisabledCommand(handler.command) &&
         !isPromptHook(handler),
     );

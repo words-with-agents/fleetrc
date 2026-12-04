@@ -40,6 +40,7 @@ import {
   findName,
   GitError,
   gitUrl,
+  isErrno,
   isRecord,
   JsonFileError,
   LockHeldError,
@@ -129,13 +130,14 @@ import {
   timerStatus,
 } from "./timer.ts";
 import { version } from "./version.ts";
+import { messageOf } from "./error-message.ts";
 
 /** For tests: with FLEETRC_DEBUG_COPIES, the number of files this run copied goes to that file at exit. */
 const copiesLog = process.env.FLEETRC_DEBUG_COPIES;
 if (copiesLog) process.on("exit", () => appendFileSync(copiesLog, `${copiedFiles()}\n`));
 
 const isHookAgent = (agent: string | undefined): agent is HookAgent =>
-  (HOOK_AGENTS as readonly (string | undefined)[]).includes(agent);
+  HOOK_AGENTS.some((known) => known === agent);
 
 const OPTIONS = {
   offline: { type: "boolean", help: "Use what is already fetched" },
@@ -369,6 +371,7 @@ const parse = (args: string[]) =>
   parseArgs({
     args,
     allowPositionals: true,
+    // Object.fromEntries types its result Record<string, …>; the keys are OPTIONS' own.
     options: Object.fromEntries(
       Object.entries(OPTIONS).map(([name, { help: _help, ...option }]) => [name, option]),
     ) as { [name in Option]: Omit<(typeof OPTIONS)[name], "help"> },
@@ -550,7 +553,7 @@ async function followLauncherNode(node: string): Promise<string[]> {
     ).root.timer;
   } catch (error) {
     return [
-      `the timer still runs ${timer.node}, and the manifest to install it again does not load (${(error as Error).message.split("\n")[0]}); run \`${cliName()} timer install\``,
+      `the timer still runs ${timer.node}, and the manifest to install it again does not load (${messageOf(error).split("\n")[0]}); run \`${cliName()} timer install\``,
     ];
   }
   const result = await installTimer(settings);
@@ -613,10 +616,12 @@ async function timer(action: string | undefined) {
   }
 }
 
+/** A last-run file in the report format version 1, which this fleetrc's syncs write. */
+const isLastRun = (value: unknown): value is Report => isRecord(value) && value.version === 1;
+
 function lastRun(): Report | undefined {
-  const raw = readJsonOrNothing(paths.lastRun());
-  if (!isRecord(raw) || raw.version !== 1) return undefined;
-  const report = raw as unknown as Report;
+  const report = readJsonOrNothing(paths.lastRun());
+  if (!isLastRun(report)) return undefined;
   return {
     ...report,
     files: report.files ?? {
@@ -1022,7 +1027,7 @@ function pendingInitTimer(path: string): boolean {
   try {
     return readFileSync(path, "utf8") === "timer\n";
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    if (!isErrno(error, "ENOENT")) throw error;
     return false;
   }
 }
@@ -1289,6 +1294,7 @@ async function fleetCommand(action: "sync" | "status" | "upgrade" | "init" | "ad
  * when a host is unreachable, or a command timed out or exited nonzero, as fleet status does.
  */
 async function fleetRunCommand(loaded: Awaited<ReturnType<typeof loadManifest>>) {
+  // checkFleetArgs has rejected `fleet run` with no command.
   const words = commandAfterDashes() as [string, ...string[]];
   // Every positional after -- is a word of the command; the ones before it are hosts.
   const named = rest.slice(1, rest.length - words.length);
@@ -1581,6 +1587,7 @@ async function main(): Promise<number> {
   // The hooks the agents run take no options.
   const allowed =
     command === "hook" && rest[0] !== "install" && rest[0] !== "remove" ? [] : entry.options;
+  // parseArgs fills `values` only with the options it was given, so each key is an Option.
   for (const name of Object.keys(values) as Option[])
     if (!allowed.includes(name) && name !== "help")
       usageError(
@@ -1640,6 +1647,7 @@ async function main(): Promise<number> {
     case "timer":
       return timer(rest[0]);
     case "fleet":
+      // checkFleetArgs has rejected any other action.
       return fleetCommand(rest[0] as Parameters<typeof fleetCommand>[0]);
     case "hook":
       return hookCommand(rest[0]);
@@ -1721,7 +1729,9 @@ export async function cli(args: readonly string[]): Promise<void> {
     parsed = parse([...args]);
   } catch (error) {
     // Node's message goes on about positionals after its first sentence.
-    const said = (error as Error).message.split("\n")[0]!.replace(/(\.) .*/, "$1");
+    const said = messageOf(error)
+      .split("\n")[0]!
+      .replace(/(\.) .*/, "$1");
     usageError(`${said} See \`${cliName()} --help\`.`);
   }
   ({ values, positionals } = parsed);

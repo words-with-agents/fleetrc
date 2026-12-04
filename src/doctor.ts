@@ -1,12 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { delimiter, dirname, join, sep } from "node:path";
-import {
-  AGENT_NAMES,
-  describeTrigger,
-  installedHooks,
-  promptOnlyHooks,
-} from "./agenthooks.ts";
+import { AGENT_NAMES, describeTrigger, installedHooks, promptOnlyHooks } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
 import type { HookAgent } from "./hook.ts";
 import {
@@ -47,6 +42,7 @@ import {
   timerNode,
   timerStatus,
 } from "./timer.ts";
+import { messageOf } from "./error-message.ts";
 
 export interface Check {
   name: string;
@@ -334,7 +330,7 @@ export async function doctor(manifest?: string): Promise<Check[]> {
   try {
     spec = manifestSpec(places(), manifest, cliName());
   } catch (error) {
-    checks.push({ name: "manifest", ok: false, detail: (error as Error).message });
+    checks.push({ name: "manifest", ok: false, detail: messageOf(error) });
     return checks;
   }
   const loaded = await loadManifest(spec, { offline: true }).catch((error: Error) => error);

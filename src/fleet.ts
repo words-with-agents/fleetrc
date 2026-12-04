@@ -240,6 +240,9 @@ export async function unpublished(
   return undefined;
 }
 
+const isHostNote = (note: string): note is keyof typeof HOST_NOTES =>
+  Object.hasOwn(HOST_NOTES, note);
+
 const quote = (script: string) => `'${script.replace(/'/g, `'\\''`)}'`;
 
 function summarize(raw: unknown): HostResult["lastRun"] {
@@ -405,8 +408,7 @@ async function runOnHost(
     };
   }
   const note = run.stdout.match(new RegExp(`^${NOTE} ([\\w-]+)$`, "m"))?.[1];
-  if (note !== undefined && Object.hasOwn(HOST_NOTES, note))
-    return { note: note as keyof typeof HOST_NOTES, has };
+  if (note !== undefined && isHostNote(note)) return { note, has };
   // sync --json prints the report last, and exits 1 when a source failed; status prints the file.
   // init --json prints its sync's report under "sync", or {"ok": false, "error"} when it stopped.
   const setUp = action === "init" && !already;
