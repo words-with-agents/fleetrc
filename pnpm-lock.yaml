@@ -168,7 +168,7 @@ importers:
     devDependencies:
       '@loadsheet/harnesses':
         specifier: ^0.2.0
-        version: 0.2.0(typescript@7.0.2)(yaml-eslint-parser@2.1.0)
+        version: 0.2.0(eslint@10.16.0(jiti@2.7.0))(typescript@7.0.2)(vite-doctor@0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(jiti@2.7.0))(yaml-eslint-parser@2.1.0)
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -186,7 +186,7 @@ importers:
         version: 0.1.0
       glosslint:
         specifier: ^0.2.3
-        version: 0.2.3
+        version: 0.2.3(eslint@10.16.0(jiti@2.7.0))
       jsonc-parser:
         specifier: 3.3.1
         version: 3.3.1
@@ -208,6 +208,9 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      vite-doctor:
+        specifier: ^0.3.3
+        version: 0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(jiti@2.7.0)
       vite-plus:
         specifier: ^1.4.0
         version: 1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
@@ -10098,7 +10101,20 @@ snapshots:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-visitor-keys: 3.4.3
 
+  '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0(jiti@2.7.0))':
+    dependencies:
+      eslint: 10.16.0(jiti@2.7.0)
+      eslint-visitor-keys: 3.4.3
+
   '@eslint-community/regexpp@4.12.4': {}
+
+  '@eslint/config-array@0.23.7':
+    dependencies:
+      '@eslint/object-schema': 3.0.5
+      debug: 4.4.3
+      minimatch: 11.0.10
+    transitivePeerDependencies:
+      - supports-color
 
   '@eslint/config-array@0.23.7(supports-color@10.2.2)':
     dependencies:
@@ -10450,6 +10466,17 @@ snapshots:
       '@loadsheet/kit': 0.2.0(typescript@7.0.2)
       '@loadsheet/schema': 0.2.0(typescript@7.0.2)
       tinyaml: 0.1.2(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(vite-doctor@0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(9bd0a9fbc83696cf08b63bbff6d042bd))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2))
+    transitivePeerDependencies:
+      - eslint
+      - typescript
+      - vite-doctor
+      - yaml-eslint-parser
+
+  '@loadsheet/harnesses@0.2.0(eslint@10.16.0(jiti@2.7.0))(typescript@7.0.2)(vite-doctor@0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(jiti@2.7.0))(yaml-eslint-parser@2.1.0)':
+    dependencies:
+      '@loadsheet/kit': 0.2.0(typescript@7.0.2)
+      '@loadsheet/schema': 0.2.0(typescript@7.0.2)
+      tinyaml: 0.1.2(eslint@10.16.0(jiti@2.7.0))(vite-doctor@0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(jiti@2.7.0))(yaml-eslint-parser@2.1.0)
     transitivePeerDependencies:
       - eslint
       - typescript
@@ -12233,6 +12260,15 @@ snapshots:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       oxc-parser: 0.148.0
 
+  '@shadcn/lint@0.2.5(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))':
+    dependencies:
+      '@eslint/core': 0.17.0
+      cn: 0.4.0
+    optionalDependencies:
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+      eslint: 10.16.0(jiti@2.7.0)
+      oxc-parser: 0.148.0
+
   '@shikijs/core@4.6.0':
     dependencies:
       '@shikijs/primitive': 4.6.0
@@ -12787,6 +12823,19 @@ snapshots:
       - supports-color
     optional: true
 
+  '@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
+    dependencies:
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.74.0
+      debug: 4.4.3
+      eslint: 10.16.0(jiti@2.7.0)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - supports-color
+
   '@typescript-eslint/project-service@8.74.0(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/tsconfig-utils': 8.74.0(typescript@6.0.3)
@@ -12805,6 +12854,15 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
     optional: true
+
+  '@typescript-eslint/project-service@8.74.0(typescript@6.0.3)':
+    dependencies:
+      '@typescript-eslint/tsconfig-utils': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.74.0
+      debug: 4.4.3
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - supports-color
 
   '@typescript-eslint/scope-manager@8.74.0':
     dependencies:
@@ -12852,6 +12910,21 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
     optional: true
+
+  '@typescript-eslint/typescript-estree@8.74.0(typescript@6.0.3)':
+    dependencies:
+      '@typescript-eslint/project-service': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/tsconfig-utils': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/visitor-keys': 8.74.0
+      debug: 4.4.3
+      minimatch: 11.0.10
+      semver: 7.8.6
+      tinyglobby: 0.2.17
+      ts-api-utils: 2.5.0(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - supports-color
 
   '@typescript-eslint/visitor-keys@8.74.0':
     dependencies:
@@ -14806,6 +14879,17 @@ snapshots:
       jiti: 2.7.0
       magicast: 0.5.5
 
+  c12@4.0.0-rc.4(jiti@2.7.0):
+    dependencies:
+      confbox: 0.3.2
+      defu: 6.1.7
+      exsolve: 1.2.0
+      pathe: 2.0.3
+      pkg-types: 2.4.0
+      rc9: 3.1.0
+    optionalDependencies:
+      jiti: 2.7.0
+
   cac@7.1.1: {}
 
   cacheable@2.5.0:
@@ -15529,6 +15613,10 @@ snapshots:
       '@libsql/client': 0.18.0
       drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
 
+  debug@4.4.3:
+    dependencies:
+      ms: 2.1.3
+
   debug@4.4.3(supports-color@10.2.2):
     dependencies:
       ms: 2.1.3
@@ -15802,6 +15890,19 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.0.2)
 
+  eslint-plugin-vue@10.13.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.16.0(jiti@2.7.0))):
+    dependencies:
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(jiti@2.7.0))
+      eslint: 10.16.0(jiti@2.7.0)
+      natural-compare: 1.4.0
+      nth-check: 2.1.1
+      postcss-selector-parser: 7.2.1
+      semver: 7.8.6
+      vue-eslint-parser: 10.5.1(eslint@10.16.0(jiti@2.7.0))
+      xml-name-validator: 5.0.0
+    optionalDependencies:
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+
   eslint-scope@9.1.2:
     dependencies:
       '@types/esrecurse': 4.3.1
@@ -15812,6 +15913,43 @@ snapshots:
   eslint-visitor-keys@3.4.3: {}
 
   eslint-visitor-keys@5.0.1: {}
+
+  eslint@10.16.0(jiti@2.7.0):
+    dependencies:
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(jiti@2.7.0))
+      '@eslint-community/regexpp': 4.12.4
+      '@eslint/config-array': 0.23.7
+      '@eslint/config-helpers': 0.7.0
+      '@eslint/core': 1.2.1
+      '@eslint/plugin-kit': 0.7.3
+      '@humanfs/node': 0.16.8
+      '@humanwhocodes/module-importer': 1.0.1
+      '@humanwhocodes/retry': 0.4.3
+      '@types/estree': 1.0.10
+      ajv: 6.15.0
+      cross-spawn: 7.1.2
+      debug: 4.4.3
+      escape-string-regexp: 4.0.0
+      eslint-scope: 9.1.2
+      eslint-visitor-keys: 5.0.1
+      espree: 11.2.0
+      esquery: 1.7.0
+      esutils: 2.0.3
+      fast-deep-equal: 3.1.3
+      file-entry-cache: 11.1.5
+      find-up: 5.0.0
+      glob-parent: 6.0.2
+      ignore: 5.3.2
+      imurmurhash: 0.1.4
+      is-glob: 4.0.3
+      json-stable-stringify-without-jsonify: 1.0.1
+      minimatch: 11.0.10
+      natural-compare: 1.4.0
+      optionator: 0.9.4
+    optionalDependencies:
+      jiti: 2.7.0
+    transitivePeerDependencies:
+      - supports-color
 
   eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2):
     dependencies:
@@ -16201,6 +16339,18 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
       yaml-eslint-parser: 2.1.0
+
+  glosslint@0.2.3(eslint@10.16.0(jiti@2.7.0)):
+    dependencies:
+      cac: 7.1.1
+      jsonc-eslint-parser: 3.3.2
+      readerly: 0.1.1
+      scule: 1.3.0
+      tinyglobby: 0.2.17
+      yaml: 2.9.1
+      yaml-eslint-parser: 2.1.0
+    optionalDependencies:
+      eslint: 10.16.0(jiti@2.7.0)
 
   gopd@1.2.0: {}
 
@@ -16715,6 +16865,23 @@ snapshots:
 
   math-intrinsics@1.1.0: {}
 
+  mdast-util-from-markdown@2.1.0:
+    dependencies:
+      '@types/mdast': 4.0.4
+      '@types/unist': 3.0.3
+      decode-named-character-reference: 1.3.0
+      devlop: 1.1.0
+      mdast-util-to-string: 4.0.0
+      micromark: 4.0.3
+      micromark-util-decode-numeric-character-reference: 2.0.2
+      micromark-util-decode-string: 2.0.1
+      micromark-util-normalize-identifier: 2.0.1
+      micromark-util-symbol: 2.0.1
+      micromark-util-types: 2.0.3
+      unist-util-stringify-position: 4.0.0
+    transitivePeerDependencies:
+      - supports-color
+
   mdast-util-from-markdown@2.1.0(supports-color@10.2.2):
     dependencies:
       '@types/mdast': 4.0.4
@@ -16873,6 +17040,29 @@ snapshots:
   micromark-util-symbol@2.0.1: {}
 
   micromark-util-types@2.0.3: {}
+
+  micromark@4.0.3:
+    dependencies:
+      '@types/debug': 4.1.13
+      debug: 4.4.3
+      decode-named-character-reference: 1.3.0
+      devlop: 1.1.0
+      micromark-core-commonmark: 2.0.4
+      micromark-factory-space: 2.1.0
+      micromark-util-character: 2.1.1
+      micromark-util-chunked: 2.0.1
+      micromark-util-combine-extensions: 2.0.1
+      micromark-util-decode-numeric-character-reference: 2.0.2
+      micromark-util-edit-map: 1.0.0
+      micromark-util-encode: 2.0.1
+      micromark-util-normalize-identifier: 2.0.1
+      micromark-util-resolve-all: 2.0.1
+      micromark-util-sanitize-uri: 2.0.1
+      micromark-util-subtokenize: 2.1.0
+      micromark-util-symbol: 2.0.1
+      micromark-util-types: 2.0.3
+    transitivePeerDependencies:
+      - supports-color
 
   micromark@4.0.3(supports-color@10.2.2):
     dependencies:
@@ -18799,6 +18989,12 @@ snapshots:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       vite-doctor: 0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(9bd0a9fbc83696cf08b63bbff6d042bd))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)
 
+  tinyaml@0.1.2(eslint@10.16.0(jiti@2.7.0))(vite-doctor@0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(jiti@2.7.0))(yaml-eslint-parser@2.1.0):
+    optionalDependencies:
+      eslint: 10.16.0(jiti@2.7.0)
+      vite-doctor: 0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(jiti@2.7.0)
+      yaml-eslint-parser: 2.1.0
+
   tinyaml@0.1.2(yaml-eslint-parser@2.1.0):
     optionalDependencies:
       yaml-eslint-parser: 2.1.0
@@ -19035,6 +19231,35 @@ snapshots:
       - webpack
     optional: true
 
+  unimport@6.4.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(oxc-parser@0.160.0):
+    dependencies:
+      acorn: 8.19.0
+      escape-string-regexp: 5.0.0
+      estree-walker: 3.0.3
+      local-pkg: 1.2.1
+      magic-string: 1.4.5
+      mlly: 1.8.2
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      pkg-types: 2.4.0
+      scule: 1.3.0
+      strip-literal: 4.0.0
+      tinyglobby: 0.2.17
+      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)
+      unplugin-utils: 0.3.2
+    optionalDependencies:
+      oxc-parser: 0.160.0
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - bun-types-no-globals
+      - esbuild
+      - rollup
+      - unloader
+      - vite
+      - webpack
+
   unimport@6.4.0(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       acorn: 8.19.0
@@ -19095,6 +19320,35 @@ snapshots:
       - vite
       - webpack
     optional: true
+
+  unimport@6.5.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(oxc-parser@0.160.0):
+    dependencies:
+      acorn: 8.19.0
+      escape-string-regexp: 5.0.0
+      estree-walker: 3.0.3
+      local-pkg: 1.2.1
+      magic-string: 1.4.5
+      mlly: 1.8.2
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      pkg-types: 2.4.0
+      scule: 1.3.0
+      strip-literal: 4.0.0
+      tinyglobby: 0.2.17
+      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)
+      unplugin-utils: 0.3.2
+    optionalDependencies:
+      oxc-parser: 0.160.0
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - bun-types-no-globals
+      - esbuild
+      - rollup
+      - unloader
+      - vite
+      - webpack
 
   unimport@6.5.0(esbuild@0.28.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
@@ -19186,6 +19440,35 @@ snapshots:
       - vite
       - webpack
     optional: true
+
+  unimport@7.0.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.160.0):
+    dependencies:
+      escape-string-regexp: 5.0.0
+      estree-walker: 3.0.3
+      local-pkg: 1.2.1
+      magic-string: 1.4.5
+      mlly: 1.8.2
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      pkg-types: 2.4.0
+      scule: 1.3.0
+      strip-literal: 4.0.0
+      tinyglobby: 0.2.17
+      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)
+      unplugin-utils: 0.3.2
+    optionalDependencies:
+      acorn: 8.19.0
+      oxc-parser: 0.160.0
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - bun-types-no-globals
+      - esbuild
+      - rollup
+      - unloader
+      - vite
+      - webpack
 
   unimport@7.0.3(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
@@ -19344,6 +19627,16 @@ snapshots:
       rollup: 4.69.3
       vite: '@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)'
     optional: true
+
+  unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2):
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@rolldown/pluginutils': 1.1.1
+      picomatch: 4.0.7
+      webpack-virtual-modules: 0.6.2
+    optionalDependencies:
+      esbuild: 0.28.2
+      vite: '@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1)'
 
   unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
@@ -19736,6 +20029,64 @@ snapshots:
       - webpack
     optional: true
 
+  vite-doctor@0.3.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(jiti@2.7.0):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@loadsheet/mcp': 0.1.7
+      '@shadcn/lint': 0.2.5(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/visitor-keys': 8.74.0
+      '@vue/compiler-sfc': 3.5.47
+      c12: 4.0.0-rc.4(jiti@2.7.0)
+      cac: 7.1.1
+      consola: 3.4.2
+      defu: 6.1.7
+      eslint: 10.16.0(jiti@2.7.0)
+      eslint-plugin-vue: 10.13.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.16.0(jiti@2.7.0)))
+      ignore: 7.0.17
+      magic-string: 1.4.5
+      mdast-util-from-markdown: 2.1.0
+      mime: 4.1.2
+      nostics: 1.4.0
+      oxc-parser: 0.160.0
+      path-to-regexp: 6.3.0
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      postcss: 8.5.33
+      postcss-selector-parser: 7.2.1
+      radix3: 1.1.2
+      readerly: 0.1.1
+      semver: 7.8.6
+      std-env: 4.3.0
+      tinyglobby: 0.2.17
+      typescript: 6.0.3
+      unimport: 7.0.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.160.0)
+      unimport-nitro-v6: unimport@6.4.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(oxc-parser@0.160.0)
+      unimport-nitro-v65: unimport@6.5.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(oxc-parser@0.160.0)
+      vue-eslint-parser: 10.5.1(eslint@10.16.0(jiti@2.7.0))
+      yaml: 2.9.1
+    optionalDependencies:
+      vite: '@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.1)'
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - '@stylistic/eslint-plugin'
+      - '@typescript/native'
+      - acorn
+      - bun-types-no-globals
+      - dotenv
+      - esbuild
+      - giget
+      - jiti
+      - magicast
+      - rolldown
+      - rollup
+      - supports-color
+      - unloader
+      - webpack
+
   vite-doctor@0.3.3(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -20121,6 +20472,18 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
+      eslint-scope: 9.1.2
+      eslint-visitor-keys: 5.0.1
+      espree: 11.2.0
+      esquery: 1.7.0
+      semver: 7.8.6
+    transitivePeerDependencies:
+      - supports-color
+
+  vue-eslint-parser@10.5.1(eslint@10.16.0(jiti@2.7.0)):
+    dependencies:
+      debug: 4.4.3
+      eslint: 10.16.0(jiti@2.7.0)
       eslint-scope: 9.1.2
       eslint-visitor-keys: 5.0.1
       espree: 11.2.0

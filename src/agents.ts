@@ -72,6 +72,7 @@ async function detectedAgents(supported: readonly AgentInfo[]): Promise<AgentInf
   return supported.filter((agent) => {
     if (detected.has(agent.id)) return true;
     const here = currentPlace();
+    // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the key comes from a closed set of this table's own names
     const key = UNSEEN_HOMES[agent.id];
     if (!key || !here.env[key]?.trim() || !isAgentId(agent.id)) return false;
     const home = agentLocations(agent.id, here).home;

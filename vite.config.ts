@@ -77,6 +77,8 @@ const CORE_MODULE = /[\\/](?:skillrc|fleethosts)[\\/]dist[\\/](.+)\.mjs$/;
 const CORE_DEPENDENCY = (() => {
   const names = (["skillrc", "fleethosts"] as const)
     .flatMap((name) => {
+      // doctor-disable-next-line typescript/boundaries/no-unvalidated-deserialization -- the build trusts the installed skillrc and fleethosts package manifests.
+      // SAFETY: installed npm manifests have an optional dependencies map of strings.
       const { dependencies = {} } = JSON.parse(
         readFileSync(join(corePackage(name), "package.json"), "utf8"),
       ) as { dependencies?: Record<string, string> };

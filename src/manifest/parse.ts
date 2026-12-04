@@ -138,6 +138,7 @@ function skillsGlob(file: string, at: string, value: unknown): string | undefine
 function fileSpecs(file: string, at: string, raw: Record<string, unknown>): FileSpecs | undefined {
   const out: FileSpecs = {};
   for (const kind of FILE_KINDS) {
+    // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the key comes from a closed set of this table's own names
     const value = raw[kind];
     if (value === undefined) continue;
     if (typeof value === "string") {

@@ -153,7 +153,7 @@ export async function fleetCommand(action: "sync" | "status" | "upgrade" | "init
  * when a host is unreachable, or a command timed out or exited nonzero, as fleet status does.
  */
 async function fleetRunCommand(loaded: Awaited<ReturnType<typeof loadManifest>>) {
-  // checkFleetArgs has rejected `fleet run` with no command.
+  // SAFETY: checkFleetArgs has rejected `fleet run` with no command.
   const words = commandAfterDashes() as [string, ...string[]];
   // Every positional after -- is a word of the command; the ones before it are hosts.
   const named = rest.slice(1, rest.length - words.length);

@@ -54,7 +54,8 @@
     "test": "vp test",
     "check": "vp check && pnpm typecheck && pnpm lint:words",
     "knip": "knip",
-    "ready": "vp fmt && pnpm build && pnpm check && pnpm knip && pnpm test",
+    "check:doctor": "vite-doctor . --framework vite --strict --max-warnings 0 --config doctor.config.json",
+    "ready": "vp fmt && pnpm build && pnpm check && pnpm check:doctor && pnpm knip && pnpm test",
     "prepare": "vp config",
     "lint:words": "glosslint check README.md docs/agent-setup.md"
   },
@@ -73,6 +74,7 @@
     "smol-toml": "1.9.1",
     "tsrs": "0.20.1-ts7.1.0-beta",
     "typescript": "^7.0.2",
+    "vite-doctor": "^0.3.3",
     "vite-plus": "^1.4.0"
   },
   "engines": {

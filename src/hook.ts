@@ -197,7 +197,7 @@ export async function runHook(agent: HookAgent, promptOnly = false) {
       const dir = join(claudeHome(), "skills");
       const { links } = readTargetManifest(places(), dir);
       const state = readJsonOrNothing(paths.state());
-      // Object.create returns any; a null prototype keeps a skill named __proto__ a plain key.
+      // SAFETY: Object.create returns any; a null prototype keeps a skill named __proto__ a plain key.
       const skills = Object.create(null) as Record<string, { addedAt: string }>;
       if (isRecord(state) && isRecord(state.skills))
         for (const [skill, record] of Object.entries(state.skills)) {
