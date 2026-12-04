@@ -59,7 +59,7 @@ ok   agents agree: 2 agent folders show the same skills
 
 Run `fleetrc doctor --mcp` to connect to the Streamable HTTP servers fleetrc synced into agent configs and list their tools. It does not call any tools. Compatibility findings apply only to configured agents that is-mcp-ok supports. A probe or compatibility error fails the check; HTTP `401` or `403` produces a sign-in warning instead.
 
-Entries configured for legacy SSE and URLs with variables are skipped. Local stdio servers are not started or listed. Without `--mcp`, doctor does not probe MCP endpoints.
+Entries configured for legacy SSE and URLs with variables are skipped. Cursor's config does not say which remote transport to use. For endpoints synced only to Cursor or to agents configured for legacy SSE, doctor tries Streamable HTTP first. If initialization returns HTTP `400`, `404`, or `405`, doctor checks for the legacy SSE handshake and skips the endpoint if it finds one. Local stdio servers are not started or listed. Without `--mcp`, doctor does not probe MCP endpoints.
 
 ## JSON
 

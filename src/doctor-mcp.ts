@@ -10,6 +10,7 @@ import {
   mcpEndpointLabel,
   McpFetchError,
   type McpClient,
+  parseMcpEndpoint,
 } from "is-mcp-ok";
 import { isRecord, readConfigFile, valueAt } from "skillrc/io";
 import { parse as parseToml } from "smol-toml";
@@ -63,6 +64,61 @@ function remotes(): Remote[] {
   return [...found.values()];
 }
 
+async function startsWithSseEndpoint(body: ReadableStream<Uint8Array>): Promise<boolean> {
+  const decoder = new TextDecoder();
+  let remaining = 8_192;
+  let line = "";
+  let event = "";
+  let hasData = false;
+  let skipLf = false;
+  for await (const chunk of body) {
+    const text = decoder.decode(chunk.subarray(0, remaining), { stream: true });
+    for (const char of text) {
+      const ignore = skipLf && char === "\n";
+      skipLf = char === "\r";
+      if (ignore) continue;
+      if (char !== "\r" && char !== "\n") {
+        line += char;
+        continue;
+      }
+      if (!line) {
+        if (hasData) return event === "endpoint";
+        event = "";
+      } else if (line === "event" || line.startsWith("event:")) {
+        event = line.slice(6).replace(/^ /, "");
+      } else if (line.startsWith("data:") && line.slice(5).trim()) {
+        hasData = true;
+      }
+      line = "";
+    }
+    remaining -= chunk.byteLength;
+    if (remaining <= 0) break;
+  }
+  return false;
+}
+
+/** Recognize the legacy handshake without sending anything to the advertised session URL. */
+async function isLegacySse(url: string): Promise<boolean> {
+  const endpoint = parseMcpEndpoint(url);
+  if (!endpoint) return false;
+  try {
+    const response = await fetch(endpoint, {
+      headers: { accept: "text/event-stream" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(3_000),
+    });
+    const mime = response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+    if (response.ok && mime === "text/event-stream" && response.body) {
+      return await startsWithSseEndpoint(response.body);
+    }
+    await response.body?.cancel();
+    return false;
+  } catch {
+    // An inconclusive handshake must not hide the original Streamable HTTP failure.
+    return false;
+  }
+}
+
 async function checkRemote({ server, url, agents, sseAgents }: Remote): Promise<Check> {
   const name = `mcp ${server}`;
   const label = mcpEndpointLabel(url);
@@ -76,10 +132,29 @@ async function checkRemote({ server, url, agents, sseAgents }: Remote): Promise<
   // A reference such as ${VAR} is resolved by the agent, which this does not know.
   if (/\$|\{env:/.test(url))
     return report({ ok: true, skipped: true, detail: "URL has a variable; not checked" });
+  // Only Cursor leaves the transport ambiguous. A failure after initialize is not a fallback cue.
+  let initialStatus: number | undefined;
+  const cursorOnly = agents.every((agent) => agent === "cursor");
   let list;
   try {
-    list = await fetchMcpToolList(url, { timeout: 15_000, deadline: 30_000 });
+    list = await fetchMcpToolList(url, {
+      timeout: 15_000,
+      deadline: 30_000,
+      ...(cursorOnly && {
+        fetch: async (input, init) => {
+          const response = await fetch(input, init);
+          initialStatus ??= response.status;
+          return response;
+        },
+      }),
+    });
   } catch (error) {
+    if (
+      error instanceof McpFetchError &&
+      (initialStatus === 400 || initialStatus === 404 || initialStatus === 405) &&
+      (await isLegacySse(url))
+    )
+      return report({ ok: true, skipped: true, detail: "legacy SSE (cursor) not checked" });
     // The config's headers are references this does not resolve, so a sign-in wall is not a fault.
     if (error instanceof McpFetchError && (error.status === 401 || error.status === 403))
       return report({

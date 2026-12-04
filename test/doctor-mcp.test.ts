@@ -26,7 +26,17 @@ const server = createServer((req, res) => {
     return;
   }
   if (req.url === "/sse") {
+    if (req.method === "GET") {
+      res.writeHead(200, { "content-type": "text/event-stream; charset=utf-8" });
+      res.write(": ready\r\n\r\nevent: endpoint\r\ndata: /messages?sessionId=fixture\r\n\r\n");
+      return;
+    }
     res.writeHead(405, { allow: "GET" }).end();
+    return;
+  }
+  if (req.url === "/wrong-path") {
+    res.writeHead(req.method === "GET" ? 200 : 405, { "content-type": "text/event-stream" });
+    res.end("event: message\ndata: Not an MCP endpoint\n\n");
     return;
   }
   let body = "";
@@ -134,6 +144,34 @@ describe("doctor --mcp", () => {
       }),
     ]);
     expect(hits).toEqual([]);
+  });
+
+  it("distinguishes Cursor legacy SSE from Streamable HTTP and a broken endpoint", async () => {
+    const m = await setup(["cursor"], {
+      events: { type: "sse", url: `${base}/sse` },
+      good: { type: "http", url: `${base}/mcp` },
+      wrong: { type: "http", url: `${base}/wrong-path` },
+    });
+    hits.length = 0;
+    const all = await checks(m, "--mcp");
+    expect(all.find((check) => check.name === "mcp events")).toMatchObject({
+      ok: true,
+      skipped: true,
+      detail: expect.stringContaining("legacy SSE (cursor)"),
+    });
+    expect(all.find((check) => check.name === "mcp good")).toMatchObject({
+      ok: true,
+      detail: expect.stringContaining("1 tool"),
+    });
+    expect(all.find((check) => check.name === "mcp wrong")).toMatchObject({
+      ok: false,
+      detail: expect.stringContaining("HTTP 405"),
+    });
+    expect(hits.filter((hit) => hit.includes("/sse") || hit.includes("/messages"))).toEqual([
+      "POST /sse",
+      "GET /sse",
+    ]);
+    expect(hits).not.toContain("GET /mcp");
   });
 
   it.each([
