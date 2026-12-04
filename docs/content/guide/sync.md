@@ -43,7 +43,7 @@ Each agent folder keeps a `.fleetrc-manifest.json` that lists what fleetrc linke
 
 ## State and lock
 
-The state folder is `~/.local/state/fleetrc`, or `$XDG_STATE_HOME/fleetrc`, or `%LOCALAPPDATA%\fleetrc` on Windows. `config.json` is in `~/.config/fleetrc`. [Environment variables](/reference/cli#environment-variables) lists what moves them.
+The state folder is `~/.local/state/fleetrc`, or `$XDG_STATE_HOME/fleetrc`, or `%LOCALAPPDATA%\fleetrc` on Windows. `config.json` is in `~/.config/fleetrc`. [Environment variables](../reference/cli.md#environment-variables) lists what moves them.
 
 | Path | Holds |
 | --- | --- |
@@ -123,4 +123,4 @@ If either fails, the sync still succeeds. The report gains a warning, such as `r
 
 A source that fails to fetch keeps its last good copy. The report warns `kept the last good copy` and records the failure in `errors`. A manifest in `extends` that does not load keeps the skills it gave last time.
 
-A failing manifest `hooks` command adds an error as well. Any error makes the sync exit `1`, and `status` shows `(with errors)` after the last run time. A usage mistake exits `2`. See [Command line](/reference/cli#exit-codes).
+A failing manifest `hooks` command adds an error as well. Any error makes the sync exit `1`, and `status` shows `(with errors)` after the last run time. A usage mistake exits `2`. See [Command line](../reference/cli.md#exit-codes).

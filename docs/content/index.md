@@ -58,5 +58,5 @@ SSH hosts and Tailscale tags
 ## When it syncs
 
 - An active fleetrc session hook in Claude Code or Codex starts a background sync when none was tried in the last 15 minutes and none is running.
-- For automatic sync on any machine without an active fleetrc session hook, use the [timer](/guide/timer): systemd, launchd or Task Scheduler.
+- For automatic sync on any machine without an active fleetrc session hook, use the [timer](./guide/timer.md): systemd, launchd or Task Scheduler.
 - `fleetrc fleet sync` syncs every machine in `fleet` from the one you're on.

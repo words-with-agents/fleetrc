@@ -11,8 +11,21 @@ const visit = (nodes: Node[]) => {
 }
 const wrapCode = { name: 'fleetrc-wrap-code', post: (state: { tree: { nodes: Node[] } }) => visit(state.tree.nodes) }
 
+// Relative Markdown links work on GitHub; the site uses extensionless routes.
+const rewriteLinks = (nodes: Node[]) => {
+  for (const node of nodes) {
+    if (!Array.isArray(node)) continue
+    const [tag, attrs, ...children] = node
+    if (tag === 'a' && typeof attrs.href === 'string') {
+      attrs.href = attrs.href.replace(/^\.\.?\/((?:guide|reference)\/[\w-]+)\.md(?=#|$)/, '/$1')
+    }
+    rewriteLinks(children)
+  }
+}
+const docsLinks = { name: 'fleetrc-docs-links', post: (state: { tree: { nodes: Node[] } }) => rewriteLinks(state.tree.nodes) }
+
 export default {
-  plugins: [wrapCode],
+  plugins: [wrapCode, docsLinks],
   // The package manager tabs of every `sh pm` block: pnpm first, each with its logo. The logos are vscode-icons'
   // file-type icons (MIT), inlined so a page parses without asking the Iconify API for them. pnpm's white blocks are
   // grey, so they show on the light theme too.

@@ -1,6 +1,6 @@
 {
   "name": "fleetrc",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "The same skills on every agent and every machine, synced when an agent session starts.",
   "keywords": [
     "agent-skills",
@@ -52,10 +52,11 @@
     "fmt": "vp fmt",
     "typecheck": "tsrs --noEmit",
     "test": "vp test",
-    "check": "vp check && pnpm typecheck",
+    "check": "vp check && pnpm typecheck && pnpm lint:words",
     "knip": "knip",
     "ready": "vp fmt && pnpm build && pnpm check && pnpm knip && pnpm test",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "lint:words": "glosslint check README.md docs/agent-setup.md"
   },
   "devDependencies": {
     "@loadsheet/harnesses": "^0.2.0",
@@ -64,6 +65,7 @@
     "cron-schedule": "^6.0.0",
     "fastest-levenshtein": "1.0.16",
     "fleethosts": "^0.1.0",
+    "glosslint": "^0.2.3",
     "jsonc-parser": "3.3.1",
     "knip": "^6.50.0",
     "publint": "^0.3.25",

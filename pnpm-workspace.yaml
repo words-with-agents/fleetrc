@@ -17,6 +17,8 @@ minimumReleaseAgeExclude:
   - "@vite-hub/*"
   # vite-doctor checks the docs app (docs/check:doctor); words-with-agents publishes it.
   - vite-doctor@0.3.1
+  # glosslint checks the words of the docs (lint:words).
+  - glosslint@0.2.3
 # The @vite-hub/schedule preview depends on the @vite-hub/runtime preview by pkg.pr.new URL, an "exotic"
 # subdependency. Drop this once @vite-hub/schedule/os is published to npm.
 blockExoticSubdeps: false

@@ -36,4 +36,4 @@ npx fleetrc init my-team/agents
 In Codex, open `/hooks` once and approve the fleetrc hook.
 ::
 
-For automatic sync on a machine without an active fleetrc session hook in Claude Code or Codex, add `--timer` or run `fleetrc timer install` after setup. This includes machines running only other agents, such as Cursor, OpenCode or Gemini CLI. See [Timer](/guide/timer).
+For automatic sync on a machine without an active fleetrc session hook in Claude Code or Codex, add `--timer` or run `fleetrc timer install` after setup. This includes machines running only other agents, such as Cursor, OpenCode or Gemini CLI. See [Timer](../guide/timer.md).

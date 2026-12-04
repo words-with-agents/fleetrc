@@ -5,7 +5,7 @@ navigation.order: 7
 icon: i-lucide-timer
 ---
 
-The timer runs `fleetrc sync` on a schedule, with no agent involved. Use it for automatic sync on any machine without an active fleetrc [session hook](/guide/hooks-and-mcp#session-hooks) in Claude Code or Codex, including servers and machines that run only other agents.
+The timer runs `fleetrc sync` on a schedule, with no agent involved. Use it for automatic sync on any machine without an active fleetrc [session hook](../guide/hooks-and-mcp.md#session-hooks) in Claude Code or Codex, including servers and machines that run only other agents.
 
 ```sh
 fleetrc timer install
@@ -46,7 +46,7 @@ The manifest's `timer` field sets the schedule. Both keys are optional.
 | `cron` | `*/30 * * * *` | Five fields: minute, hour, day of month, month, day of week. |
 | `timeZone` | `local` | An IANA name such as `Europe/Madrid` or `UTC`, or `local` for the machine's zone. |
 
-fleetrc refuses a cron or zone it cannot read when it loads the manifest. After you change either, run `timer install` again. [`doctor`](/reference/doctor) warns until you do.
+fleetrc refuses a cron or zone it cannot read when it loads the manifest. After you change either, run `timer install` again. [`doctor`](../reference/doctor.md) warns until you do.
 
 ## Where it runs
 

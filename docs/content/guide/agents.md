@@ -21,7 +21,7 @@ Agent ids and skills folders come from the `skills` package, through skillrc. Cl
 | MCP servers | Claude Code, Codex, Grok, Gemini CLI, OpenCode, Cursor, GitHub Copilot |
 | Agent hooks | Claude Code, Codex, Grok, Gemini CLI, Cursor |
 
-A plain glob for `subagents` or `commands` goes to Claude Code only. A glob for `instructions` goes to every agent with an instruction file. An object of globs by agent id sends files elsewhere. Files are linked as they are. See [Hooks and MCP](/guide/hooks-and-mcp).
+A plain glob for `subagents` or `commands` goes to Claude Code only. A glob for `instructions` goes to every agent with an instruction file. An object of globs by agent id sends files elsewhere. Files are linked as they are. See [Hooks and MCP](../guide/hooks-and-mcp.md).
 
 ## Choose agents
 

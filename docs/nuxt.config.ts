@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { detectHost } from 'vite-hub'
 
 // Local builds and CI run on Node with SQLite. Cloudflare Workers Builds deploys main: it sets WORKERS_CI, so its build
-// targets Cloudflare with the D1 database and KV namespace pinned below, and `pnpm run deploy` applies D1 migrations and
-// uploads the Worker. `vitehub deploy --host cloudflare` (which sets VITEHUB_HOST) still deploys by hand.
+// targets Cloudflare with the D1 database and KV namespace pinned below. From docs/, `pnpm run deploy:provisioned`
+// applies D1 migrations and uploads the Worker. `vitehub deploy --host cloudflare` still deploys by hand.
 const host = detectHost() ?? 'node'
 
 const root = new URL('./', import.meta.url)

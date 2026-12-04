@@ -16,7 +16,7 @@ Run `fleetrc <command>` to sync skills, edit the manifest, and manage the machin
 | `fleetrc status` | Show the last run, held and pending updates, edited skills, and sessions to restart. |
 | `fleetrc list` | List the linked skills, files, and config entries, and where each comes from. |
 | `fleetrc agents` | List every agent id, which are installed here, and where each reads skills. |
-| `fleetrc doctor` | Check Node.js, git access, the sync trigger, and duplicate skills. See [Doctor](/reference/doctor). |
+| `fleetrc doctor` | Check Node.js, git access, the sync trigger, and duplicate skills. See [Doctor](../reference/doctor.md). |
 | `fleetrc add <source>` | Add a source to the manifest, then sync. |
 | `fleetrc remove <source\|skill>` | Remove a source, or exclude one skill from its source. |
 | `fleetrc adopt <path>` | Move a hand-made skill folder into your personal repository. |
@@ -45,7 +45,7 @@ These flags work on most commands. A command that does not take a flag exits `2`
 | `-v`, `--version` | Print the version. |
 | `-h`, `--help` | Show help. |
 
-`--copy` and `--no-copy` together exit `2`. A dry run does not save the choice. See [Syncing](/guide/sync#link-or-copy).
+`--copy` and `--no-copy` together exit `2`. A dry run does not save the choice. See [Syncing](../guide/sync.md#link-or-copy).
 
 These flags belong to one or a few commands:
 
@@ -85,7 +85,7 @@ With `--json`, a command prints one document on stdout and its messages on stder
 
 | Command | The document |
 | --- | --- |
-| `sync`, `update` | The sync report, with a `fleetrc` field for the version. See [Syncing](/guide/sync#report). |
+| `sync`, `update` | The sync report, with a `fleetrc` field for the version. See [Syncing](../guide/sync.md#report). |
 | `init` | `{ plan, applied, sync, installed, hooks?, timer? }`. With `--dry-run`, the plan with `launcher`, `hooks`, and `timer`. |
 | `status` | `manifest`, `lastRun`, `lastChange`, `files`, `entries`, `forks`, `staleSessions`, `trigger`, `timer`, and `timerSchedule` when the schedule drifted. |
 | `list` | `version`, `lastChange`, `skills`, `files`, and `entries`. |
@@ -134,7 +134,7 @@ fleetrc sets some variables itself. The timer and the syncs a session hook start
 
 ## sync
 
-`sync [source]` fetches every source, links the skills, and prints a report. With a source id, it fetches only that source and links the others from what is on disk. It exits `1` when the report has errors. See [Syncing](/guide/sync) for what a sync does.
+`sync [source]` fetches every source, links the skills, and prints a report. With a source id, it fetches only that source and links the others from what is on disk. It exits `1` when the report has errors. See [Syncing](../guide/sync.md) for what a sync does.
 
 ```sh
 fleetrc sync --offline
@@ -184,7 +184,7 @@ Each command edits the manifest and then syncs. A manifest fetched from a reposi
 
 ## timer
 
-`timer install` installs a user timer that runs `sync` on the manifest's `timer.cron`: systemd on Linux, launchd on macOS, Task Scheduler on Windows. `timer remove` removes it. `timer status` shows it and exits `1` when none is installed. `timer status` takes no `--dry-run`. See [Timer](/guide/timer).
+`timer install` installs a user timer that runs `sync` on the manifest's `timer.cron`: systemd on Linux, launchd on macOS, Task Scheduler on Windows. `timer remove` removes it. `timer status` shows it and exits `1` when none is installed. `timer status` takes no `--dry-run`. See [Timer](../guide/timer.md).
 
 ## fleet
 
@@ -199,11 +199,11 @@ Each command edits the manifest and then syncs. A manifest fetched from a reposi
 | `fleet add [host...]` | Add hosts to the manifest. With none, suggest machines and tags on your tailnet. |
 | `fleet run [host...] -- <command>` | Run the command on the named targets, or here and across the fleet if no hosts are named. Prefix output with the host's name. |
 
-`fleet init` passes `--copy`, `--no-copy`, `--timer`, `--no-hooks`, and `--force` to each host. `fleet status`, `upgrade`, and `run` reject `--dry-run`. All actions but `add` exit `1` when a host is unreachable or the requested action fails. A failed previous sync is shown as `with errors` but does not by itself make `fleet status` exit nonzero. When `fleet run` names a Tailscale tag, it includes the controller if it matches the tag. See [Fleet](/guide/fleet).
+`fleet init` passes `--copy`, `--no-copy`, `--timer`, `--no-hooks`, and `--force` to each host. `fleet status`, `upgrade`, and `run` reject `--dry-run`. All actions but `add` exit `1` when a host is unreachable or the requested action fails. A failed previous sync is shown as `with errors` but does not by itself make `fleet status` exit nonzero. When `fleet run` names a Tailscale tag, it includes the controller if it matches the tag. See [Fleet](../guide/fleet.md).
 
 ## hook and self-install
 
-`hook install [agent]` adds the session hooks, and `hook remove [agent]` takes them out. The agent is `claude-code` or `codex`. Without one, the command acts on each agent whose folder exists. When a session starts, the hook starts a background sync if none was tried in the last 15 minutes and none is running. See [Hooks and MCP](/guide/hooks-and-mcp).
+`hook install [agent]` adds the session hooks, and `hook remove [agent]` takes them out. The agent is `claude-code` or `codex`. Without one, the command acts on each agent whose folder exists. When a session starts, the hook starts a background sync if none was tried in the last 15 minutes and none is running. See [Hooks and MCP](../guide/hooks-and-mcp.md).
 
 `self-install` copies this fleetrc into the state folder, where the launcher, the hooks, and the timer run it.
 

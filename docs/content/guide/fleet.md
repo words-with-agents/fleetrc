@@ -105,4 +105,4 @@ On Tailscale, set the manifest once in your tailnet policy's `nodeAttrs`:
 
 ## From code
 
-`runOnFleet(argv, { timeoutMs })` from `fleetrc` runs a command on every host in the fleet as `fleet run` does, but never on this machine. It returns `undefined` when there is no config or the fleet is empty. See the [CLI reference](/reference/cli).
+`runOnFleet(argv, { timeoutMs })` from `fleetrc` runs a command on every host in the fleet as `fleet run` does, but never on this machine. It returns `undefined` when there is no config or the fleet is empty. See the [CLI reference](../reference/cli.md).

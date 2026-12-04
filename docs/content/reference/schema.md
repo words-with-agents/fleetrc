@@ -5,7 +5,7 @@ navigation.order: 2
 icon: i-lucide-braces
 ---
 
-[`schema.json`](https://github.com/words-with-agents/fleetrc/blob/main/schema.json) documents the manifest for editors, and the parser enforces it. A test checks that both accept the same fields. For how the fields work together, read [The manifest](/guide/manifest).
+[`schema.json`](https://github.com/words-with-agents/fleetrc/blob/main/schema.json) documents the manifest for editors, and the parser enforces it. A test checks that both accept the same fields. For how the fields work together, read [The manifest](../guide/manifest.md).
 
 For completion and checks in your editor, put this at the top of the manifest:
 
@@ -69,7 +69,7 @@ An index takes only `id`, `include`, `exclude` and `update` from this table.
 
 An `id` uses letters, digits, `.`, `_` and `-`, starts with a letter or digit, and can't be a Windows device name such as `con`. Two ids that differ only in case count as one.
 
-An object for `instructions`, `subagents` or `commands` maps agent ids to globs; [The manifest](/guide/manifest#instructions-subagents-and-commands) lists the ids. [Hooks and MCP](/guide/hooks-and-mcp) covers `mcp` and `agentHooks`.
+An object for `instructions`, `subagents` or `commands` maps agent ids to globs; [The manifest](../guide/manifest.md#instructions-subagents-and-commands) lists the ids. [Hooks and MCP](../guide/hooks-and-mcp.md) covers `mcp` and `agentHooks`.
 
 ## Forks, hooks and timer
 

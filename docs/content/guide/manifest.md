@@ -32,7 +32,7 @@ A path that exists on this machine wins over a repository of the same shape, so 
 If the folder or repository has no `.fleetrc/manifest.json`, `init` stops and tells you to name the file as `<repo>//<file>`.
 
 > [!NOTE]
-> Other machines can't read a manifest that lives on this one. `fleetrc fleet init` needs a manifest in a repository. See [Fleet](/guide/fleet).
+> Other machines can't read a manifest that lives on this one. `fleetrc fleet init` needs a manifest in a repository. See [Fleet](../guide/fleet.md).
 
 ## Example
 
@@ -66,7 +66,7 @@ If the folder or repository has no `.fleetrc/manifest.json`, `init` stops and te
 }
 ```
 
-Add `$schema` to get completion and checks in your editor. [Manifest schema](/reference/schema) lists every field.
+Add `$schema` to get completion and checks in your editor. [Manifest schema](../reference/schema.md) lists every field.
 
 ## Sources
 
@@ -166,7 +166,7 @@ A team manifest that fails to load is also a warning. The rest of the sync goes 
 { "agents": ["claude-code", "codex"] }
 ```
 
-`fleetrc agents` prints every id and which ones are installed. An unknown id fails the manifest, and names the closest id when one is near. See the [CLI reference](/reference/cli).
+`fleetrc agents` prints every id and which ones are installed. An unknown id fails the manifest, and names the closest id when one is near. See the [CLI reference](../reference/cli.md).
 
 ## Instructions, subagents and commands
 
@@ -194,7 +194,7 @@ The `instructions` glob must match one file. Each agent gets the file as its own
 }
 ```
 
-`mcp` and `agentHooks` sync MCP servers and agent hooks, and the manifest's `hooks` run commands after a sync. [Hooks and MCP](/guide/hooks-and-mcp) covers all three.
+`mcp` and `agentHooks` sync MCP servers and agent hooks, and the manifest's `hooks` run commands after a sync. [Hooks and MCP](../guide/hooks-and-mcp.md) covers all three.
 
 ## Forks
 
@@ -217,7 +217,7 @@ The `instructions` glob must match one file. Each agent gets the file as its own
 | --- | --- |
 | `manifest` | Where the manifest is, as `<repo>//<file>` or an absolute path. A link that names a branch stays the link. Required. |
 | `copy` | `true` copies skill folders instead of linking them. Set by `--copy`, cleared by `--no-copy`. |
-| `timer` | `true` once this machine has the timer. See [Timer](/guide/timer). |
+| `timer` | `true` once this machine has the timer. See [Timer](../guide/timer.md). |
 | `tailscale` | `true` when the manifest came from the tailnet policy, so each sync asks again. |
 
 `init` writes it. You rarely edit it by hand.

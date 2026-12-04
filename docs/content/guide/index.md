@@ -6,7 +6,7 @@ navigation.title: Introduction
 icon: i-lucide-book-open
 ---
 
-fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine you use. One manifest in a git repository lists where they come from. `fleetrc init` points a machine at it and links each skill into every installed agent, such as Claude Code, Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot. An active fleetrc session hook in Claude Code or Codex can start a background sync. For automatic sync on machines without one of those hooks, use the [timer](/guide/timer). From one machine, `fleetrc fleet` sets up and syncs the rest over SSH or Tailscale.
+fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine you use. One manifest in a git repository lists where they come from. `fleetrc init` points a machine at it and links each skill into every installed agent, such as Claude Code, Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot. An active fleetrc session hook in Claude Code or Codex can start a background sync. For automatic sync on machines without one of those hooks, use the [timer](../guide/timer.md). From one machine, `fleetrc fleet` sets up and syncs the rest over SSH or Tailscale.
 
 ```json [.fleetrc/manifest.json]
 {
