@@ -173,7 +173,7 @@ async function main(): Promise<number> {
     case "agents":
       return agents();
     case "doctor": {
-      const checks = await doctor(values.manifest);
+      const checks = await doctor(values.manifest, values.mcp);
       if (json) emit(checks);
       else say(formatChecks(checks));
       return checks.every((check) => check.ok) ? 0 : 1;

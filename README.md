@@ -112,7 +112,7 @@ A full online `sync` also checks Git forks whose upstream is no longer a source.
 | `status`                                           | Show the last run, held or pending updates, edited skills and sessions to restart.                                                                |
 | `list`                                             | List linked skills, files and config entries. `list --json` reads local state only, with no network.                                              |
 | `agents`                                           | List every agent id, which ones are installed here, and where each reads skills and files.                                                        |
-| `doctor`                                           | Check Node.js, git access, session hooks or timer, and duplicate skills.                                                                          |
+| `doctor [--mcp]`                                   | Check Node.js, git access, session hooks or timer, and duplicate skills. `--mcp` also checks the tools of each remote MCP server sync wrote.      |
 | `add <source>`                                     | Add `owner/repo`, a git or index URL, `npm:<package>` or a local path and sync. Accepts `--id`, `--skills`, `--include`, `--exclude`, `--review`. |
 | `remove <source\|skill>`                           | Remove a source, or exclude a skill from its source or `extends` entry.                                                                           |
 | `adopt <path>`                                     | Move a hand-made skill folder into your `"adopt": true` working clone.                                                                            |

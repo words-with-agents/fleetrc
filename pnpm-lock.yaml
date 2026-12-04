@@ -187,6 +187,9 @@ importers:
       glosslint:
         specifier: ^0.2.3
         version: 0.2.3
+      is-mcp-ok:
+        specifier: ^0.1.1
+        version: 0.1.1
       jsonc-parser:
         specifier: 3.3.1
         version: 3.3.1
@@ -1539,6 +1542,11 @@ packages:
       ocache:
         optional: true
 
+  is-mcp-ok@0.1.1:
+    resolution: {integrity: sha512-cTtlamPvAxGR5Gv5tmwtHbmYuMbJ6jZVj4V0Kob/vF7wNjs5ucRBEzN01k/+cVMKd7WW3P/pjWzA5kAqPgQLOQ==}
+    engines: {node: '>=22.12.0'}
+    hasBin: true
+
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
@@ -2820,6 +2828,8 @@ snapshots:
     dependencies:
       rou3: 1.0.0
       srvx: 1.0.8
+
+  is-mcp-ok@0.1.1: {}
 
   jiti@2.7.0: {}
 

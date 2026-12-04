@@ -95,12 +95,19 @@ export default defineConfig({
   // core keeps its own dependencies external, so they are bundled here: tar, jsonc-parser and
   // smol-toml from skillrc, skills as skillrc vendors it, and what @loadsheet/harnesses imports.
   pack: {
-    noExternal: ["@vite-hub/schedule", "skillrc", "fleethosts", "@loadsheet/harnesses"],
+    noExternal: [
+      "@vite-hub/schedule",
+      "skillrc",
+      "fleethosts",
+      "@loadsheet/harnesses",
+      "is-mcp-ok",
+    ],
     deps: {
       onlyBundle: [
         "skillrc",
         "fleethosts",
         "@loadsheet/harnesses",
+        "is-mcp-ok",
         "nostics",
         "tar",
         "jsonc-parser",
