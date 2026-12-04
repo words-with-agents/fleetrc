@@ -1,6 +1,6 @@
 # fleetrc
 
-fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine, synced when an agent session starts or on a timer. This repository holds the manifest format (`src/manifest/`, `schema.json`), `config.json` and the CLI. The sync engine, file I/O and `skills` live in [skillrc](https://github.com/words-with-agents/skillrc) (`skillrc/io`, `skillrc/definitions`, `skillrc/sync`), and ssh hosts, `exec` and the state folders in [fleethosts](https://github.com/words-with-agents/fleethosts) (`fleethosts`, `fleethosts/exec`, `fleethosts/places`). Both are bundled into `dist/` at build time. An engine change lands in that repository first, then here by updating the dependency.
+fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine, synced when an agent session starts or on a timer. This repository holds the manifest format (`src/manifest/`, `schema.json`), `config.json`, the CLI (`src/cli.ts`, `src/cli/`), the session hook (`src/hook.ts`, `src/agenthooks.ts`), `init` (`src/init/`), the timer (`src/timer.ts`), `fleet` (`src/fleet.ts`) and `doctor` (`src/doctor.ts`). The sync engine, file I/O and the vendored `skills` package live in [skillrc](https://github.com/words-with-agents/skillrc) (`skillrc/io`, `skillrc/definitions`, `skillrc/sync`), and ssh hosts, `exec` and the state folders in [fleethosts](https://github.com/words-with-agents/fleethosts) (`fleethosts`, `fleethosts/exec`, `fleethosts/places`). Both are bundled into `dist/` at build time. An engine change lands in that repository first, then here by updating the dependency. `docs/` is the docs site at fleetrc.loadsheet.dev, a Nuxt app (`fleetrc-docs`) on ViteHub Docs with its pages in `docs/content/`; `docs/agent-setup.md`, the guide agents follow from the README's prompt, stays at that path.
 
 ## Rules
 
@@ -11,6 +11,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 - `config.json` is written through `writeConfig` and `updateConfig` in `manifest/config.ts`; `updateConfig` never creates one. The manifest is changed through `editManifest`, which validates with `parseManifest` before it writes and edits the file's text in place, writing the whole file only when the text edit can't follow the change.
 - The parser enforces the manifest and `schema.json` documents it; `test/schema.test.ts` holds them together. Change both.
 - One timer, `fleetrc-sync`, through `@vite-hub/schedule/os`: a systemd user timer on Linux, launchd on macOS, Task Scheduler on Windows. Windows links skills with junctions, or copies with `--copy`.
+- `docs/` is a separate Nuxt app with its own style, on Node 24. The root lint and format skip it; CI checks it with `pnpm --filter fleetrc-docs check:doctor`. Its pages describe the current CLI and `schema.json`.
 - A disabled Codex hook stays byte for byte as written (`DISABLED_POSIX`, `DISABLED_WINDOWS` in `agenthooks.ts`): Codex trusts a hook by its hash.
 
 ## Easy to break
@@ -20,6 +21,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 - **Hook commands fleetrc wrote before.** `OWN_COMMAND` in `agenthooks.ts` matches every form fleetrc has written. Change the command it writes and keep the old forms matching, or users get a second hook.
 - **Fleet host scripts.** `fleet.ts` builds POSIX sh strings that run on the remote host over ssh, with escaping for both TypeScript and sh. Read the produced string, not the template.
 - **Doctor and the CLI.** `doctor.ts` reports from the same helpers the CLI acts on (`manifestSpec` in `run-sync.ts`, hook detection in `agenthooks.ts`, timer state in `timer.ts`). Change the policy in that helper, so `doctor` and the command agree.
+- **Docs that quote the CLI.** `docs/content/reference/cli.md`, `reference/schema.md` and `reference/doctor.md` list commands, flags, fields and checks by hand. A change to `src/cli/args.ts`, `schema.json` or `doctor.ts` changes those pages in the same PR.
 - **Tests run `dist/cli.mjs`** (`cli` in `test/fixture.ts`), and the OS scheduler is faked by `test/guard/scheduler-guard.mjs`. Build before testing, or the tests check the previous build.
 
 ## Quick checks
@@ -36,6 +38,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 | Links, junctions or `--copy`              | `pnpm build && pnpm test test/platform.test.ts test/windows.test.ts`      |
 | Fleet (`fleet.ts`)                        | `pnpm build && pnpm test test/fleet.test.ts test/fleet-run.test.ts`       |
 | `package.json` exports, files or bundling | `pnpm build` (runs publint), then `pnpm test test/pack.test.ts`           |
+| Docs site (`docs/`)                       | `pnpm --filter fleetrc-docs build`, then `check:doctor`                   |
 | Unused files, exports or dependencies     | `pnpm knip`                                                               |
 | Before a PR                               | `pnpm ready`                                                              |
 

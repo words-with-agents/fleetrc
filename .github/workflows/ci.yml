@@ -18,6 +18,9 @@ env:
 # Open pull requests run the OS jobs on Linux only: the org's free plan runs 5 macOS jobs at a
 # time, so a full matrix on every PR kept them queued for hours. Pushes to main and release
 # verification still run macOS and Windows.
+#
+# Jobs that test the library install only it (`--filter fleetrc`): the docs site (docs/) needs
+# Node 24, and only the check job lints it.
 
 jobs:
   build:
@@ -61,6 +64,8 @@ jobs:
       - run: pnpm check
       # Vite Doctor, strict, fails on any error or warning.
       - run: pnpm check:doctor
+      # Vite Doctor fails on any error or warning in the docs app. Exceptions are documented at the affected lines.
+      - run: pnpm --filter fleetrc-docs check:doctor
 
   # Vitest against the built CLI, on Linux, macOS and Windows, with Node 22 and 24 (Linux only on PRs).
   test:
@@ -81,7 +86,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --filter fleetrc
       - run: pnpm build
       # Codex runs hooks with the user's $SHELL, so the hook's shell form is tested in fish and zsh too.
       - name: Install fish and zsh
@@ -114,7 +119,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --filter fleetrc
       - run: pnpm build
       - name: Pack
         run: pnpm pack --out "$RUNNER_TEMP/fleetrc.tgz"
@@ -165,7 +170,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --filter fleetrc
       - run: pnpm build
       - name: Pack
         run: pnpm pack --out "$RUNNER_TEMP/fleetrc.tgz"
@@ -197,7 +202,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --filter fleetrc
       - run: pnpm build
       - name: Windows break tests, with subst
         env:
