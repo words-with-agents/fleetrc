@@ -18,7 +18,7 @@ import {
   readText,
   replaceIfUnchanged,
   tildify,
-} from "@loadsheet/fleet/io";
+} from "skillrc/io";
 import { HOOK_AGENTS, type HookAgent } from "./hook.ts";
 import { AGENT_KINDS } from "./kinds.ts";
 import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstall.ts";

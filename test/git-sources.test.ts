@@ -6,8 +6,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { sha256 } from "@loadsheet/fleet/io";
-import { collisions, refusals } from "@loadsheet/fleet/io";
+import { sha256 } from "skillrc/io";
+import { collisions, refusals } from "skillrc/io";
 import {
   clone,
   isWindows,

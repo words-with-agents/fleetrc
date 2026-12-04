@@ -1,9 +1,8 @@
 import { existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, parse, relative } from "node:path";
-import { cloneAt, confine, isFileKind, type SourceResult } from "@loadsheet/fleet/sync";
+import { cloneAt, confine, isFileKind, type SourceResult } from "skillrc/sync";
 import {
-  GitError,
   inside,
   isRecord,
   lstat,
@@ -12,7 +11,8 @@ import {
   removeLink,
   UserError,
   tildify,
-} from "@loadsheet/fleet/io";
+} from "skillrc/io";
+import { GitError } from "fleethosts/exec";
 import { writeConfig } from "../manifest/config.ts";
 import { editManifest, loadManifest } from "../manifest/load.ts";
 import { paths, places } from "../paths.ts";

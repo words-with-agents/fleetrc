@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, dirname } from "node:path";
 import { formatHookChanges, type HookChange, installHooks, removeHooks } from "../agenthooks.ts";
-import { isRecord, readJsonOrNothing, UserError, writeJson, tildify } from "@loadsheet/fleet/io";
+import { isRecord, readJsonOrNothing, UserError, writeJson, tildify } from "skillrc/io";
 import { HOOK_AGENTS, type HookAgent, runHook } from "../hook.ts";
 import { applyPlan, applySkillBackups, cloneBeforeAdopt } from "../init/apply.ts";
 import { formatPlan, planInit } from "../init/plan.ts";

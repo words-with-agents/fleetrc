@@ -1,4 +1,4 @@
-import { isRecord, readJsonOrNothing, UserError, tildify } from "@loadsheet/fleet/io";
+import { isRecord, readJsonOrNothing, UserError, tildify } from "skillrc/io";
 import {
   commandLine,
   fleet,
@@ -10,13 +10,7 @@ import {
   resolveFleet,
   unpublished,
 } from "../fleet.ts";
-import {
-  fleetEntryProblem,
-  fleetSuggestions,
-  isTag,
-  runOnHosts,
-  tagProblem,
-} from "@loadsheet/fleet/hosts";
+import { fleetEntryProblem, fleetSuggestions, isTag, runOnHosts, tagProblem } from "fleethosts";
 import { recordConfiguredFleet } from "../manifest/config.ts";
 import { editManifest, loadManifest } from "../manifest/load.ts";
 import { hostManifestSpec, sameManifest, sharedManifestProblem } from "../manifest/locate.ts";

@@ -1,5 +1,5 @@
-import { tailscaleStatus } from "@loadsheet/fleet/hosts";
-import { isRecord } from "@loadsheet/fleet/io";
+import { tailscaleStatus } from "fleethosts";
+import { isRecord } from "skillrc/io";
 import { places } from "./paths.ts";
 
 /** The capability a tailnet policy's `nodeAttrs` grants to hand machines the manifest's location. */

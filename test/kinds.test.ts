@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, normalize, resolve, win32 } from "node:path";
-import { xdgDir } from "@loadsheet/fleet/io";
+import { xdgDir } from "skillrc/io";
 import { agentLocations } from "@loadsheet/harnesses/locations";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { agentFolders, agentRows, agentTargets, formerTargets } from "../src/agents.ts";

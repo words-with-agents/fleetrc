@@ -1,12 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import {
-  type Source,
-  teamGitProblem,
-  teamUrlProblem,
-  type VendoredSource,
-} from "@loadsheet/fleet/sync";
+import { type Source, teamGitProblem, teamUrlProblem, type VendoredSource } from "skillrc/sync";
 import {
   editJsonText,
   fetchClone,
@@ -19,7 +14,7 @@ import {
   urlOrigin,
   writeJson,
   tildify,
-} from "@loadsheet/fleet/io";
+} from "skillrc/io";
 import { places } from "../paths.ts";
 import { messageOf } from "../error-message.ts";
 import {

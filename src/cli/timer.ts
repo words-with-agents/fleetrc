@@ -1,15 +1,9 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
-import { type Report } from "@loadsheet/fleet/sync";
-import {
-  GitError,
-  isErrno,
-  isRecord,
-  readJsonOrNothing,
-  UserError,
-  tildify,
-} from "@loadsheet/fleet/io";
+import { type Report } from "skillrc/sync";
+import { isErrno, isRecord, readJsonOrNothing, UserError, tildify } from "skillrc/io";
+import { GitError } from "fleethosts/exec";
 import { updateConfig } from "../manifest/config.ts";
 import { loadManifest } from "../manifest/load.ts";
 import { type Manifest } from "../manifest/parse.ts";

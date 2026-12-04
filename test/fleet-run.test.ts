@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { runOnHosts } from "@loadsheet/fleet/hosts";
+import { runOnHosts } from "fleethosts";
 import { places } from "../src/paths.ts";
 import { isWindows, machine, type Machine } from "./fixture.ts";
 

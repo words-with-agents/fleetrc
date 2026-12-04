@@ -15,8 +15,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { isRecord, lstat, readJsonOrNothing } from "@loadsheet/fleet/io";
-import type { lockText, readLock, takeLock } from "@loadsheet/fleet/io";
+import { isRecord, lstat, readJsonOrNothing } from "skillrc/io";
+import type { lockText, readLock, takeLock } from "skillrc/io";
 import { adoptInstalledPlaces, claudeHome, paths, places, stateDir } from "./paths.ts";
 
 export const HOOK_AGENTS = ["claude-code", "codex"] as const;
@@ -137,7 +137,7 @@ function markRan(agent: HookAgent) {
  */
 async function syncIfStale(why: string) {
   if (attemptedRecently()) return;
-  const { lockText, readLock, syncRunning, takeLock } = await import("@loadsheet/fleet/io");
+  const { lockText, readLock, syncRunning, takeLock } = await import("skillrc/io");
   const self = await import("./selfinstall.ts");
   mkdirSync(stateDir(), { recursive: true });
   const release = claim(`${paths.hookAttempt()}.claim`, { lockText, readLock, takeLock });
@@ -193,7 +193,7 @@ export async function runHook(agent: HookAgent, promptOnly = false) {
         : undefined;
     if (agent === "claude-code" && name === "UserPromptSubmit") {
       const { promptHook } = await import("./sessions.ts");
-      const { readTargetManifest, samePath } = await import("@loadsheet/fleet/io");
+      const { readTargetManifest, samePath } = await import("skillrc/io");
       const dir = join(claudeHome(), "skills");
       const { links } = readTargetManifest(places(), dir);
       const state = readJsonOrNothing(paths.state());

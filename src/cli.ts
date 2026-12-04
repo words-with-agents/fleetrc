@@ -10,16 +10,9 @@ import {
   isMcpEntryId,
   mergeSkill,
   withSyncLock,
-} from "@loadsheet/fleet/sync";
-import {
-  copiedFiles,
-  errorText,
-  GitError,
-  gitUrl,
-  JsonFileError,
-  UserError,
-  tildify,
-} from "@loadsheet/fleet/io";
+} from "skillrc/sync";
+import { copiedFiles, errorText, gitUrl, JsonFileError, UserError, tildify } from "skillrc/io";
+import { GitError } from "fleethosts/exec";
 import { loadManifest } from "./manifest/load.ts";
 import { closest, ManifestError } from "./manifest/parse.ts";
 import { places } from "./paths.ts";
