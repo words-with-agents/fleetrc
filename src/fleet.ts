@@ -479,6 +479,204 @@ function parseReport(
   return summarize(raw) ? { report: raw } : undefined;
 }
 
+/** Records a host's run in the cache, under its Tailscale key too when that key's peer is verified. */
+function cacheRun(
+  cache: Record<string, CachedRun>,
+  run: CachedRun["run"],
+  {
+    host,
+    cacheKey,
+    endpoint,
+    verifiedRefresh,
+  }: {
+    host: string;
+    cacheKey: string;
+    endpoint: FleetTarget["endpoint"];
+    verifiedRefresh: FleetTarget["refreshPeer"];
+  },
+) {
+  if (cacheKey !== host) {
+    const previous = cache[cacheKey];
+    const stableEndpoint = stableCacheKey(cacheKey) ? endpoint : undefined;
+    const known =
+      stableEndpoint && previous?.endpoint === stableEndpoint ? previous.destinations : [];
+    const destinations = stableEndpoint ? [...new Set([host, ...(known ?? [])])] : undefined;
+    cache[cacheKey] = { run, destinations, endpoint: stableEndpoint };
+  } else {
+    cache[host] = { run };
+    if (verifiedRefresh) {
+      const { key, endpoint, taggedHost } = verifiedRefresh;
+      const previous = cache[key];
+      const known = previous?.destinations?.includes(host) || taggedHost;
+      if (known && (!previous || previous.endpoint === endpoint)) {
+        const destinations = new Set(previous?.destinations);
+        destinations.add(host);
+        if (taggedHost) destinations.add(taggedHost);
+        const latest =
+          !previous || Date.parse(run.finishedAt) > Date.parse(previous.run.finishedAt)
+            ? run
+            : previous.run;
+        cache[key] = {
+          run: latest,
+          destinations: [...destinations],
+          endpoint,
+        };
+      }
+    }
+  }
+}
+
+/** What `fleet` runs every host with. */
+interface FleetRun {
+  action: FleetAction;
+  version: string;
+  timeoutMs: number;
+  dryRun: boolean;
+  setup: InitSetup | undefined;
+  cache: Record<string, CachedRun>;
+  remoteCommand: string;
+  requireTimer: boolean | undefined;
+}
+
+/** Runs the action on one host, retrying an init that found this same manifest under another spec. */
+async function fleetHost(
+  target: string | FleetTarget,
+  { action, version, timeoutMs, dryRun, setup, cache, remoteCommand, requireTimer }: FleetRun,
+): Promise<HostResult> {
+  const {
+    host,
+    via,
+    offline,
+    error,
+    cacheKey = host,
+    endpoint,
+    initRetryRoute,
+    refreshPeer,
+  } = typeof target === "string" ? { host: target } : target;
+  const lastRun = cache[cacheKey]?.run;
+  const from = via ? { via } : {};
+  // A tag Tailscale could not expand.
+  if (error !== undefined)
+    return { host, ...from, reachable: false, checked: false, error, behind: [] };
+  if (offline)
+    return {
+      host,
+      ...from,
+      reachable: false,
+      checked: true,
+      lastRun,
+      error: "offline in Tailscale",
+      behind: [],
+    };
+  let verifiedRefresh = refreshPeer;
+  let answer = await runOnHost(host, action, remoteCommand, timeoutMs, requireTimer);
+  if (
+    "note" in answer &&
+    answer.note === "other-manifest" &&
+    setup &&
+    answer.has &&
+    setup.same(answer.has)
+  ) {
+    const retryCommand = sshRemoteCommand("init", version, false, {
+      ...setup,
+      expectedConfig: answer.has,
+    });
+    if (initRetryRoute || refreshPeer) {
+      const { endpoint: retryEndpoint, route: retryRoute } = await sshRoute(
+        places(),
+        host,
+        retryCommand,
+        timeoutMs,
+        Math.min(750, timeoutMs),
+      );
+      if (initRetryRoute && (!retryRoute || retryRoute !== initRetryRoute.key))
+        return {
+          host,
+          ...from,
+          reachable: true,
+          checked: true,
+          lastRun,
+          error: "could not verify an unchanged SSH route to the Tailscale peer for the retry",
+          behind: [],
+        };
+      if (retryEndpoint !== refreshPeer?.endpoint) verifiedRefresh = undefined;
+    }
+    answer = await runOnHost(host, "init", retryCommand, timeoutMs, requireTimer);
+  }
+  const already = "already" in answer && answer.already === true;
+  if ("note" in answer && answer.note === "other-manifest" && setup && answer.has) {
+    return {
+      host,
+      ...from,
+      reachable: true,
+      checked: true,
+      lastRun,
+      error: `it has the manifest ${answer.has}; pass --force to set it up with ${setup.spec}`,
+      behind: [],
+    };
+  }
+  // The host answered, but has no report to give.
+  if ("note" in answer && answer.note) {
+    const note = HOST_NOTES[answer.note];
+    return {
+      host,
+      ...from,
+      reachable: true,
+      checked: true,
+      lastRun,
+      ...(note ? { error: note } : {}),
+      behind: [],
+    };
+  }
+  const run = "report" in answer ? summarize(answer.report) : undefined;
+  if (run && !dryRun) cacheRun(cache, run, { host, cacheKey, endpoint, verifiedRefresh });
+  const before = lastRun?.fleetrc;
+  // What the host runs once the upgrade went in, told before its sync, which may still fail.
+  const to = ("now" in answer ? answer.now : undefined) || run?.fleetrc;
+  const upgrade =
+    action === "upgrade" && to
+      ? {
+          upgrade: {
+            from: ("was" in answer ? answer.was : undefined) || before || undefined,
+            to,
+          },
+        }
+      : {};
+  if (run && "error" in answer) {
+    return {
+      host,
+      ...from,
+      reachable: true,
+      checked: true,
+      lastRun: run,
+      error: answer.error,
+      behind: [],
+    };
+  }
+  if (run) {
+    return {
+      host,
+      ...from,
+      reachable: true,
+      checked: true,
+      lastRun: run,
+      ...upgrade,
+      ...(action === "init" && run.ok ? { setup: already ? "already set up" : "set up" } : {}),
+      behind: [],
+    };
+  }
+  return {
+    host,
+    ...from,
+    reachable: answer.reached ?? false,
+    checked: answer.checked ?? true,
+    lastRun,
+    ...upgrade,
+    error: answer.error ?? "no report",
+    behind: [],
+  };
+}
+
 /**
  * Runs an action on every host in parallel; unreachable hosts fall back to their cached last run.
  * A dry run of `sync` runs `sync --dry-run` on each host, and its reports are not cached as runs.
@@ -494,170 +692,18 @@ export async function fleet(
   const remoteCommand = sshRemoteCommand(action, version, dryRun, setup);
   const requireTimer = setup?.flags.includes("--timer");
   const results = await Promise.all(
-    hosts.map(async (target): Promise<HostResult> => {
-      const {
-        host,
-        via,
-        offline,
-        error,
-        cacheKey = host,
-        endpoint,
-        initRetryRoute,
-        refreshPeer,
-      } = typeof target === "string" ? { host: target } : target;
-      const lastRun = cache[cacheKey]?.run;
-      const from = via ? { via } : {};
-      // A tag Tailscale could not expand.
-      if (error !== undefined)
-        return { host, ...from, reachable: false, checked: false, error, behind: [] };
-      if (offline)
-        return {
-          host,
-          ...from,
-          reachable: false,
-          checked: true,
-          lastRun,
-          error: "offline in Tailscale",
-          behind: [],
-        };
-      let verifiedRefresh = refreshPeer;
-      let answer = await runOnHost(host, action, remoteCommand, timeoutMs, requireTimer);
-      if (
-        "note" in answer &&
-        answer.note === "other-manifest" &&
-        setup &&
-        answer.has &&
-        setup.same(answer.has)
-      ) {
-        const retryCommand = sshRemoteCommand("init", version, false, {
-          ...setup,
-          expectedConfig: answer.has,
-        });
-        if (initRetryRoute || refreshPeer) {
-          const { endpoint: retryEndpoint, route: retryRoute } = await sshRoute(
-            places(),
-            host,
-            retryCommand,
-            timeoutMs,
-            Math.min(750, timeoutMs),
-          );
-          if (initRetryRoute && (!retryRoute || retryRoute !== initRetryRoute.key))
-            return {
-              host,
-              ...from,
-              reachable: true,
-              checked: true,
-              lastRun,
-              error: "could not verify an unchanged SSH route to the Tailscale peer for the retry",
-              behind: [],
-            };
-          if (retryEndpoint !== refreshPeer?.endpoint) verifiedRefresh = undefined;
-        }
-        answer = await runOnHost(host, "init", retryCommand, timeoutMs, requireTimer);
-      }
-      const already = "already" in answer && answer.already === true;
-      if ("note" in answer && answer.note === "other-manifest" && setup && answer.has) {
-        return {
-          host,
-          ...from,
-          reachable: true,
-          checked: true,
-          lastRun,
-          error: `it has the manifest ${answer.has}; pass --force to set it up with ${setup.spec}`,
-          behind: [],
-        };
-      }
-      // The host answered, but has no report to give.
-      if ("note" in answer && answer.note) {
-        const note = HOST_NOTES[answer.note];
-        return {
-          host,
-          ...from,
-          reachable: true,
-          checked: true,
-          lastRun,
-          ...(note ? { error: note } : {}),
-          behind: [],
-        };
-      }
-      const run = "report" in answer ? summarize(answer.report) : undefined;
-      if (run && !dryRun) {
-        if (cacheKey !== host) {
-          const previous = cache[cacheKey];
-          const stableEndpoint = stableCacheKey(cacheKey) ? endpoint : undefined;
-          const known =
-            stableEndpoint && previous?.endpoint === stableEndpoint ? previous.destinations : [];
-          const destinations = stableEndpoint ? [...new Set([host, ...(known ?? [])])] : undefined;
-          cache[cacheKey] = { run, destinations, endpoint: stableEndpoint };
-        } else {
-          cache[host] = { run };
-          if (verifiedRefresh) {
-            const { key, endpoint, taggedHost } = verifiedRefresh;
-            const previous = cache[key];
-            const known = previous?.destinations?.includes(host) || taggedHost;
-            if (known && (!previous || previous.endpoint === endpoint)) {
-              const destinations = new Set(previous?.destinations);
-              destinations.add(host);
-              if (taggedHost) destinations.add(taggedHost);
-              const latest =
-                !previous || Date.parse(run.finishedAt) > Date.parse(previous.run.finishedAt)
-                  ? run
-                  : previous.run;
-              cache[key] = {
-                run: latest,
-                destinations: [...destinations],
-                endpoint,
-              };
-            }
-          }
-        }
-      }
-      const before = lastRun?.fleetrc;
-      // What the host runs once the upgrade went in, told before its sync, which may still fail.
-      const to = ("now" in answer ? answer.now : undefined) || run?.fleetrc;
-      const upgrade =
-        action === "upgrade" && to
-          ? {
-              upgrade: {
-                from: ("was" in answer ? answer.was : undefined) || before || undefined,
-                to,
-              },
-            }
-          : {};
-      if (run && "error" in answer) {
-        return {
-          host,
-          ...from,
-          reachable: true,
-          checked: true,
-          lastRun: run,
-          error: answer.error,
-          behind: [],
-        };
-      }
-      if (run) {
-        return {
-          host,
-          ...from,
-          reachable: true,
-          checked: true,
-          lastRun: run,
-          ...upgrade,
-          ...(action === "init" && run.ok ? { setup: already ? "already set up" : "set up" } : {}),
-          behind: [],
-        };
-      }
-      return {
-        host,
-        ...from,
-        reachable: answer.reached ?? false,
-        checked: answer.checked ?? true,
-        lastRun,
-        ...upgrade,
-        error: answer.error ?? "no report",
-        behind: [],
-      };
-    }),
+    hosts.map((target) =>
+      fleetHost(target, {
+        action,
+        version,
+        timeoutMs,
+        dryRun,
+        setup,
+        cache,
+        remoteCommand,
+        requireTimer,
+      }),
+    ),
   );
   if (!dryRun)
     writeJson(
