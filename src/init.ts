@@ -20,6 +20,7 @@ import {
   personalSkillsDir,
   personalSource,
   type Report,
+  type Source,
   type SourceResult,
 } from "@loadsheet/fleet/sync";
 import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
@@ -366,6 +367,211 @@ async function collectImports(
   return { imports, candidates, localCopies };
 }
 
+/** What `planInit` confirms replacements and plans folders with. */
+interface PlanStep {
+  imports: Imports;
+  /** The real paths of the lock's copies that a replacement leaves out of the sync. */
+  omitted: Set<string>;
+  migrations: Migration[];
+  warnings: string[];
+}
+
+/**
+ * Confirms that the source the preview linked for each of the lock's unedited copies provides it,
+ * and plans that copy's backup. A copy whose replacement can't be confirmed stays as a fork. True
+ * when any was rejected, so the sync must be planned again without its source.
+ */
+async function confirmReplacements(
+  step: PlanStep,
+  {
+    candidates,
+    winners,
+    sources,
+    report,
+    scratch,
+    pendingCopyEdits,
+  }: {
+    candidates: readonly LockCopy[];
+    winners: ReadonlyMap<string, DesiredLink>;
+    sources: readonly Source[];
+    report: Report;
+    scratch: string;
+    pendingCopyEdits: boolean;
+  },
+): Promise<boolean> {
+  const { imports, omitted, migrations, warnings } = step;
+  let rejected = false;
+  const cloneSkills = new Map<string, ReadonlySet<string>>();
+  for (const { entry, ref, path, within, real, localTree, addedSource } of candidates) {
+    const winner = winners.get(entry.name);
+    const source = winner && sources.find(({ id }) => id === winner.source);
+    const matches =
+      source &&
+      "git" in source &&
+      gitUrl(source.git) === gitUrl(entry.source) &&
+      (!ref || source.ref === ref);
+    const commit = source && report.sources.find(({ id }) => id === source.id)?.to;
+    if (matches && commit && source.kind === "clone" && !cloneSkills.has(source.id)) {
+      const probe = mkdtempSync(join(scratch, "replacement-"));
+      try {
+        cloneSkills.set(source.id, await confirmCloneSkills(places(), source, probe, commit));
+      } catch (error) {
+        cloneSkills.set(source.id, new Set());
+        warnings.push(`${source.id}: could not verify the working clone: ${messageOf(error)}`);
+      }
+    }
+    if (
+      matches &&
+      commit &&
+      (source.kind !== "clone" || cloneSkills.get(source.id)?.has(entry.name))
+    ) {
+      imports.unedited.push({ name: entry.name, path, from: entry.source });
+      migrations.push({
+        kind: "backup",
+        path,
+        within,
+        replacement: {
+          name: entry.name,
+          source: source.id,
+          commit: source.kind === "git" && !source.ref ? undefined : commit,
+          localTree,
+        },
+        reason: `it has no edits, so ${entry.source} links ${entry.name} instead; commit its removal`,
+      });
+      continue;
+    }
+    rejected = true;
+    omitted.delete(real);
+    if (addedSource)
+      addedSource.include = addedSource.include.filter((name) => name !== entry.name);
+    if (pendingCopyEdits) {
+      warnings.push(
+        `${entry.name} stays in place while copy edits are pending; rerun init after the edits are adopted to check its replacement`,
+      );
+      continue;
+    }
+    recordFork(imports, entry);
+    imports.notes.push(
+      `${entry.name} stays in place as a fork: the configured upstream could not be confirmed to link a replacement`,
+    );
+  }
+  return rejected;
+}
+
+/**
+ * Plans what happens to each entry of the agents' skill folders: backed up when the manifest
+ * provides it, adopted into the personal source, unlinked, or kept with a warning.
+ */
+async function planFolders(
+  step: PlanStep,
+  {
+    loaded,
+    provided,
+    localCopies,
+  }: { loaded: LoadedManifest; provided: ReadonlySet<string>; localCopies: ReadonlySet<string> },
+) {
+  const { omitted, migrations, warnings } = step;
+  const targets = (await agentTargets(loaded.root.agents)).map((target) => target.dir);
+  const legacy = codexLegacyDir();
+  const folders = targets.includes(legacy) ? targets : [...targets, legacy];
+  const before = new Set(folders.flatMap(entries));
+  const personal = personalSource(loaded.sources);
+  let adoptInto = personal?.adopt ? personalSkillsDir(personal) : undefined;
+  // Skills are adopted into a working clone only once it is one: init clones it first, and a
+  // folder there that is not a clone gets nothing, since sync could never update it.
+  const cloneFirst =
+    personal?.kind === "clone" && !existsSync(join(personal.path, ".git")) ? personal : undefined;
+  if (adoptInto && cloneFirst && existsSync(cloneFirst.path)) {
+    warnings.push(
+      `${tildify(cloneFirst.path)} exists and is not a git repository, so nothing is adopted into it; move it away and run init again to clone ${cloneFirst.git} there`,
+    );
+    adoptInto = undefined;
+  }
+  const within = personal?.kind === "clone" ? personal.path : undefined;
+  if (adoptInto && within)
+    try {
+      confine(places(), within, adoptInto, "adopt into it");
+    } catch (error) {
+      if (!(error instanceof UserError)) throw error;
+      warnings.push(`${error.message}; the skills there stay where they are`);
+      adoptInto = undefined;
+    }
+  const kept = new Set<string>();
+  const adopted = new Set<string>();
+
+  const handleReal = (path: string, name: string, removeEvenIfKept: boolean) => {
+    const real = localCopies.size > 0 ? realpathSync(path) : path;
+    if (localCopies.has(real)) {
+      if (!omitted.has(real)) kept.add(name);
+      return;
+    }
+    const hasSkill = existsSync(join(path, "SKILL.md"));
+    if (provided.has(name)) {
+      migrations.push({ kind: "backup", path, reason: `the manifest provides ${name}` });
+    } else if (hasSkill && adoptInto && !lstat(join(adoptInto, name)) && !adopted.has(name)) {
+      migrations.push({ kind: "adopt", path, to: join(adoptInto, name), within });
+      adopted.add(name);
+    } else if (removeEvenIfKept && adopted.has(name)) {
+      migrations.push({ kind: "backup", path, reason: `${name} ${ADOPTED_ELSEWHERE}` });
+    } else {
+      kept.add(name);
+      warnings.push(
+        `${tildify(path)} stays: ${hasSkill ? "no source provides it and there is no adopt source" : "it has no SKILL.md"}`,
+      );
+    }
+  };
+
+  for (const dir of folders) {
+    const stat = lstat(dir);
+    if (!stat) continue;
+    const isLegacy = dir === legacy && !targets.includes(legacy);
+    if (stat.isSymbolicLink()) {
+      // A link to another agent folder shows that folder's skills, which this plan already counts.
+      if (aliasOf(dir)) continue;
+      const target = linkTarget(dir);
+      migrations.push({ kind: "unfold", dir, target });
+      for (const name of entries(dir)) if (!provided.has(name)) kept.delete(name);
+      continue;
+    }
+    const ours = new Set(Object.keys(readTargetManifest(places(), dir).links));
+    for (const name of entries(dir)) {
+      const path = join(dir, name);
+      const entry = lstat(path);
+      if (!entry || ours.has(name)) continue;
+      if (entry.isSymbolicLink()) {
+        // The manifest links it again (into an agent folder, never into Codex's old one).
+        if (provided.has(name)) migrations.push({ kind: "unlink", path, target: linkTarget(path) });
+        else {
+          kept.add(name);
+          warnings.push(
+            `${tildify(path)} stays: it links to ${tildify(linkTarget(path))}, which no source provides`,
+          );
+        }
+        continue;
+      }
+      if (entry.isDirectory()) handleReal(path, name, isLegacy);
+      else kept.add(name);
+    }
+    if (isLegacy)
+      for (const file of [".nuxt-skills-managed", ".skills-managed"])
+        if (lstat(join(dir, file)))
+          migrations.push({
+            kind: "backup",
+            path: join(dir, file),
+            reason: "list of an old installer's copies",
+          });
+  }
+  if (adopted.size > 0 && cloneFirst)
+    migrations.unshift({
+      kind: "clone",
+      source: cloneFirst.id,
+      git: cloneFirst.git,
+      ...(cloneFirst.ref ? { ref: cloneFirst.ref } : {}),
+      path: cloneFirst.path,
+    });
+  return { before, kept, adopted };
+}
+
 export async function planInit(
   spec: string,
   {
@@ -432,63 +638,17 @@ export async function planInit(
       copy,
       previewSkills,
     });
-    let rejected = false;
     const migrations: Migration[] = [];
     const warnings: string[] = [];
-    const cloneSkills = new Map<string, ReadonlySet<string>>();
-    for (const { entry, ref, path, within, real, localTree, addedSource } of candidates) {
-      const winner = winners.get(entry.name);
-      const source = winner && augmented.sources.find(({ id }) => id === winner.source);
-      const matches =
-        source &&
-        "git" in source &&
-        gitUrl(source.git) === gitUrl(entry.source) &&
-        (!ref || source.ref === ref);
-      const commit = source && report.sources.find(({ id }) => id === source.id)?.to;
-      if (matches && commit && source.kind === "clone" && !cloneSkills.has(source.id)) {
-        const probe = mkdtempSync(join(scratch, "replacement-"));
-        try {
-          cloneSkills.set(source.id, await confirmCloneSkills(places(), source, probe, commit));
-        } catch (error) {
-          cloneSkills.set(source.id, new Set());
-          warnings.push(`${source.id}: could not verify the working clone: ${messageOf(error)}`);
-        }
-      }
-      if (
-        matches &&
-        commit &&
-        (source.kind !== "clone" || cloneSkills.get(source.id)?.has(entry.name))
-      ) {
-        imports.unedited.push({ name: entry.name, path, from: entry.source });
-        migrations.push({
-          kind: "backup",
-          path,
-          within,
-          replacement: {
-            name: entry.name,
-            source: source.id,
-            commit: source.kind === "git" && !source.ref ? undefined : commit,
-            localTree,
-          },
-          reason: `it has no edits, so ${entry.source} links ${entry.name} instead; commit its removal`,
-        });
-        continue;
-      }
-      rejected = true;
-      omitted.delete(real);
-      if (addedSource)
-        addedSource.include = addedSource.include.filter((name) => name !== entry.name);
-      if (pendingCopyEdits) {
-        warnings.push(
-          `${entry.name} stays in place while copy edits are pending; rerun init after the edits are adopted to check its replacement`,
-        );
-        continue;
-      }
-      recordFork(imports, entry);
-      imports.notes.push(
-        `${entry.name} stays in place as a fork: the configured upstream could not be confirmed to link a replacement`,
-      );
-    }
+    const step: PlanStep = { imports, omitted, migrations, warnings };
+    const rejected = await confirmReplacements(step, {
+      candidates,
+      winners,
+      sources: augmented.sources,
+      report,
+      scratch,
+      pendingCopyEdits,
+    });
     if (rejected) {
       imports.sources = imports.sources.filter(
         (source) => !Array.isArray(source.include) || source.include.length > 0,
@@ -504,106 +664,8 @@ export async function planInit(
     // A remote manifest's file is a cache copy, or in a dry run a scratch one this function deletes.
     report.manifest = remoteManifest(spec) ? spec : manifestFile;
     const provided = new Set(report.skills.names);
-    const targets = (await agentTargets(loaded.root.agents)).map((target) => target.dir);
-    const legacy = codexLegacyDir();
-    const folders = targets.includes(legacy) ? targets : [...targets, legacy];
-    const before = new Set(folders.flatMap(entries));
-    const personal = personalSource(loaded.sources);
     warnings.push(...report.warnings);
-    let adoptInto = personal?.adopt ? personalSkillsDir(personal) : undefined;
-    // Skills are adopted into a working clone only once it is one: init clones it first, and a
-    // folder there that is not a clone gets nothing, since sync could never update it.
-    const cloneFirst =
-      personal?.kind === "clone" && !existsSync(join(personal.path, ".git")) ? personal : undefined;
-    if (adoptInto && cloneFirst && existsSync(cloneFirst.path)) {
-      warnings.push(
-        `${tildify(cloneFirst.path)} exists and is not a git repository, so nothing is adopted into it; move it away and run init again to clone ${cloneFirst.git} there`,
-      );
-      adoptInto = undefined;
-    }
-    const within = personal?.kind === "clone" ? personal.path : undefined;
-    if (adoptInto && within)
-      try {
-        confine(places(), within, adoptInto, "adopt into it");
-      } catch (error) {
-        if (!(error instanceof UserError)) throw error;
-        warnings.push(`${error.message}; the skills there stay where they are`);
-        adoptInto = undefined;
-      }
-    const kept = new Set<string>();
-    const adopted = new Set<string>();
-
-    const handleReal = (path: string, name: string, removeEvenIfKept: boolean) => {
-      const real = localCopies.size > 0 ? realpathSync(path) : path;
-      if (localCopies.has(real)) {
-        if (!omitted.has(real)) kept.add(name);
-        return;
-      }
-      const hasSkill = existsSync(join(path, "SKILL.md"));
-      if (provided.has(name)) {
-        migrations.push({ kind: "backup", path, reason: `the manifest provides ${name}` });
-      } else if (hasSkill && adoptInto && !lstat(join(adoptInto, name)) && !adopted.has(name)) {
-        migrations.push({ kind: "adopt", path, to: join(adoptInto, name), within });
-        adopted.add(name);
-      } else if (removeEvenIfKept && adopted.has(name)) {
-        migrations.push({ kind: "backup", path, reason: `${name} ${ADOPTED_ELSEWHERE}` });
-      } else {
-        kept.add(name);
-        warnings.push(
-          `${tildify(path)} stays: ${hasSkill ? "no source provides it and there is no adopt source" : "it has no SKILL.md"}`,
-        );
-      }
-    };
-
-    for (const dir of folders) {
-      const stat = lstat(dir);
-      if (!stat) continue;
-      const isLegacy = dir === legacy && !targets.includes(legacy);
-      if (stat.isSymbolicLink()) {
-        // A link to another agent folder shows that folder's skills, which this plan already counts.
-        if (aliasOf(dir)) continue;
-        const target = linkTarget(dir);
-        migrations.push({ kind: "unfold", dir, target });
-        for (const name of entries(dir)) if (!provided.has(name)) kept.delete(name);
-        continue;
-      }
-      const ours = new Set(Object.keys(readTargetManifest(places(), dir).links));
-      for (const name of entries(dir)) {
-        const path = join(dir, name);
-        const entry = lstat(path);
-        if (!entry || ours.has(name)) continue;
-        if (entry.isSymbolicLink()) {
-          // The manifest links it again (into an agent folder, never into Codex's old one).
-          if (provided.has(name))
-            migrations.push({ kind: "unlink", path, target: linkTarget(path) });
-          else {
-            kept.add(name);
-            warnings.push(
-              `${tildify(path)} stays: it links to ${tildify(linkTarget(path))}, which no source provides`,
-            );
-          }
-          continue;
-        }
-        if (entry.isDirectory()) handleReal(path, name, isLegacy);
-        else kept.add(name);
-      }
-      if (isLegacy)
-        for (const file of [".nuxt-skills-managed", ".skills-managed"])
-          if (lstat(join(dir, file)))
-            migrations.push({
-              kind: "backup",
-              path: join(dir, file),
-              reason: "list of an old installer's copies",
-            });
-    }
-    if (adopted.size > 0 && cloneFirst)
-      migrations.unshift({
-        kind: "clone",
-        source: cloneFirst.id,
-        git: cloneFirst.git,
-        ...(cloneFirst.ref ? { ref: cloneFirst.ref } : {}),
-        path: cloneFirst.path,
-      });
+    const { before, kept, adopted } = await planFolders(step, { loaded, provided, localCopies });
     // A name that only lived in Codex's old folder and was unlinked there is lost unless something else keeps it.
     const after = new Set([...provided, ...kept, ...adopted]);
     const lost = [...before].filter((name) => !after.has(name)).sort();
