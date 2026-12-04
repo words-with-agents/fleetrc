@@ -10,7 +10,7 @@ import {
   getSupportedAgents,
 } from "@loadsheet/fleet/sync";
 import { agentKindPaths, currentPlace } from "./kinds.ts";
-import type { Manifest } from "./manifest.ts";
+import type { Manifest } from "./manifest/parse.ts";
 
 export type { AgentTarget };
 

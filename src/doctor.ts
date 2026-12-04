@@ -26,13 +26,9 @@ import {
   tildify,
 } from "@loadsheet/fleet/io";
 import { claudePluginName } from "@loadsheet/fleet/definitions";
-import {
-  configHasTimer,
-  loadManifest,
-  readConfig,
-  remoteManifest,
-  updateConfig,
-} from "./manifest.ts";
+import { configHasTimer, readConfig, updateConfig } from "./manifest/config.ts";
+import { loadManifest } from "./manifest/load.ts";
+import { remoteManifest } from "./manifest/locate.ts";
 import { claudeHome, paths, places } from "./paths.ts";
 import { cliName } from "./name.ts";
 import { installedBuild, installedCli, launcherNode, launcherPath } from "./selfinstall.ts";

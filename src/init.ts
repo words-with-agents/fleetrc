@@ -46,18 +46,15 @@ import {
   UserError,
   tildify,
 } from "@loadsheet/fleet/io";
+import { writeConfig } from "./manifest/config.ts";
+import { editManifest, loadManifest } from "./manifest/load.ts";
 import {
-  defaultSourceId,
-  editManifest,
-  loadManifest,
   type LoadedManifest,
   locateManifest,
   manifestCheckoutRoute,
-  type Manifest,
-  parseManifest,
   remoteManifest,
-  writeConfig,
-} from "./manifest.ts";
+} from "./manifest/locate.ts";
+import { defaultSourceId, type Manifest, parseManifest } from "./manifest/parse.ts";
 import { paths, places } from "./paths.ts";
 import { claudePluginName } from "@loadsheet/fleet/definitions";
 import { syncManifest } from "./run-sync.ts";

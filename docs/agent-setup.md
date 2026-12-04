@@ -4,7 +4,7 @@ You are setting up fleetrc on the machines your user picks. Learn the primitives
 
 ## Primitives
 
-- **Manifest**: `.fleetrc/manifest.json` in a git repository, usually the user's own skills repo. Every machine points at it with `fleetrc init <repo>`. Fields: [`schema.json`](https://github.com/words-with-agents/fleetrc/blob/main/schema.json); loading and `extends`: [`manifest.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/manifest.ts).
+- **Manifest**: `.fleetrc/manifest.json` in a git repository, usually the user's own skills repo. Every machine points at it with `fleetrc init <repo>`. Fields: [`schema.json`](https://github.com/words-with-agents/fleetrc/blob/main/schema.json); loading and `extends`: [`manifest/load.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/manifest/load.ts).
 - **Source**: where items come from: `git`, `npm`, `index` (`/.well-known/agent-skills/index.json`) or `local`. A source carries skills (`skills`, `include`, `exclude`, `update: "review"`) and can also carry user-level `instructions`, `subagents` and `commands` (linked as they are), an `mcp` file in Claude Code format that is translated into each agent's config, and `agentHooks`. See [`sources.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/sources.ts), [`files.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/files.ts) and [`mcp.ts`](https://github.com/words-with-agents/fleetrc/blob/main/src/mcp.ts).
 - **Working clone**: a git source's `path`, the user's own checkout. Edits there are the source. `adopt: true` moves hand-made skills found in agent folders into it.
 - **Extends**: a team manifest whose sources are inherited. It can't run commands on the machine.

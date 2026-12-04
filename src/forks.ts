@@ -3,7 +3,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { gitUrl, isRecord, type Places, repoKey, UserError } from "@loadsheet/fleet/io";
-import { defaultSourceId, editManifest, type LoadedManifest, remoteManifest } from "./manifest.ts";
+import { editManifest } from "./manifest/load.ts";
+import { type LoadedManifest, remoteManifest } from "./manifest/locate.ts";
+import { defaultSourceId } from "./manifest/parse.ts";
 import type { ForkChange, PlanEdit } from "@loadsheet/fleet/sync";
 
 /** The file a command changes: the root manifest, or a working clone of the repository it is in. */

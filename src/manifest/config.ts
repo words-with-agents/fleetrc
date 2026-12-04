@@ -1,0 +1,90 @@
+import { realpathSync } from "node:fs";
+import { isRecord, readJson, writeJson } from "@loadsheet/fleet/io";
+import { recordHosts } from "@loadsheet/fleet/hosts";
+import { paths, places } from "../paths.ts";
+import { locateManifest, remoteManifest, sameManifestHere } from "./locate.ts";
+import { ManifestError } from "./parse.ts";
+
+/** This machine's settings, in config.json. The manifest is shared; these are not. */
+export interface Config {
+  /** A manifest path, or `<git repo>//<file>` such as `github:org/agents//team.json`. */
+  manifest: string;
+  /** Copy skill folders instead of linking them, on every sync (`--copy`, `--no-copy`). */
+  copy?: boolean;
+  /** True once this machine has the timer (`init --timer`, `timer install`); false after `timer remove`. */
+  timer?: boolean;
+  /** True when `manifest` came from the tailnet policy (`init` with no manifest), which each sync asks again. */
+  tailscale?: boolean;
+}
+
+export function readConfig(): Config | undefined {
+  const raw = readJson(paths.config());
+  if (raw === undefined) return undefined;
+  if (!isRecord(raw) || typeof raw.manifest !== "string")
+    throw new ManifestError(`${paths.config()}: needs a "manifest" string`);
+  for (const key of ["copy", "timer", "tailscale"] as const)
+    if (raw[key] !== undefined && typeof raw[key] !== "boolean")
+      throw new ManifestError(`${paths.config()}: "${key}" must be true or false`);
+  return {
+    manifest: raw.manifest,
+    ...(typeof raw.copy === "boolean" ? { copy: raw.copy } : {}),
+    ...(typeof raw.timer === "boolean" ? { timer: raw.timer } : {}),
+    ...(typeof raw.tailscale === "boolean" ? { tailscale: raw.tailscale } : {}),
+  };
+}
+
+/** Record only the configured fleet, not the fleet of a one-off manifest override. */
+export async function recordConfiguredFleet(
+  spec: string,
+  file: string,
+  fleet: readonly string[],
+  { offline = false, signal }: { offline?: boolean; signal?: AbortSignal } = {},
+) {
+  let configured: string | undefined;
+  try {
+    configured = readConfig()?.manifest;
+  } catch {
+    return;
+  }
+  if (configured === undefined) return;
+  if (
+    spec === configured ||
+    (!offline && (await sameManifestHere(spec, configured, { signal }))) ||
+    (!remoteManifest(spec) &&
+      !remoteManifest(configured) &&
+      (await locateManifest(configured, { offline: true, readOnly: true })
+        // The system's own lookup: it follows a link before a `..` after it.
+        .then((configuredFile) => realpathSync.native(file) === realpathSync.native(configuredFile))
+        .catch(() => false)))
+  ) {
+    signal?.throwIfAborted();
+    recordHosts(places(), fleet);
+  }
+}
+
+/** Whether config.json says this machine has the timer; one that does not read says no. */
+export function configHasTimer(): boolean {
+  try {
+    return readConfig()?.timer === true;
+  } catch {
+    // doctor reports a config.json that does not read; this only decides the timer.
+    return false;
+  }
+}
+
+/** Changes config.json, keeping the settings `change` does not name. */
+export function writeConfig(change: Partial<Config> & { manifest: string }) {
+  let config: Config | undefined;
+  try {
+    config = readConfig();
+  } catch {
+    // A config.json that does not read is written anew from `change`.
+  }
+  writeJson(paths.config(), { ...config, ...change });
+}
+
+/** Changes settings of an existing config.json; without one, there is nothing to remember them in. */
+export function updateConfig(change: Partial<Omit<Config, "manifest">>) {
+  const config = readConfig();
+  if (config) writeJson(paths.config(), { ...config, ...change });
+}

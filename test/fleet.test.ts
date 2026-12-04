@@ -25,15 +25,14 @@ import {
 } from "../src/fleet.ts";
 import { recordedHosts, recordHosts, shCommand } from "@loadsheet/fleet/hosts";
 import { places } from "../src/paths.ts";
+import { recordConfiguredFleet, writeConfig } from "../src/manifest/config.ts";
+import { loadManifest } from "../src/manifest/load.ts";
 import {
   hostManifestSpec,
-  loadManifest,
   locateManifest,
-  recordConfiguredFleet,
   sameManifest,
   sameManifestHere,
-  writeConfig,
-} from "../src/manifest.ts";
+} from "../src/manifest/locate.ts";
 import { launchers } from "../src/selfinstall.ts";
 import {
   cli,

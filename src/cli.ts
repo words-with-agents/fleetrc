@@ -72,25 +72,23 @@ import { HOOK_AGENTS, type HookAgent, runHook } from "./hook.ts";
 import { applyPlan, applySkillBackups, cloneBeforeAdopt, formatPlan, planInit } from "./init.ts";
 import { skillList } from "./list.ts";
 import {
-  canonicalManifestSpec,
-  closest,
-  defaultSourceId,
-  editManifest,
-  loadManifest,
-  manifestCheckoutRoute,
-  type Manifest,
-  ManifestError,
   configHasTimer,
   readConfig,
   recordConfiguredFleet,
+  updateConfig,
+} from "./manifest/config.ts";
+import { editManifest, loadManifest } from "./manifest/load.ts";
+import {
+  canonicalManifestSpec,
+  manifestCheckoutRoute,
   hostManifestSpec,
   sameManifest,
   sameManifestHere,
   sharedManifestProblem,
   tailnetManifestSpec,
-  updateConfig,
   webPage,
-} from "./manifest.ts";
+} from "./manifest/locate.ts";
+import { closest, defaultSourceId, type Manifest, ManifestError } from "./manifest/parse.ts";
 import { paths, places } from "./paths.ts";
 import { formatReport } from "./report-format.ts";
 import { manifestForkEdits, manifestToEdit, type ManifestTarget } from "./forks.ts";

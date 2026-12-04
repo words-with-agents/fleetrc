@@ -72,14 +72,7 @@ export const skills = (prefix: string, ...names: string[]): Files =>
   Object.fromEntries(names.map((name) => [`${prefix}${name}/SKILL.md`, skillMd(name)]));
 
 /** Agent config folders created in the temporary HOME, so `skills` detects these agents. */
-const AGENT_HOMES = [
-  ".claude",
-  ".codex",
-  ".gemini",
-  ".config/opencode",
-  ".cursor",
-  ".copilot",
-];
+const AGENT_HOMES = [".claude", ".codex", ".gemini", ".config/opencode", ".cursor", ".copilot"];
 
 /**
  * The folders fleetrc links into for the agents in AGENT_HOMES. Codex reads ~/.agents/skills, so

@@ -1,6 +1,6 @@
 # fleetrc
 
-fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine, synced when an agent session starts or on a timer. This repository holds the manifest format (`src/manifest.ts`, `schema.json`), `config.json` and the CLI. The sync engine, file I/O, ssh hosts and `skills` live in `@loadsheet/fleet` from the [loadsheet](https://github.com/words-with-agents/loadsheet) repository and are bundled into `dist/` at build time. An engine change lands in loadsheet first, then here by updating `@loadsheet/fleet`.
+fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP servers and agent hooks on every machine, synced when an agent session starts or on a timer. This repository holds the manifest format (`src/manifest/`, `schema.json`), `config.json` and the CLI. The sync engine, file I/O, ssh hosts and `skills` live in `@loadsheet/fleet` from the [loadsheet](https://github.com/words-with-agents/loadsheet) repository and are bundled into `dist/` at build time. An engine change lands in loadsheet first, then here by updating `@loadsheet/fleet`.
 
 ## Rules
 
@@ -8,7 +8,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 - `src/entry.ts` stays readable by old Node: no top-level await, and its version check matches `engines.node` in `package.json`.
 - Only the root manifest runs commands, names machines or names local folders. `loadManifest` drops an extended manifest's `hooks`, `report`, `fleet` and `hub`, its sources' `ROOT_ONLY_SOURCE_KEYS`, and its `path` and `local` sources. A new field that runs code or reads files on the machine joins that list.
 - A user's own skill folders are moved, never deleted. `init` adopts a hand-made skill into the working clone or moves it to the backup folder, replaces a link only when the manifest provides that skill, and leaves anything else with a warning. Each migration shows in `init --dry-run`.
-- `config.json` is written through `writeConfig` and `updateConfig` in `manifest.ts`; `updateConfig` never creates one. The manifest is changed through `editManifest`, which validates with `parseManifest` before it writes and edits the file's text in place, writing the whole file only when the text edit can't follow the change.
+- `config.json` is written through `writeConfig` and `updateConfig` in `manifest/config.ts`; `updateConfig` never creates one. The manifest is changed through `editManifest`, which validates with `parseManifest` before it writes and edits the file's text in place, writing the whole file only when the text edit can't follow the change.
 - The parser enforces the manifest and `schema.json` documents it; `test/schema.test.ts` holds them together. Change both.
 - One timer, `fleetrc-sync`, through `@vite-hub/schedule/os`: a systemd user timer on Linux, launchd on macOS, Task Scheduler on Windows. Windows links skills with junctions, or copies with `--copy`.
 - A disabled Codex hook stays byte for byte as written (`DISABLED_POSIX`, `DISABLED_WINDOWS` in `agenthooks.ts`): Codex trusts a hook by its hash.

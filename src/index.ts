@@ -13,7 +13,8 @@ export async function runOnFleet(
   argv: readonly [string, ...string[]],
   { timeoutMs }: { timeoutMs: number },
 ): Promise<RunResult[] | undefined> {
-  const { loadManifest, readConfig } = await import("./manifest.ts");
+  const { readConfig } = await import("./manifest/config.ts");
+  const { loadManifest } = await import("./manifest/load.ts");
   const config = readConfig();
   if (!config) return undefined;
   const { root } = await loadManifest(config.manifest, { offline: true, readOnly: true });
