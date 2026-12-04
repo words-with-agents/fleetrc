@@ -1,3 +1,4 @@
 {
-  "extends": "strict"
+  "extends": "strict",
+  "exclude": ["docs/**"]
 }

@@ -54,7 +54,7 @@
     "test": "vp test",
     "check": "vp check && pnpm typecheck && pnpm lint:words",
     "knip": "knip",
-    "check:doctor": "vite-doctor . --strict --max-warnings 0 --config doctor.config.json",
+    "check:doctor": "vite-doctor . --framework vite --strict --max-warnings 0 --config doctor.config.json",
     "ready": "vp fmt && pnpm build && pnpm check && pnpm check:doctor && pnpm knip && pnpm test",
     "prepare": "vp config",
     "lint:words": "glosslint check README.md docs/agent-setup.md"
