@@ -203,7 +203,10 @@ export function skillReplacementDirs(targets: readonly AgentTarget[]): Map<strin
   return replacements;
 }
 
-/** Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. */
+/**
+ * Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. Kept: Codex
+ * still reads it, and earlier fleetrc versions and `codex` itself left skills in it on users' machines.
+ */
 export const codexLegacyDir = () =>
   resolve(agentLocations("codex", currentPlace()).skills!.also![0]!);
 

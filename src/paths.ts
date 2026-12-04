@@ -10,6 +10,8 @@ const PROGRAM = "fleetrc";
 
 /** fleetrc's places on this machine now, which the io functions are given. */
 export const places = (): Places =>
+  // `legacyHookMark` stays: the hook entries fleetrc 0.1 and 0.2 wrote into Codex's, Gemini CLI's and
+  // Cursor's hook files carry the key `fleetrc`, and a new key would orphan them.
   Object.freeze({ ...standardPlaces(PROGRAM, installedStateDir()), legacyHookMark: PROGRAM });
 
 /**

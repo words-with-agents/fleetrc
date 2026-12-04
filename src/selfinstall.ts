@@ -243,7 +243,8 @@ function runsSupportedNode(node: string, home: string): boolean {
     timeout: 15_000,
     windowsHide: true,
   });
-  const [major = 0, minor = 0] = (run.stdout ?? "").trim().split(".").map(Number);
+  const [major = 0, minor = 0] = // A process that did not start has no output, though the types say a string.
+    (run.error ? "" : run.stdout).trim().split(".").map(Number);
   return (
     run.status === 0 && (major > NODE_MIN[0] || (major === NODE_MIN[0] && minor >= NODE_MIN[1]))
   );
@@ -486,7 +487,8 @@ function scriptsBlocked(): string | undefined {
         windowsHide: true,
       },
     );
-    const policy = (run.stdout ?? "").trim();
+    // A shell that did not start has no output, though the types say a string.
+    const policy = (run.error ? "" : run.stdout).trim();
     if (/^(Restricted|AllSigned)$/i.test(policy)) return policy;
   }
   return undefined;

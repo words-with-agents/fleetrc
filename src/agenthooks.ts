@@ -232,19 +232,19 @@ function withoutOwn(
       ? group.hooks.findLastIndex((hook: unknown) => !isOwn(hook))
       : -1;
     const keepGroup = index < lastOtherGroup && lastOther === -1;
-    let changedGroup = false;
+    const touched = { group: false };
     const hooks = group.hooks.flatMap((hook: unknown, position: number) => {
       if (!isRecord(hook) || !isOwn(hook)) return [hook];
       if (keepGroup || position < lastOther) {
         // A placeholder stays as it is: Codex trusts it by its hash.
         if (isDisabled(hook)) return [hook];
-        changedGroup = true;
+        touched.group = true;
         return [disabled];
       }
-      changedGroup = true;
+      touched.group = true;
       return [];
     });
-    if (!changedGroup) return [group];
+    if (!touched.group) return [group];
     changed = true;
     // A group that held only fleetrc's handler goes with it.
     return hooks.length === 0 ? [] : [{ ...group, hooks }];
