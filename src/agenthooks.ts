@@ -383,9 +383,9 @@ export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
     else delete hooks[event];
   }
   for (const event of EVENTS) {
-    const own = ownHandlers({ hooks: { [event]: hooks[event] } });
-    // Already there once, in a group that runs for every session start: nothing to do.
     const existing: unknown = hooks[event];
+    const own = ownHandlers({ hooks: { [event]: existing } });
+    // Already there once, in a group that runs for every session start: nothing to do.
     const holder = Array.isArray(existing)
       ? existing.find(
           (group: unknown) =>

@@ -76,8 +76,9 @@ const ROOT_KEYS = new Set([
 
 /** The manifest's `agents`: "all", or a list of agent ids `fleetrc agents` knows. */
 function agentsField(file: string, value: unknown): "all" | string[] {
-  if (value === undefined || value === "all") return "all";
-  const ids = stringList(file, "agents", value) ?? fail(file, "agents", 'must be "all" or a list');
+  const agents = value ?? "all";
+  if (agents === "all") return "all";
+  const ids = stringList(file, "agents", agents) ?? fail(file, "agents", 'must be "all" or a list');
   const known = agentIds();
   const unknown = ids.filter((id) => !known.includes(id));
   if (unknown.length > 0) {
@@ -413,7 +414,7 @@ export function parseManifest(
         fail(file, "report.run", "is required"),
     };
   }
-  const timer: Manifest["timer"] = { cron: "*/30 * * * *" };
+  const timer: Manifest["timer"] = { cron: "*/30 * * * *", timeZone: undefined };
   if (raw.timer !== undefined) {
     if (!isRecord(raw.timer)) fail(file, "timer", "must be an object");
     timer.cron = optionalString(file, "timer.cron", raw.timer.cron) ?? timer.cron;
