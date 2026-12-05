@@ -13,16 +13,9 @@ import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { core as execution } from "./core-exec.ts";
-import {
-  fleet,
-  formatFleet,
-  type HostResult,
-  type InitSetup,
-  markBehind,
-  remoteScript,
-  resolveFleet,
-  unpublished,
-} from "../src/fleet.ts";
+import { fleet, resolveFleet } from "../src/fleet.ts";
+import { formatFleet, type HostResult, markBehind } from "../src/fleet-report.ts";
+import { type InitSetup, remoteScript, unpublished } from "../src/fleet-script.ts";
 import { recordedHosts, recordHosts, shCommand } from "fleethosts";
 import { places } from "../src/paths.ts";
 import { recordConfiguredFleet, writeConfig } from "../src/manifest/config.ts";
