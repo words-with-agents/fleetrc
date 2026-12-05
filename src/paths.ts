@@ -9,10 +9,7 @@ export const claudeHome = AGENT_KINDS["claude-code"]!.home;
 const PROGRAM = "fleetrc";
 
 /** fleetrc's places on this machine now, which the io functions are given. */
-export const places = (): Places =>
-  // `legacyHookMark` stays: the hook entries fleetrc 0.1 and 0.2 wrote into Codex's, Gemini CLI's and
-  // Cursor's hook files carry the key `fleetrc`, and a new key would orphan them.
-  Object.freeze({ ...standardPlaces(PROGRAM, installedStateDir()), legacyHookMark: PROGRAM });
+export const places = (): Places => Object.freeze(standardPlaces(PROGRAM, installedStateDir()));
 
 /**
  * Per-machine state: explicit XDG state, existing Windows state or the installed copy, then the

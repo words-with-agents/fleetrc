@@ -39,7 +39,7 @@ ok   agents agree: 2 agent folders show the same skills
 | --- | --- | --- |
 | `node` | `FAIL` when the launcher's Node.js or the installed copy is gone. | `npx fleetrc@latest self-install` |
 | `git` | `FAIL` when `git` is not on `PATH`. | Install git. |
-| `sync trigger` | `warn` when nothing starts a sync or an old prompt hook is left. `FAIL` when the hooks' launcher is missing. | `fleetrc hook install`, `fleetrc timer install`, or `self-install`. |
+| `sync trigger` | `warn` when nothing starts a sync. `FAIL` when the hooks' launcher is missing. | `fleetrc hook install`, `fleetrc timer install`, or `self-install`. |
 | `session hooks` | `warn` when an agent's hook has not run in a day. | Start a session. In Codex, approve the hook in `/hooks`. |
 | `timer` | With the timer: `FAIL` when the OS has none, it syncs another state folder, or its last run failed. | `fleetrc timer install`, or read the log it names. |
 | `systemd linger` | Linux, with the timer: `FAIL` when linger is off. | `loginctl enable-linger <user>` |

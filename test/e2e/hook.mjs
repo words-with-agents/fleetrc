@@ -3,7 +3,7 @@
 // through a shell, or for Claude Code's exec form on Windows as node and args with no shell, from
 // a parent process that exits as soon as the hook does. The sync each hook
 // starts must outlive both and link the skill that landed upstream. Then a fresh attempt starts no
-// second sync, init wrote no prompt hook, and `hook remove` takes fleetrc's entries out.
+// second sync, and `hook remove` takes fleetrc's entries out.
 //
 //   pnpm --filter fleetrc build
 //   pnpm pack --out fleetrc.tgz
@@ -208,9 +208,6 @@ try {
     step(`${agent}: a second session right after starts no second sync`);
     assert.equal(await runAsAgent(hookEntry(file, "SessionStart"), "SessionStart"), "");
     assert.equal(startedSyncs().length, syncs + 1, "a fresh attempt started another sync");
-    // Syncs start only with a session: nothing runs on each prompt.
-    const raw = JSON.parse(readFileSync(file, "utf8"));
-    assert.equal(raw.hooks.UserPromptSubmit, undefined, `${file} has a prompt hook`);
   }
 
   const removal = fleetrc("hook", "remove");

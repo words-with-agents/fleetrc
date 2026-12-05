@@ -49,12 +49,8 @@ export async function runOnFleet(
 export async function run(argv: readonly string[], name: string): Promise<void> {
   setCliName(name);
   // What an agent's session hook runs, when a session starts: hook.ts alone, without the rest of
-  // the CLI. `hook prompt`, the legacy Claude Code hook, only reports new skills and never starts a sync.
-  // Kept: Claude Code settings that earlier versions wrote (the documented `npx fleetrc hook prompt`)
-  // still run it on every prompt until `init` replaces them, and `doctor` reports them.
+  // the CLI.
   const [command, action, agent] = argv;
-  if (command === "hook" && action === "prompt" && argv.length === 2)
-    return import("./hook.ts").then((hook) => hook.runHook("claude-code", true));
   if (
     command === "hook" &&
     action === "run" &&

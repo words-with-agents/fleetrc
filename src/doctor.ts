@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { delimiter, dirname, join, sep } from "node:path";
-import { AGENT_NAMES, describeTrigger, installedHooks, promptOnlyHooks } from "./agenthooks.ts";
+import { AGENT_NAMES, describeTrigger, installedHooks } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
 import type { HookAgent } from "./hook.ts";
 import { conflictLines, loadState, type Source, type State, teamGitProblem } from "skillrc/sync";
@@ -168,7 +168,6 @@ function triggerCheck(
   timer: boolean,
   runs?: Check,
 ): Check {
-  const legacy = promptOnlyHooks().map((hook) => hook.note);
   const name = "sync trigger";
   const launcher = launcherPath();
   if (hooks.length > 0 && !existsSync(launcher))
@@ -177,10 +176,10 @@ function triggerCheck(
       ok: false,
       detail: `the session hooks run ${tildify(launcher)}, which is missing; run \`npx fleetrc@latest self-install\``,
     };
-  const detail = [describeTrigger(hooks, timer), ...legacy].join("; ");
+  const detail = describeTrigger(hooks, timer);
   const onlyUnverifiedCodex =
     !timer && hooks.length === 1 && hooks[0]?.agent === "codex" && runs?.warn;
-  return (hooks.length > 0 || timer) && legacy.length === 0 && !onlyUnverifiedCodex
+  return (hooks.length > 0 || timer) && !onlyUnverifiedCodex
     ? { name, ok: true, detail }
     : { name, ok: true, warn: true, detail };
 }

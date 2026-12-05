@@ -37,8 +37,6 @@ The hook runs `fleetrc hook run <agent>`. It reads the event from stdin, ignores
 
 The 15 minutes count from the last attempt, not the last success, so a sync that fails offline waits for the next window. The hook makes no network call, prints nothing and always exits `0`, so it never blocks a session. The sync it starts logs to `fleetrc-sync.log` in the state folder's `logs` directory and runs with the `PATH` saved when you ran `hook install`, not the agent's.
 
-fleetrc installs no prompt hook. An old `UserPromptSubmit` entry (`fleetrc hook prompt`) starts no sync. In Claude Code it only prints a line naming skills that arrived after the session began. `hook install` replaces these entries with the session hook, and [`doctor`](../reference/doctor.md) warns about them.
-
 > [!NOTE]
 > Codex runs a new hook only after you approve it. Open `/hooks` in Codex once per machine and approve fleetrc's hook. Codex records approval with a hash of each hook, so fleetrc rewrites its own entry in place and leaves a no-op where it removes one that other hooks follow.
 

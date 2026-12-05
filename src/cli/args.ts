@@ -160,7 +160,7 @@ export const COMMANDS: Record<string, Command> = {
     usage: "hook install|remove [agent]",
     summary: "Add or remove the hooks that sync when a Claude Code or Codex session starts",
     details:
-      "Without an agent (claude-code or codex), acts on each whose folder exists. The hooks run `fleetrc hook run <agent>` when a session starts: when no sync was started in the last 15 minutes and none is running, it starts one in the background. Nothing runs on each prompt; `hook install` takes out the prompt hooks older versions added.",
+      "Without an agent (claude-code or codex), acts on each whose folder exists. The hooks run `fleetrc hook run <agent>` when a session starts: when no sync was started in the last 15 minutes and none is running, it starts one in the background.",
     options: ["dry-run", "json"],
   },
   "self-install": {
