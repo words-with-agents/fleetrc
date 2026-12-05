@@ -27,6 +27,13 @@ describe("skills and hook globs", () => {
   });
 });
 
+describe("manifest field order", () => {
+  it("reports a bad agents before a bad sources", () => {
+    expect(() => parseManifest("m.json", { agents: ["nope"], sources: "x" })).toThrow(/agents/);
+    expect(() => parseManifest("m.json", { agents: "all", sources: "x" })).toThrow(/sources/);
+  });
+});
+
 describe("well-known index", () => {
   it("6a. installs skills whose archive matches the digest, from v0.2.0 and v0.1 indexes", async () => {
     const m = machine();
