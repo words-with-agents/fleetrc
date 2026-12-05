@@ -1,15 +1,8 @@
 import { isRecord, readJsonOrNothing, UserError, tildify } from "skillrc/io";
-import {
-  commandLine,
-  fleet,
-  type FleetAction,
-  formatFleet,
-  initArgs,
-  type InitSetup,
-  notInFleet,
-  resolveFleet,
-  unpublished,
-} from "../fleet.ts";
+import { fleet, notInFleet, resolveFleet } from "../fleet.ts";
+import { formatFleet } from "../fleet-report.ts";
+import { commandLine, initArgs, unpublished } from "../fleet-script.ts";
+import type { FleetAction, InitSetup } from "../fleet-script.ts";
 import { fleetEntryProblem, fleetSuggestions, isTag, runOnHosts, tagProblem } from "fleethosts";
 import { recordConfiguredFleet } from "../manifest/config.ts";
 import { editManifest, loadManifest } from "../manifest/load.ts";

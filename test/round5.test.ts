@@ -21,7 +21,8 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { crc32 } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import { fleet, formatFleet } from "../src/fleet.ts";
+import { fleet } from "../src/fleet.ts";
+import { formatFleet } from "../src/fleet-report.ts";
 import { editJsonText } from "skillrc/io";
 import { editManifest, loadManifest } from "../src/manifest/load.ts";
 import {

@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it, vi } from "vite-plus/test";
-import { fleet, notInFleet, resolveFleet, type FleetAction } from "../src/fleet.ts";
+import { fleet, notInFleet, resolveFleet } from "../src/fleet.ts";
+import type { FleetAction } from "../src/fleet-script.ts";
 import { core } from "./core-exec.ts";
 
 const { routeExec } = await vi.hoisted(() => import("./core-exec.ts"));
