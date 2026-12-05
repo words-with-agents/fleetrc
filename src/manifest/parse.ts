@@ -345,6 +345,7 @@ export function parseManifest(
   if (!isRecord(raw)) fail(file, "the manifest", "must be a JSON object");
   for (const key of Object.keys(raw))
     if (!ROOT_KEYS.has(key)) fail(file, key, "is not a manifest field");
+  const agents = agentsField(file, raw.agents);
   const rawSources = raw.sources ?? [];
   if (!Array.isArray(rawSources)) fail(file, "sources", "must be an array");
   const sources = rawSources.map((source, i) => parseSource(file, `sources[${i}]`, source, base));
@@ -428,7 +429,7 @@ export function parseManifest(
   return {
     file,
     extends: extendsList(file, raw.extends),
-    agents: agentsField(file, raw.agents),
+    agents,
     sources,
     forks,
     hooks,
