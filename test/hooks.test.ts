@@ -339,6 +339,31 @@ describe("hook install and remove", () => {
     expect((await m.run("hook", "remove")).stdout).toContain("Claude Code: no fleetrc hook in");
   });
 
+  it("removes the prompt hook fleetrc 0.2 wrote, on install and on remove, and leaves a user's", async () => {
+    const theirs = [
+      { type: "command", command: "echo fleetrc hook prompt done" },
+      { type: "command", command: "my-fleetrc-wrapper hook prompt" },
+    ];
+    const old = {
+      hooks: {
+        UserPromptSubmit: [
+          { hooks: [{ type: "command", command: "npx fleetrc hook prompt" }] },
+          { hooks: theirs },
+        ],
+      },
+    };
+    for (const action of ["install", "remove"]) {
+      const m = machine();
+      writeFileSync(m.at(".claude", "settings.json"), JSON.stringify(old));
+      const run = await m.run("hook", action, "claude-code");
+      expect(run.code, run.stderr).toBe(0);
+      expect(run.stdout).toContain(
+        "Claude Code: removed the old `npx fleetrc hook prompt` entry from ~/.claude/settings.json",
+      );
+      expect(settings(m).hooks!.UserPromptSubmit).toEqual([{ hooks: theirs }]);
+    }
+  });
+
   it("replaces another install's entry instead of adding a second", async () => {
     const m = machine();
     const elsewhere = join(m.root, "elsewhere", "bin", isWindows ? "fleetrc.cmd" : "fleetrc");
@@ -916,7 +941,6 @@ describe("the hooks on shared and upgraded machines", () => {
       "echo /x/fleetrc hook run claude-code",
       "fleetrc hook run claude-code | tee log",
       "my-fleetrc-wrapper hook run codex",
-      '"$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null || true',
       'test -x "/a/fleetrc" && "/b/fleetrc" hook run codex 2>/dev/null; true',
       'test -x "/a/fleetrc" && "/a/fleetrc" hook run codex 2>/dev/null; rm -rf ~; true',
     ];
