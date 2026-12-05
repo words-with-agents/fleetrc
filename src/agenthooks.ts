@@ -357,18 +357,20 @@ function changeFile(
   options: { dryRun: boolean; create: boolean },
 ): HookChange {
   const file = hookFile(agent);
-  let old: string[] = [];
-  let own = false;
+  // Set by the last attempt of the edit: the old entries it took out, and whether the command's
+  // own change did anything after that.
+  const edit = { old: [] as string[], own: false };
   const result = editHooksFile(
     file,
     (raw) => {
-      old = withoutOldHooks(raw, agent);
+      edit.old = withoutOldHooks(raw, agent);
       const before = JSON.stringify(raw);
       change(raw);
-      own = JSON.stringify(raw) !== before;
+      edit.own = JSON.stringify(raw) !== before;
     },
     options,
   );
+  const { old, own } = edit;
   if (!result.changed || old.length === 0) return { agent, file, ...result };
   return { agent, file, ...result, old, ...(own ? {} : { onlyOld: true as const }) };
 }
