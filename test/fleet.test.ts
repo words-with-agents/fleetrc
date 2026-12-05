@@ -481,7 +481,7 @@ describe("fleet", () => {
 v=$(cat "${dir}/version")
 case "$1" in
   --version) echo "$v" ;;
-  sync) printf '{"finishedAt":"%s","ok":true,"fleetrc":"%s","skills":{"total":1}}\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$v" ;;
+  sync) printf '{"finishedAt":"%s","ok":true,"program":{"version":"%s"},"skills":{"total":1}}\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$v" ;;
 esac
 `,
     );

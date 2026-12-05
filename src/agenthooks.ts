@@ -25,7 +25,7 @@ import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstal
 import { places } from "./paths.ts";
 import { messageOf } from "./error-message.ts";
 
-/** The events fleetrc's hook runs on. Older versions also ran on UserPromptSubmit. */
+/** The events fleetrc's hook runs on. */
 const EVENTS = ["SessionStart"] as const;
 
 export const AGENT_NAMES: Record<HookAgent, string> = {
@@ -137,14 +137,11 @@ const LAUNCHER = String.raw`(?:"(?:[^"\\]|\\.)*[\\/]${NAME}(?:\.cmd)?"|[^\s"'\`;
 /**
  * The commands fleetrc writes, by this install or another one: `test -x <launcher> &&
  * <launcher> hook run <agent> 2>/dev/null; true`, one launcher (any path, also `"$HOME/…"`) named
- * twice; on Windows the launcher (also `"%USERPROFILE%\…"`) with `hook run <agent>`. And, so they
- * are replaced, what earlier versions wrote: the launcher with `hook run <agent>` alone or with
- * `2>/dev/null || true`, and the documented prompt hook, `[npx] fleetrc hook prompt` or the
- * launcher with `hook prompt`, under any event, UserPromptSubmit included. Nothing else: a user's
- * command that only mentions them is not fleetrc's.
+ * twice; on Windows the launcher (also `"%USERPROFILE%\…"`) with `hook run <agent>`. Nothing else:
+ * a user's command that only mentions them is not fleetrc's.
  */
 const OWN_COMMAND = new RegExp(
-  String.raw`^(?:test -x (${LAUNCHER}) && \1 hook run (?:claude-code|codex) 2>/dev/null; true|${LAUNCHER} hook run (?:claude-code|codex)(?: 2>/dev/null \|\| true)?|(?:npx (?:-y )?)?${NAME} hook prompt|${LAUNCHER} hook prompt)$`,
+  String.raw`^(?:test -x (${LAUNCHER}) && \1 hook run (?:claude-code|codex) 2>/dev/null; true|${LAUNCHER} hook run (?:claude-code|codex))$`,
 );
 
 const DISABLED_POSIX = "exit 0 # fleetrc: disabled legacy hook";
@@ -162,7 +159,7 @@ const catchAll = (group: Record<string, unknown>, agent: HookAgent) =>
   group.matcher === "" ||
   group.matcher === "*";
 
-/** One of the no-ops fleetrc leaves in place of an old Codex entry. */
+/** One of the no-ops fleetrc leaves in place of a Codex entry it removed. */
 const isDisabled = (hook: unknown) =>
   isRecord(hook) &&
   hook.type === "command" &&
@@ -372,20 +369,11 @@ function chosen(
 
 /**
  * Puts `handler` in `raw`'s SessionStart, in place of any entry of fleetrc's; an event that
- * already holds it, once, is left alone. fleetrc's entries under any other event, such as the
- * UserPromptSubmit older versions wrote, are removed or replaced with a no-op if removing them
- * would shift another Codex hook's indices and invalidate its approval.
+ * already holds it, once, is left alone.
  * @internal Exported for the tests.
  */
 export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
   const hooks: Json = isRecord(raw.hooks) ? raw.hooks : {};
-  for (const [event, groups] of Object.entries(hooks)) {
-    if (EVENTS.some((known) => known === event)) continue;
-    const { groups: kept, changed } = withoutOwn(groups, agent === "codex");
-    if (!changed) continue;
-    if (kept.length > 0) hooks[event] = kept;
-    else delete hooks[event];
-  }
   for (const event of EVENTS) {
     const existing: unknown = hooks[event];
     const own = ownHandlers({ hooks: { [event]: existing } });
@@ -496,36 +484,18 @@ function hookEntries() {
   });
 }
 
-const isPromptHook = (handler: Record<string, unknown>) =>
-  typeof handler.command === "string" && handler.command.trim().endsWith(" hook prompt");
-
 /**
  * The agents whose hooks file runs `fleetrc hook run` on SessionStart: what starts syncs. An
- * entry under another event, an approval placeholder, or the old `hook prompt` starts none.
+ * entry under another event or an approval placeholder starts none.
  */
 export function installedHooks(): { agent: HookAgent; file: string }[] {
   return hookEntries().flatMap(({ agent, file, handlers }) => {
     const starts = handlers.some(
       ({ event, handler }) =>
-        EVENTS.some((known) => known === event) &&
-        !isDisabledCommand(handler.command) &&
-        !isPromptHook(handler),
+        EVENTS.some((known) => known === event) && !isDisabledCommand(handler.command),
     );
     return starts ? [{ agent, file }] : [];
   });
-}
-
-export function promptOnlyHooks(): { agent: HookAgent; note: string }[] {
-  return hookEntries().flatMap(({ agent, file, handlers }) =>
-    handlers.some(({ handler }) => isPromptHook(handler))
-      ? [
-          {
-            agent,
-            note: `${tildify(file)} holds the old \`fleetrc hook prompt\` entry, which starts no sync; \`fleetrc hook install ${agent}\` replaces it with the session hook`,
-          },
-        ]
-      : [],
-  );
 }
 
 /** One line for each agent, for `hook install`, `hook remove` and `init`. */

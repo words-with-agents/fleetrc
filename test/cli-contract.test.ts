@@ -265,7 +265,7 @@ describe("--dry-run changes nothing", () => {
       [["diff", "x"], "diff changes nothing, so it has no --dry-run"],
       [["timer", "status"], "timer status changes nothing, so it has no --dry-run"],
       [["fleet", "upgrade"], "fleet upgrade has no --dry-run"],
-      [["hook", "prompt"], "hook has no --dry-run"],
+      [["hook", "run", "codex"], "hook has no --dry-run"],
     ] as const) {
       const run = await m.run(
         ...args,

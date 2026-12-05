@@ -15,9 +15,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { isRecord, lstat, readJsonOrNothing } from "skillrc/io";
+import { isRecord, readJsonOrNothing } from "skillrc/io";
 import type { lockText, readLock, takeLock } from "skillrc/io";
-import { adoptInstalledPlaces, claudeHome, paths, places, stateDir } from "./paths.ts";
+import { adoptInstalledPlaces, paths, places, stateDir } from "./paths.ts";
 
 export const HOOK_AGENTS = ["claude-code", "codex"] as const;
 export type HookAgent = (typeof HOOK_AGENTS)[number];
@@ -166,11 +166,10 @@ function configured(): boolean {
 }
 
 /**
- * `fleetrc hook run <agent>` reads `hook_event_name` from stdin. For Claude Code's legacy prompt
- * hooks it only names new skills. Only SessionStart or a call without
+ * `fleetrc hook run <agent>` reads `hook_event_name` from stdin. Only SessionStart or a call without
  * an event can start a sync. On a machine without fleetrc's config it does nothing.
  */
-export async function runHook(agent: HookAgent, promptOnly = false) {
+export async function runHook(agent: HookAgent) {
   try {
     adoptInstalledPlaces();
     if (!configured()) return;
@@ -186,54 +185,8 @@ export async function runHook(agent: HookAgent, promptOnly = false) {
     } catch {
       // Input that is not JSON names no event, as with no input.
     }
-    const name = promptOnly
-      ? "UserPromptSubmit"
-      : isRecord(parsed)
-        ? parsed.hook_event_name
-        : undefined;
-    if (agent === "claude-code" && name === "UserPromptSubmit") {
-      const { promptHook } = await import("./sessions.ts");
-      const { readTargetManifest, samePath } = await import("skillrc/io");
-      const dir = join(claudeHome(), "skills");
-      const { links } = readTargetManifest(places(), dir);
-      const state = readJsonOrNothing(paths.state());
-      // SAFETY: Object.create returns any; a null prototype keeps a skill named __proto__ a plain key.
-      const skills = Object.create(null) as Record<string, { addedAt: string }>;
-      if (isRecord(state) && isRecord(state.skills))
-        for (const [skill, record] of Object.entries(state.skills)) {
-          const link = links[skill];
-          if (
-            !link ||
-            !isRecord(record) ||
-            typeof record.addedAt !== "string" ||
-            typeof record.dir !== "string" ||
-            record.source !== link.source
-          )
-            continue;
-          const published = join(dir, skill);
-          if (!existsSync(join(published, "SKILL.md"))) continue;
-          const entry = lstat(published);
-          const matches =
-            link.kind === "copy"
-              ? entry?.isDirectory() && samePath(link.target, record.dir)
-              : entry?.isSymbolicLink() && samePath(published, record.dir);
-          if (matches) skills[skill] = { addedAt: record.addedAt };
-        }
-      const text = promptHook(input, { skills });
-      if (text) {
-        process.stdout.on("error", () => {});
-        process.stdout.write(text);
-      }
-      return;
-    }
+    const name = isRecord(parsed) ? parsed.hook_event_name : undefined;
     if (name !== undefined && name !== "SessionStart") return;
-    if (agent === "claude-code" && name === "SessionStart")
-      try {
-        const { sessionStarted } = await import("./sessions.ts");
-        sessionStarted(input);
-      } catch {
-        // The session record is for doctor only; the sync below still runs.
-      }
     try {
       markRan(agent);
     } catch {

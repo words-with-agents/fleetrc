@@ -9,11 +9,9 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  renameSync,
   rmSync,
   statSync,
   symlinkSync,
-  unlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -41,7 +39,6 @@ import {
 import { places } from "../src/paths.ts";
 
 const SESSION = JSON.stringify({ session_id: "s1", hook_event_name: "SessionStart" });
-const PROMPT = JSON.stringify({ session_id: "s1", hook_event_name: "UserPromptSubmit" });
 
 /** A machine pointed at a local folder of skills, with the session hooks installed. */
 async function hooked(options: { agents?: boolean; scheduler?: "forbid" | "empty" } = {}) {
@@ -98,14 +95,11 @@ describe("hook run", () => {
     const m = machine();
     for (const [agent, input] of [
       ["claude-code", SESSION],
-      ["claude-code", PROMPT],
       ["codex", SESSION],
     ] as const) {
       const run = await hook(m, agent, input);
       expect(run).toEqual({ code: 0, stdout: "", stderr: "" });
     }
-    const prompt = await m.runWith({ input: PROMPT }, "hook", "prompt");
-    expect(prompt).toEqual({ code: 0, stdout: "", stderr: "" });
     expect(existsSync(m.stateDir)).toBe(false);
   });
 
@@ -129,7 +123,7 @@ describe("hook run", () => {
     const { m } = await hooked();
     rmSync(join(m.stateDir, "hook-attempt"), { force: true });
     writeFileSync(m.at(".config", "fleetrc", "config.json"), "{");
-    for (const input of [SESSION, PROMPT, "not json"]) {
+    for (const input of [SESSION, "not json"]) {
       const run = await hook(m, "claude-code", input);
       expect(run).toEqual({ code: 0, stdout: "", stderr: "" });
     }
@@ -258,22 +252,6 @@ describe("hook run", () => {
     expect(path.split(delimiter)).not.toContain(agentBin);
   });
 
-  it("does nothing on a prompt: an old UserPromptSubmit entry and `hook prompt` start no sync and say nothing", async () => {
-    const { m } = await hooked();
-    rmSync(join(m.stateDir, "hook-attempt"), { force: true });
-    rmSync(join(m.stateDir, "hook-ran-claude-code"), { force: true });
-    const syncs = started(m).length;
-    for (const agent of ["claude-code", "codex"]) {
-      const run = await hook(m, agent, PROMPT);
-      expect({ code: run.code, out: run.stdout + run.stderr }).toEqual({ code: 0, out: "" });
-    }
-    const prompt = await m.runWith({ input: PROMPT }, "hook", "prompt");
-    expect({ code: prompt.code, out: prompt.stdout + prompt.stderr }).toEqual({ code: 0, out: "" });
-    expect(started(m)).toHaveLength(syncs);
-    expect(existsSync(join(m.stateDir, "hook-attempt"))).toBe(false);
-    expect(existsSync(join(m.stateDir, "hook-ran-claude-code"))).toBe(false);
-  });
-
   it("ignores an explicit Stop event without recording an attempt or a hook run", async () => {
     const { m } = await hooked();
     writeFileSync(join(m.stateDir, "sync.lock"), lockText());
@@ -317,7 +295,7 @@ describe("hook install and remove", () => {
     const own = {
       model: "opus",
       hooks: {
-        UserPromptSubmit: [{ hooks: [{ type: "command", command: "echo mine" }] }],
+        PreToolUse: [{ hooks: [{ type: "command", command: "echo mine" }] }],
         Stop: [{ hooks: [{ type: "command", command: "echo stop" }] }],
       },
     };
@@ -335,14 +313,14 @@ describe("hook install and remove", () => {
         .hooks![event]!.flatMap((group) => group.hooks.map(line))
         .filter((text) => text.includes(" hook run claude-code"));
     expect(ours("SessionStart")).toHaveLength(1);
-    expect(after.hooks!.UserPromptSubmit!.flatMap((group) => group.hooks)).toHaveLength(1);
+    expect(after.hooks!.PreToolUse!.flatMap((group) => group.hooks)).toHaveLength(1);
     // Windows: node, through bin/'s link, and the installed copy, in exec form.
     expect(ours("SessionStart")[0]).toContain(
       process.platform === "win32"
         ? `${join(m.stateDir, "bin", "node-dir")}\\node.exe ${join(m.stateDir, "app", "cli.mjs")}`
         : 'test -x "$HOME/.local/state/fleetrc/bin/fleetrc" && "$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null; true',
     );
-    expect(after.hooks!.UserPromptSubmit![0]!.hooks[0]!.command).toBe("echo mine");
+    expect(after.hooks!.PreToolUse![0]!.hooks[0]!.command).toBe("echo mine");
     expect(after.hooks!.Stop).toEqual(own.hooks.Stop);
     // Codex's file holds only "hooks", the one key besides "description" it accepts.
     const codex = JSON.parse(read(m.at(".codex", "hooks.json"))) as Record<string, unknown>;
@@ -361,36 +339,15 @@ describe("hook install and remove", () => {
     expect((await m.run("hook", "remove")).stdout).toContain("Claude Code: no fleetrc hook in");
   });
 
-  it("replaces an older entry of fleetrc's instead of adding a second, and takes out its prompt hooks", async () => {
+  it("replaces another install's entry instead of adding a second", async () => {
     const m = machine();
+    const elsewhere = join(m.root, "elsewhere", "bin", isWindows ? "fleetrc.cmd" : "fleetrc");
     writeFileSync(
       m.at(".claude", "settings.json"),
       JSON.stringify({
         hooks: {
-          // The shell form an earlier build wrote, which fish can't run with a launcher gone.
           SessionStart: [
-            {
-              hooks: [
-                {
-                  type: "command",
-                  command:
-                    '"$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null || true',
-                },
-              ],
-            },
-          ],
-          UserPromptSubmit: [
-            { hooks: [{ type: "command", command: "npx fleetrc hook prompt" }] },
-            {
-              hooks: [
-                { type: "command", command: "echo mine" },
-                {
-                  type: "command",
-                  command:
-                    'test -x "$HOME/.local/state/fleetrc/bin/fleetrc" && "$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null; true',
-                },
-              ],
-            },
+            { hooks: [hookHandler("claude-code", { launcher: elsewhere, home: m.home })] },
           ],
         },
       }),
@@ -398,79 +355,58 @@ describe("hook install and remove", () => {
     expect((await m.run("hook", "install", "claude-code")).code).toBe(0);
     const start = settings(m).hooks!.SessionStart!;
     expect(start).toHaveLength(1);
-    expect(line(start[0]!.hooks[0]!)).not.toContain("|| true");
+    expect(line(start[0]!.hooks[0]!)).not.toContain("elsewhere");
     expect(line(start[0]!.hooks[0]!)).toMatch(
       isWindows ? / hook run claude-code$/ : / hook run claude-code 2>\/dev\/null; true$/,
     );
-    // The user's own prompt hook stays; fleetrc's two are gone.
-    expect(settings(m).hooks!.UserPromptSubmit).toEqual([
-      { hooks: [{ type: "command", command: "echo mine" }] },
-    ]);
   });
 
-  it("disables legacy Codex prompt hooks from another state directory without shifting other hooks", async () => {
+  it("removes Codex's entries leaving no-ops where a hook of the user's follows, so it keeps its place", async () => {
     const m = machine();
     const file = m.at(".codex", "hooks.json");
-    const launcher = join(m.stateDir, "bin", isWindows ? "fleetrc.cmd" : "fleetrc");
-    mkdirSync(dirname(launcher), { recursive: true });
-    writeFileSync(
-      launcher,
-      isWindows ? "@echo old launcher\r\n" : "#!/bin/sh\necho old launcher\n",
-      { mode: 0o755 },
-    );
-    const legacy = hookHandler("codex", { launcher, home: m.home });
+    const own = hookHandler("codex", { home: m.home });
     const custom = { type: "command", command: "echo mine", timeout: 10 };
-    const runPrompt = (command: string) => {
-      const result = spawnSync(command, {
-        shell: true,
-        cwd: m.home,
-        env: m.env,
-        input: PROMPT,
-        encoding: "utf8",
-      });
-      return { code: result.status, stdout: result.stdout.trim(), stderr: result.stderr };
-    };
-    expect(runPrompt(legacy.command)).toEqual({ code: 0, stdout: "old launcher", stderr: "" });
     writeFileSync(
       file,
       JSON.stringify({
         hooks: {
-          UserPromptSubmit: [
-            { hooks: [legacy] },
-            { hooks: [legacy, custom, legacy] },
-            { hooks: [legacy] },
-          ],
+          SessionStart: [{ hooks: [own] }, { hooks: [own, custom, own] }, { hooks: [own] }],
         },
       }),
     );
-    const env = { ...m.env, XDG_STATE_HOME: join(m.root, "new-state") };
-    const install = () => m.runWith({ env }, "hook", "install", "codex");
-    expect((await install()).code).toBe(0);
-    const installed = read(file);
-    const { UserPromptSubmit: groups } = JSON.parse(installed).hooks as {
-      UserPromptSubmit: { hooks: Entry[] }[];
+    expect((await m.run("hook", "remove", "codex")).code).toBe(0);
+    const { SessionStart: groups } = JSON.parse(read(file)).hooks as {
+      SessionStart: { hooks: Entry[] }[];
     };
     expect(groups).toHaveLength(2);
     expect(groups[0]!.hooks).toHaveLength(1);
     expect(groups[1]!.hooks).toHaveLength(2);
     expect(groups[1]!.hooks[1]).toEqual(custom);
     for (const group of groups) {
-      expect(runPrompt(group.hooks[0]!.command)).toEqual({ code: 0, stdout: "", stderr: "" });
+      const run = spawnSync(group.hooks[0]!.command, {
+        shell: true,
+        cwd: m.home,
+        encoding: "utf8",
+      });
+      expect({ code: run.status, stdout: run.stdout, stderr: run.stderr }).toEqual({
+        code: 0,
+        stdout: "",
+        stderr: "",
+      });
     }
-    expect((await install()).code).toBe(0);
-    expect(read(file)).toBe(installed);
-    // Removing keeps the no-ops where the user's hook comes after them, so it keeps its place.
-    expect((await m.runWith({ env }, "hook", "remove", "codex")).code).toBe(0);
-    expect(JSON.parse(read(file)).hooks).toEqual({ UserPromptSubmit: groups });
+    // Removing again changes nothing.
     const removed = read(file);
-    expect((await m.runWith({ env }, "hook", "remove", "codex")).code).toBe(0);
+    expect((await m.run("hook", "remove", "codex")).code).toBe(0);
     expect(read(file)).toBe(removed);
   });
 
   it("replaces an older Codex SessionStart entry where it stands, so a hook after it keeps its place", async () => {
     const m = machine();
     const file = m.at(".codex", "hooks.json");
-    const older = { type: "command", command: "npx -y fleetrc hook prompt" };
+    const older = hookHandler("codex", {
+      launcher: join(m.root, "elsewhere", "bin", isWindows ? "fleetrc.cmd" : "fleetrc"),
+      home: m.home,
+    });
     const custom = { type: "command", command: "echo mine" };
     writeFileSync(
       file,
@@ -523,7 +459,10 @@ describe("hook install and remove", () => {
   it("puts the Codex entry in a group for every session when the older one is under a matcher, and status ignores placeholders", async () => {
     const m = machine();
     const file = m.at(".codex", "hooks.json");
-    const older = { type: "command", command: "npx -y fleetrc hook prompt" };
+    const older = hookHandler("codex", {
+      launcher: join(m.root, "elsewhere", "bin", isWindows ? "fleetrc.cmd" : "fleetrc"),
+      home: m.home,
+    });
     const custom = { type: "command", command: "echo mine" };
     writeFileSync(
       file,
@@ -597,15 +536,12 @@ describe("hook install and remove", () => {
     const old = { type: "command", command: `"${options.launcher}" hook run claude-code` };
     const mine = { type: "command", command: "echo mine" };
     const raw: Record<string, unknown> = {
-      hooks: { SessionStart: [{ hooks: [old] }], UserPromptSubmit: [{ hooks: [mine, old] }] },
+      hooks: { SessionStart: [{ hooks: [old] }, { hooks: [mine] }] },
     };
     const handler = hookHandler("claude-code", options);
     withHook(raw, handler, "claude-code");
     expect(raw).toEqual({
-      hooks: {
-        SessionStart: [{ hooks: [handler] }],
-        UserPromptSubmit: [{ hooks: [mine] }],
-      },
+      hooks: { SessionStart: [{ hooks: [handler] }, { hooks: [mine] }] },
     });
     const once = JSON.stringify(raw);
     withHook(raw, handler, "claude-code");
@@ -616,7 +552,7 @@ describe("hook install and remove", () => {
       isOwnHandler({ command: "node", args: ["C:\\tools\\app\\cli.mjs", "hook", "run"] }),
     ).toBe(false);
     withoutHooks(raw);
-    expect(raw).toEqual({ hooks: { UserPromptSubmit: [{ hooks: [mine] }] } });
+    expect(raw).toEqual({ hooks: { SessionStart: [{ hooks: [mine] }] } });
   });
 
   it("--dry-run writes nothing", async () => {
@@ -969,14 +905,9 @@ describe("the hooks on shared and upgraded machines", () => {
     const own = [
       'test -x "$HOME/.local/state/fleetrc/bin/fleetrc" && "$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null; true',
       'test -x "/opt/my state/fleetrc/bin/fleetrc" && "/opt/my state/fleetrc/bin/fleetrc" hook run codex 2>/dev/null; true',
-      // What earlier versions wrote, recognised so that it is replaced.
-      '"$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null || true',
       "/home/u/.local/state/fleetrc/bin/fleetrc hook run codex",
       '"%USERPROFILE%\\AppData\\Local\\fleetrc\\bin\\fleetrc.cmd" hook run codex',
       '"C:\\Users\\Jo & Ann\\AppData\\Local\\fleetrc\\bin\\fleetrc.cmd" hook run codex',
-      "fleetrc hook prompt",
-      "npx fleetrc hook prompt",
-      "/home/u/.local/state/fleetrc/bin/fleetrc hook prompt",
     ];
     const theirs = [
       "printf 'run: fleetrc hook run codex\\n'",
@@ -985,6 +916,7 @@ describe("the hooks on shared and upgraded machines", () => {
       "echo /x/fleetrc hook run claude-code",
       "fleetrc hook run claude-code | tee log",
       "my-fleetrc-wrapper hook run codex",
+      '"$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null || true',
       'test -x "/a/fleetrc" && "/b/fleetrc" hook run codex 2>/dev/null; true',
       'test -x "/a/fleetrc" && "/a/fleetrc" hook run codex 2>/dev/null; rm -rf ~; true',
     ];
@@ -1212,31 +1144,6 @@ describe("the hooks on shared and upgraded machines", () => {
     );
   });
 
-  it("the old hook prompt entry is no sync trigger, and hook install takes it out", async () => {
-    const m = machine({ scheduler: "empty" });
-    const manifest = m.manifest({ agents: ["claude-code"], sources: [] });
-    expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    const old = { hooks: [{ type: "command", command: "npx fleetrc hook prompt" }] };
-    writeFileSync(
-      m.at(".claude", "settings.json"),
-      JSON.stringify({ hooks: { UserPromptSubmit: [old] } }),
-    );
-    const status = await m.run("status");
-    expect(status.stdout).toMatch(/^syncs start from: nothing starts a sync on this machine/m);
-    expect((await m.json<{ trigger: object }>("status")).trigger).toEqual({
-      hooks: [],
-      timer: false,
-    });
-    expect((await m.run("doctor")).stdout).toMatch(
-      /^warn sync trigger: nothing starts a sync.*holds the old `fleetrc hook prompt` entry, which starts no sync/m,
-    );
-    expect((await m.run("hook", "install", "claude-code")).code).toBe(0);
-    expect(settings(m).hooks!.UserPromptSubmit).toBeUndefined();
-    expect((await m.run("doctor")).stdout).toMatch(
-      /^ok {3}sync trigger: the session hooks of Claude Code$/m,
-    );
-  });
-
   it.skipIf(process.platform !== "linux")(
     "doctor records a timer installed before config.json did, only when it runs this install and the user did not say no",
     async () => {
@@ -1270,76 +1177,6 @@ describe("the hooks on shared and upgraded machines", () => {
       expect(JSON.parse(read(config))).toEqual({ manifest });
     },
   );
-
-  it("names a skill linked between SessionStart and the first prompt, and rewrites the session's record only on a change", async () => {
-    const { m, mine } = await hooked();
-    // A sync this session's hook did not start: the attempt is fresh.
-    writeFileSync(join(m.stateDir, "hook-attempt"), String(Date.now()));
-    expect((await hook(m, "claude-code", SESSION)).stdout).toBe("");
-    await new Promise((done) => setTimeout(done, 20));
-    writeFiles(mine, { "skills/early/SKILL.md": skillMd("early") });
-    expect((await m.run("sync")).code).toBe(0);
-    const said = await hook(m, "claude-code", PROMPT);
-    expect(said.stdout).toContain("available now: early");
-    const sessions = join(m.stateDir, "sessions", "s1.json");
-    const { mtimeMs } = statSync(sessions);
-    await new Promise((done) => setTimeout(done, 50));
-    expect((await hook(m, "claude-code", PROMPT)).stdout).toBe("");
-    expect((await hook(m, "claude-code", SESSION)).stdout).toBe("");
-    expect(statSync(sessions).mtimeMs).toBe(mtimeMs);
-  });
-
-  it("announces a linked skill after switching its source to an equivalent path", async () => {
-    const m = machine();
-    const mine = join(m.root, "mine");
-    const alias = join(m.root, "alias");
-    writeFiles(mine, { "skills/first/SKILL.md": skillMd("first") });
-    const linkType = isWindows ? "junction" : "dir";
-    symlinkSync(mine, alias, linkType);
-    const manifest = m.manifest({
-      agents: ["claude-code"],
-      sources: [{ id: "mine", local: alias }],
-    });
-    expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    writeFileSync(join(m.stateDir, "hook-attempt"), String(Date.now()));
-    expect((await hook(m, "claude-code", SESSION)).code).toBe(0);
-    writeFiles(mine, { "skills/second/SKILL.md": skillMd("second") });
-    expect((await m.run("sync")).code).toBe(0);
-    writeFileSync(
-      manifest,
-      JSON.stringify({ agents: ["claude-code"], sources: [{ id: "mine", local: mine }] }),
-    );
-    expect((await m.run("sync")).code).toBe(0);
-
-    const published = m.at(".claude", "skills", "second");
-    expect(existsSync(join(published, "SKILL.md"))).toBe(true);
-    const saved = `${published}.saved`;
-    renameSync(published, saved);
-    symlinkSync(join(mine, "skills", "first"), published, linkType);
-    expect((await hook(m, "claude-code", PROMPT)).stdout).toBe("");
-    unlinkSync(published);
-    renameSync(saved, published);
-    expect((await hook(m, "claude-code", PROMPT)).stdout).toContain("available now: second");
-  });
-
-  it("does not announce discovered skills that sync did not link for Claude Code", async () => {
-    const m = machine();
-    const mine = join(m.root, "mine");
-    writeFiles(mine, { "skills/first/SKILL.md": skillMd("first") });
-    const manifest = m.manifest({ agents: [], sources: [{ id: "mine", local: mine }] });
-    expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    writeFileSync(join(m.stateDir, "hook-attempt"), String(Date.now()));
-    expect((await hook(m, "claude-code", SESSION)).code).toBe(0);
-    writeFiles(mine, { "skills/second/SKILL.md": skillMd("second") });
-    const report = await m.json("sync");
-    expect(report.skills.names).toContain("second");
-    expect(report.targets).toEqual([]);
-    expect(await m.runWith({ input: PROMPT }, "hook", "prompt")).toEqual({
-      code: 0,
-      stdout: "",
-      stderr: "",
-    });
-  });
 
   it.each(["before", "after"])("recovers a sync interrupted %s linking", async (boundary) => {
     const { m, mine } = await hooked();
@@ -1380,68 +1217,5 @@ describe("the hooks on shared and upgraded machines", () => {
     expect((await m.run("sync")).code).toBe(0);
     expect(existsSync(installed)).toBe(true);
     expect(state().skills.early.changedAt).toBe(checkpoint);
-    const prompt = (await hook(m, "claude-code", PROMPT)).stdout;
-    if (boundary === "before") expect(prompt).toContain("available now: early");
-    else expect(prompt).toBe("");
-    expect((await hook(m, "claude-code", PROMPT)).stdout).toBe("");
-  });
-
-  it("gives a session resumed after a week a fresh record on its start", async () => {
-    const { m } = await hooked();
-    writeFileSync(join(m.stateDir, "hook-attempt"), String(Date.now()));
-    const file = join(m.stateDir, "sessions", "s1.json");
-    mkdirSync(dirname(file), { recursive: true });
-    const old = new Date(Date.now() - 8 * 24 * 3600_000);
-    writeFileSync(file, JSON.stringify({ startedAt: old.toISOString(), announced: [] }));
-    utimesSync(file, old, old);
-    expect((await hook(m, "claude-code", SESSION)).stdout).toBe("");
-    const record = JSON.parse(read(file));
-    expect(Date.now() - Date.parse(record.startedAt)).toBeLessThan(60_000);
-  });
-
-  it("records a session start even when an old sessions.json can't be removed", async () => {
-    const { m } = await hooked();
-    writeFileSync(join(m.stateDir, "hook-attempt"), String(Date.now()));
-    // A folder where the old file was: removing it fails.
-    mkdirSync(join(m.stateDir, "sessions.json", "x"), { recursive: true });
-    expect((await hook(m, "claude-code", SESSION)).stdout).toBe("");
-    expect(existsSync(join(m.stateDir, "sessions", "s1.json"))).toBe(true);
-  });
-
-  it("keeps the record of each of 12 sessions that start together", async () => {
-    const { m } = await hooked();
-    writeFileSync(join(m.stateDir, "hook-attempt"), String(Date.now()));
-    // What older versions kept all sessions in: left alone by the prompt hook, removed on a start.
-    writeFileSync(join(m.stateDir, "sessions.json"), "{");
-    const ids = Array.from({ length: 12 }, (_, i) => `session-${i}`);
-    await Promise.all(
-      ids.map((id) =>
-        hook(m, "claude-code", JSON.stringify({ session_id: id, hook_event_name: "SessionStart" })),
-      ),
-    );
-    const dir = join(m.stateDir, "sessions");
-    expect(readdirSync(dir).sort()).toEqual(ids.map((id) => `${id}.json`).sort());
-    for (const id of ids)
-      expect(JSON.parse(read(join(dir, `${id}.json`)))).toMatchObject({ announced: [] });
-    expect(existsSync(join(m.stateDir, "sessions.json"))).toBe(false);
-  });
-
-  it("starts the sync even when the session can't be recorded", async () => {
-    const { m } = await hooked();
-    // A file where the sessions folder goes: the record can't be made.
-    writeFileSync(join(m.stateDir, "sessions"), "");
-    const run = await hook(m, "claude-code", SESSION);
-    expect(run).toEqual({ code: 0, stdout: "", stderr: "" });
-    expect(started(m)).toHaveLength(1);
-  });
-
-  it("hook prompt, the entry older versions documented, names new skills but starts no sync", async () => {
-    const m = machine();
-    const manifest = m.manifest({ agents: ["claude-code"], sources: [] });
-    expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    const run = await m.runWith({ input: PROMPT }, "hook", "prompt");
-    expect(run).toEqual({ code: 0, stdout: "", stderr: "" });
-    expect(started(m)).toEqual([]);
-    expect(existsSync(join(m.stateDir, "hook-attempt"))).toBe(false);
   });
 });

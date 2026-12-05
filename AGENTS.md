@@ -4,7 +4,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 
 ## Rules
 
-- The session hook (`src/hook.ts`, reached through `entry.ts` and `run` in `index.ts`) loads only small modules, makes no network call and always exits 0. It prints nothing, except the prompt text on a prompt event (`hook prompt`, or `hook run claude-code` on `UserPromptSubmit`). Anything that syncs is imported with `import()` once a sync starts.
+- The session hook (`src/hook.ts`, reached through `entry.ts` and `run` in `index.ts`) loads only small modules, makes no network call and always exits 0. It prints nothing. Anything that syncs is imported with `import()` once a sync starts.
 - `src/entry.ts` stays readable by old Node: no top-level await, and its version check matches `engines.node` in `package.json`.
 - Only the root manifest runs commands, names machines or names local folders. `loadManifest` drops an extended manifest's `hooks`, `report`, `fleet` and `hub`, its sources' `ROOT_ONLY_SOURCE_KEYS`, and its `path` and `local` sources. A new field that runs code or reads files on the machine joins that list.
 - A user's own skill folders are moved, never deleted. `init` adopts a hand-made skill into the working clone or moves it to the backup folder, replaces a link only when the manifest provides that skill, and leaves anything else with a warning. Each migration shows in `init --dry-run`.

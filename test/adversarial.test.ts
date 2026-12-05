@@ -951,14 +951,12 @@ describe("crashes, corrupt state and recovery", () => {
     expect(report.targets.flatMap((target) => target.foreign)).toEqual(["tool"]);
   });
 
-  it("C8. status, fleet status and the prompt hook survive their own state files being corrupt", async () => {
+  it("C8. status and fleet status survive their own state files being corrupt", async () => {
     const m = machine({ scheduler: "empty" });
     const manifest = m.manifest({ agents: ["claude-code"], sources: [], fleet: ["nowhere"] });
     expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    for (const file of ["last-run.json", "fleet.json", "sessions.json"])
-      writeFileSync(join(m.stateDir, file), "{");
+    for (const file of ["last-run.json", "fleet.json"]) writeFileSync(join(m.stateDir, file), "{");
     const status = await m.run("status");
-    const hook = await m.runWith({ input: '{"session_id":"s"}' }, "hook", "prompt");
     const fleet = await m.runWith(
       { env: { FLEETRC_SSH: "false" } },
       "fleet",
@@ -966,9 +964,8 @@ describe("crashes, corrupt state and recovery", () => {
       "--timeout",
       "2",
     );
-    for (const [what, run] of Object.entries({ status, hook, fleet }))
+    for (const [what, run] of Object.entries({ status, fleet }))
       expect(run.stderr, what).not.toMatch(/\n\s+at /);
-    expect(hook.code).toBe(0);
   });
 });
 
