@@ -271,7 +271,6 @@ async function fleetHost(
   }
   // The host answered, but has no report to give.
   if ("note" in answer && answer.note) {
-    // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the key comes from a closed set of this table's own names
     const note = HOST_NOTES[answer.note];
     return {
       host,
