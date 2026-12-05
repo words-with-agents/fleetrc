@@ -281,6 +281,8 @@ export interface HookChange {
   error?: string;
   /** The commands of fleetrc 0.1/0.2 entries taken out. */
   old?: string[];
+  /** Only those old entries changed: fleetrc's own hook was already as the command leaves it. */
+  onlyOld?: true;
 }
 
 /** A hooks file's text as a JSON object. */
@@ -356,15 +358,19 @@ function changeFile(
 ): HookChange {
   const file = hookFile(agent);
   let old: string[] = [];
+  let own = false;
   const result = editHooksFile(
     file,
     (raw) => {
       old = withoutOldHooks(raw, agent);
+      const before = JSON.stringify(raw);
       change(raw);
+      own = JSON.stringify(raw) !== before;
     },
     options,
   );
-  return { agent, file, ...result, ...(result.changed && old.length > 0 ? { old } : {}) };
+  if (!result.changed || old.length === 0) return { agent, file, ...result };
+  return { agent, file, ...result, old, ...(own ? {} : { onlyOld: true as const }) };
 }
 
 /**
@@ -548,11 +554,12 @@ export function formatHookChanges(
     const where = tildify(change.file);
     if (change.error) return `${name}: ${change.error}`;
     if (change.skipped) return `${name}: skipped, ${change.skipped}`;
+    const own = change.changed && change.onlyOld === undefined;
     if (action === "remove")
-      return change.changed
+      return own
         ? `${name}: ${dryRun ? "would remove" : "removed"} fleetrc's hook from ${where}`
         : `${name}: no fleetrc hook in ${where}`;
-    if (!change.changed) return `${name}: hook already in ${where}`;
+    if (!own) return `${name}: hook already in ${where}`;
     const done = `${name}: ${dryRun ? "would add" : "added"} fleetrc's hook to ${where}, run when a session starts`;
     // Codex runs a new hook only once the user trusts it.
     return change.agent === "codex"
