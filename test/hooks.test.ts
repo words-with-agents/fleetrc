@@ -358,7 +358,7 @@ describe("hook install and remove", () => {
       const run = await m.run("hook", action, "claude-code");
       expect(run.code, run.stderr).toBe(0);
       expect(run.stdout).toContain(
-        "Claude Code: removed the old `npx fleetrc hook prompt` entry from ~/.claude/settings.json",
+        `Claude Code: removed the old \`npx fleetrc hook prompt\` entry from ${join("~", ".claude", "settings.json")}`,
       );
       expect(settings(m).hooks!.UserPromptSubmit).toEqual([{ hooks: theirs }]);
       if (action === "remove") expect(run.stdout).toContain("Claude Code: no fleetrc hook in");
