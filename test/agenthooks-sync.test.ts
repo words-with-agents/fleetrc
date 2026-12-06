@@ -59,7 +59,7 @@ const AGENTS: Agent[] = [
     file: ".codex/hooks.json",
     define: (command) => hookFile(command),
     marked: (command) =>
-      `${JSON.stringify({ hooks: { PreToolUse: [{ "x-hook-owner:fleetrc": "defs", hooks: [{ type: "command", command }] }] } }, null, 2)}\n`,
+      `${JSON.stringify({ hooks: { PreToolUse: [{ fleetrc: "defs", hooks: [{ type: "command", command }] }] } }, null, 2)}\n`,
     emptied: { hooks: {} },
   },
   {
@@ -76,7 +76,7 @@ const AGENTS: Agent[] = [
     file: ".gemini/settings.json",
     define: (command) => hookFile(command, "BeforeTool"),
     marked: (command) =>
-      `${JSON.stringify({ hooks: { BeforeTool: [{ "x-hook-owner:fleetrc": "defs", hooks: [{ type: "command", command }] }] } }, null, 2)}\n`,
+      `${JSON.stringify({ hooks: { BeforeTool: [{ fleetrc: "defs", hooks: [{ type: "command", command }] }] } }, null, 2)}\n`,
     emptied: { hooks: {} },
   },
   {
@@ -86,7 +86,7 @@ const AGENTS: Agent[] = [
     file: ".cursor/hooks.json",
     define: (command) => cursorFile(command),
     marked: (command) =>
-      `${JSON.stringify({ version: 1, hooks: { preToolUse: [{ "x-hook-owner:fleetrc": "defs", command }] } }, null, 2)}\n`,
+      `${JSON.stringify({ version: 1, hooks: { preToolUse: [{ fleetrc: "defs", command }] } }, null, 2)}\n`,
     emptied: { version: 1, hooks: {} },
   },
 ];
@@ -343,7 +343,7 @@ describe("hooks", () => {
     const file = m.at(".codex", "hooks.json");
     const groups = () => (JSON.parse(read(file)) as { hooks: Record<string, unknown[]> }).hooks;
     const ours = (command: string) => ({
-      "x-hook-owner:fleetrc": "defs",
+      fleetrc: "defs",
       matcher: "Bash",
       hooks: [{ type: "command", command }],
     });
@@ -357,7 +357,7 @@ describe("hooks", () => {
     write({});
     const dropped = await sync(m);
     expect(dropped.entries.removed).toEqual(["agentHooks/codex/defs/PreToolUse/0"]);
-    expect(groups().PreToolUse).toEqual([mine, { "x-hook-owner:fleetrc": "", hooks: [] }, later]);
+    expect(groups().PreToolUse).toEqual([mine, { fleetrc: "", hooks: [] }, later]);
     // Added again, it takes the empty slot back.
     write();
     const again = await sync(m);
@@ -377,8 +377,8 @@ describe("hooks", () => {
       JSON.stringify({ hooks: { PreToolUse: [first, second] } }),
     );
     await sync(m);
-    const markedFirst = { "x-hook-owner:fleetrc": "defs", ...first };
-    const markedSecond = { "x-hook-owner:fleetrc": "defs", ...second };
+    const markedFirst = { fleetrc: "defs", ...first };
+    const markedSecond = { fleetrc: "defs", ...second };
     const file = m.at(".codex", "hooks.json");
     writeFileSync(file, JSON.stringify({ hooks: { PreToolUse: [markedSecond, mine] } }));
     const restored = await sync(m);
@@ -397,8 +397,8 @@ describe("hooks", () => {
     const updated = group("echo three");
     const write = (groups: ReturnType<typeof group>[]) =>
       writeFileSync(join(defs, "hooks.json"), JSON.stringify({ hooks: { PreToolUse: groups } }));
-    const markedFirst = { "x-hook-owner:fleetrc": "defs", ...first };
-    const markedRepeated = { "x-hook-owner:fleetrc": "defs", ...repeated };
+    const markedFirst = { fleetrc: "defs", ...first };
+    const markedRepeated = { fleetrc: "defs", ...repeated };
     const file = m.at(".codex", "hooks.json");
     write([first, repeated, repeated]);
     await sync(m);
@@ -416,7 +416,7 @@ describe("hooks", () => {
     ]);
     write([first, updated, repeated]);
     expect((await sync(m)).entries.updated).toEqual([`${prefix}/1`]);
-    const expected = [{ "x-hook-owner:fleetrc": "defs", ...updated }, markedRepeated, markedFirst];
+    const expected = [{ fleetrc: "defs", ...updated }, markedRepeated, markedFirst];
     expect(JSON.parse(read(file)).hooks.PreToolUse).toEqual(expected);
   });
 
@@ -428,7 +428,7 @@ describe("hooks", () => {
     const updated = group("echo three");
     const write = (groups: ReturnType<typeof group>[]) =>
       writeFileSync(join(defs, "hooks.json"), JSON.stringify({ hooks: { PreToolUse: groups } }));
-    const markedSecond = { "x-hook-owner:fleetrc": "defs", ...second };
+    const markedSecond = { fleetrc: "defs", ...second };
     const file = m.at(".codex", "hooks.json");
     write([first, second]);
     await sync(m);
@@ -441,7 +441,7 @@ describe("hooks", () => {
     expect(report.entries.updated).toEqual([`${prefix}/1`]);
     expect(JSON.parse(read(file)).hooks.PreToolUse).toEqual([
       markedSecond,
-      { "x-hook-owner:fleetrc": "defs", ...updated },
+      { fleetrc: "defs", ...updated },
     ]);
   });
 
@@ -518,7 +518,7 @@ describe("hooks", () => {
     expect(init.entries.added).toEqual(gemini.ids);
     const added = read(file);
     expect(added.startsWith(settings.slice(0, settings.indexOf("echo mine")))).toBe(true);
-    expect(added).toContain('"x-hook-owner:fleetrc": "defs"');
+    expect(added).toContain('"fleetrc": "defs"');
     expect(added).toContain("echo one");
     define("echo two");
     expect((await sync(m)).entries.updated).toEqual(gemini.changes);
@@ -580,9 +580,7 @@ describe("hooks", () => {
         expect(read(file)).toContain(`${comment}\n  ${JSON.stringify(later)}`);
         expect(read(file).indexOf("echo [ one ]")).toBeLessThan(read(file).indexOf(comment));
       }
-      root.hooks[event] = [
-        { ...item("echo mine"), "x-hook-owner:fleetrc": "defs", fleetrcSlot: 1 },
-      ];
+      root.hooks[event] = [{ ...item("echo mine"), fleetrc: "defs", fleetrcSlot: 1 }];
       writeFileSync(file, JSON.stringify(root));
       write({});
       expect((await sync(m)).entries.held).toEqual([
@@ -598,9 +596,7 @@ describe("hooks", () => {
     expect(JSON.parse(read(fresh.m.at(cursor.file)))).toEqual({
       version: 1,
       hooks: {
-        preToolUse: [
-          { "x-hook-owner:fleetrc": "defs", fleetrcSlot: 0, command: "echo one", matcher: "Shell" },
-        ],
+        preToolUse: [{ fleetrc: "defs", fleetrcSlot: 0, command: "echo one", matcher: "Shell" }],
       },
     });
     const mine = `{
@@ -618,7 +614,7 @@ describe("hooks", () => {
     expect(hooks()).toEqual({
       preToolUse: [
         { command: "./mine.sh" },
-        { "x-hook-owner:fleetrc": "defs", fleetrcSlot: 0, command: "echo one", matcher: "Shell" },
+        { fleetrc: "defs", fleetrcSlot: 0, command: "echo one", matcher: "Shell" },
       ],
       stop: [{ command: "./done.sh" }],
     });
