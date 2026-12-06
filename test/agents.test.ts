@@ -72,7 +72,7 @@ describe("agents", () => {
     expect(both).toEqual([]);
   });
 
-  // Before 0.0.1, fleetrc linked every skill into Gemini's own folder as well.
+  // A skill linked into Gemini's own folder is removed once ~/.agents/skills holds it.
   it("A1b. sync removes the links it made in Gemini's own folder once ~/.agents/skills holds them", async () => {
     const m = machine();
     const vendor = remote(m, "vendor", skills("skills/", "alpha", "beta"));

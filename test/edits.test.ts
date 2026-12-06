@@ -1160,7 +1160,7 @@ describe("forks of sources without git history", () => {
     // Nothing moved, and the manifest records no fork.
     expect(existsSync(join(work, "skills", "drop"))).toBe(false);
     expect(JSON.parse(read(manifest)).forks).toBeUndefined();
-    // A fork an older fleetrc recorded is refused by diff and merge with the same reason.
+    // A recorded fork whose upstream is not a git repository is refused by diff and merge with the same reason.
     const raw = JSON.parse(read(manifest));
     raw.forks = { drop: { from: site.url, path: "drop", base: "x" } };
     writeFileSync(manifest, JSON.stringify(raw));
