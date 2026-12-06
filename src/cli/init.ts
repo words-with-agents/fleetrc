@@ -182,19 +182,16 @@ export async function init() {
   return code;
 }
 
-/** `hook install|remove [agent]`, `hook run <agent>`, which the agents run, and the old `hook prompt`. */
+/** `hook install|remove [agent]` and `hook run <agent>`, which the agents run. */
 export async function hookCommand(action: string | undefined) {
-  if (action === "run" || action === "prompt") {
-    const agent = action === "prompt" ? "claude-code" : rest[1];
-    if (rest.length !== (action === "prompt" ? 1 : 2) || !isHookAgent(agent))
-      usage(
-        action === "prompt" ? "hook prompt takes nothing" : "hook run takes claude-code or codex",
-      );
-    await runHook(agent, action === "prompt");
+  if (action === "run") {
+    const agent = rest[1];
+    if (rest.length !== 2 || !isHookAgent(agent)) usage("hook run takes claude-code or codex");
+    await runHook(agent);
     return 0;
   }
   if (action !== "install" && action !== "remove")
-    return usage("hook takes install, remove, run or prompt");
+    return usage("hook takes install, remove or run");
   if (rest.length > 2) usage(`hook ${action} takes at most one agent`);
   const named = rest[1];
   if (named !== undefined && !isHookAgent(named))

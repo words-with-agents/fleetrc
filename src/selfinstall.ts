@@ -313,8 +313,7 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
   const app = paths.app();
   const node = stableNode();
   // The build is the files beside this one, and the third-party notices of the code bundled into
-  // them, which stay with every copy. (Run from the layout before builds had folders, the files
-  // are app/'s own, beside the folders of other builds.)
+  // them, which stay with every copy.
   const files = [
     ...readdirSync(dist, { withFileTypes: true })
       .filter((entry) => entry.isFile() && !entry.name.startsWith("."))

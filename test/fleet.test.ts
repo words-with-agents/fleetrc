@@ -176,7 +176,7 @@ describe("fleet", () => {
     expect(hosts[0]).toMatchObject({
       host: "localhost",
       reachable: true,
-      lastRun: { skills: 1, fleetrc: version },
+      lastRun: { skills: 1, program: { version } },
     });
     const gone = await m.runWith(
       { env },
@@ -198,9 +198,30 @@ describe("fleet", () => {
     ]);
 
     // Once a host has answered, its last run is cached and shown with its age while it is unreachable.
-    const cache = JSON.parse(JSON.stringify(hosts[0]!.lastRun)) as { finishedAt: string };
+    const fleetFile = join(m.stateDir, "fleet.json");
+    const written = JSON.parse(readFileSync(fleetFile, "utf8")) as Record<
+      string,
+      { finishedAt: string }
+    >;
+    const cache = written.localhost!;
+    expect(cache).toMatchObject({ program: { version } });
     cache.finishedAt = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString();
-    writeFileSync(join(m.stateDir, "fleet.json"), JSON.stringify({ "gone.example": cache }));
+    writeFileSync(fleetFile, JSON.stringify({ "gone.example": cache }));
+    const cached = await m.runWith(
+      { env },
+      "fleet",
+      "status",
+      "gone.example",
+      "--timeout",
+      "2",
+      "--json",
+    );
+    expect(JSON.parse(cached.stdout)).toMatchObject([
+      { host: "gone.example", reachable: false, lastRun: { program: { version } } },
+    ]);
+    expect(JSON.parse(readFileSync(fleetFile, "utf8"))).toMatchObject({
+      "gone.example": { program: { version } },
+    });
     const text = await m.runWith({ env }, "fleet", "status", "gone.example", "--timeout", "2");
     expect(text.stdout).toContain(
       "gone.example: unreachable (no answer within 2 s); last run 5h ago, 1 skills; behind: last run 5h ago",
@@ -211,10 +232,10 @@ describe("fleet", () => {
     const synced = await m.runWith({ env }, "fleet", "sync", "localhost", "--json");
     expect(synced.code, synced.stdout + synced.stderr).toBe(0);
     const [syncedHost] = JSON.parse(synced.stdout) as {
-      lastRun: { skills: number; fleetrc: string };
+      lastRun: { skills: number; program: { version: string } };
     }[];
     expect(syncedHost!.lastRun.skills).toBe(2);
-    expect(syncedHost!.lastRun.fleetrc).toBe(version);
+    expect(syncedHost!.lastRun.program.version).toBe(version);
   });
 
   it("fleet add records only the hosts named", async () => {
@@ -481,7 +502,7 @@ describe("fleet", () => {
 v=$(cat "${dir}/version")
 case "$1" in
   --version) echo "$v" ;;
-  sync) printf '{"finishedAt":"%s","ok":true,"fleetrc":"%s","skills":{"total":1}}\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$v" ;;
+  sync) printf '{"finishedAt":"%s","ok":true,"program":{"version":"%s"},"skills":{"total":1}}\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$v" ;;
 esac
 `,
     );
@@ -2175,7 +2196,7 @@ describe("markBehind", () => {
     lastRun: {
       finishedAt,
       ok: true,
-      fleetrc: "0.0.1",
+      program: { version: "0.0.1" },
       host: name,
       skills: 1,
       held,

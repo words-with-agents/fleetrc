@@ -284,9 +284,9 @@ async function fleetHost(
   }
   const run = "report" in answer ? summarize(answer.report) : undefined;
   if (run && !dryRun) cacheRun(cache, run, { host, cacheKey, endpoint, verifiedRefresh });
-  const before = lastRun?.fleetrc;
+  const before = lastRun?.program.version;
   // What the host runs once the upgrade went in, told before its sync, which may still fail.
-  const to = ("now" in answer ? answer.now : undefined) || run?.fleetrc;
+  const to = ("now" in answer ? answer.now : undefined) || run?.program.version;
   const upgrade =
     action === "upgrade" && to
       ? {

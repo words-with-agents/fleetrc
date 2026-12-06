@@ -533,14 +533,6 @@ async function planFolders(
       if (entry.isDirectory()) handleReal(path, name, isLegacy);
       else kept.add(name);
     }
-    if (isLegacy)
-      for (const file of [".nuxt-skills-managed", ".skills-managed"])
-        if (lstat(join(dir, file)))
-          migrations.push({
-            kind: "backup",
-            path: join(dir, file),
-            reason: "list of an old installer's copies",
-          });
   }
   if (adopted.size > 0 && cloneFirst)
     migrations.unshift({

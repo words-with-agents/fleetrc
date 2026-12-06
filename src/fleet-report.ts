@@ -13,8 +13,8 @@ export interface HostResult {
   checked: boolean;
   /** The host's last run, fresh or from the local cache when unreachable. */
   lastRun?: Pick<Report, "finishedAt" | "ok" | "host"> & {
-    /** The version the host runs: `program.version` of its report, or the `fleetrc` key of an older host's. */
-    fleetrc: string;
+    /** The version the host runs, as in its report and in `status --json`. */
+    program: { version: string };
     skills: number;
     held: string[];
     errors: string[];
@@ -66,16 +66,12 @@ export function summarize(raw: unknown): HostResult["lastRun"] {
         if (typeof status === "string") sourceStatuses[id] = status;
   }
   const version =
-    isRecord(raw.program) && typeof raw.program.version === "string"
-      ? raw.program.version
-      : typeof raw.fleetrc === "string"
-        ? raw.fleetrc
-        : "";
+    isRecord(raw.program) && typeof raw.program.version === "string" ? raw.program.version : "";
   return {
     host: typeof raw.host === "string" ? raw.host : "",
     finishedAt: raw.finishedAt,
     ok: raw.ok === true,
-    fleetrc: version,
+    program: { version },
     skills,
     held,
     errors,

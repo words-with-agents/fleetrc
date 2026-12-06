@@ -54,7 +54,7 @@ function snapshot(dir: string): string[] {
 /**
  * Today's layout on Maxi's machines: ~/.claude/skills and ~/.agents/skills are links to the whole
  * skills folder of the personal clone, and ~/.codex/skills is a real folder with links into that
- * clone, copies an old installer listed in .nuxt-skills-managed, a stray hand-made skill and .system.
+ * clone, copies an old installer left, a stray hand-made skill and .system.
  */
 function legacyLayout(m: Machine) {
   const council = remote(m, "tstack", {
@@ -94,7 +94,6 @@ function legacyLayout(m: Machine) {
     mkdirSync(join(codex, name));
     writeFileSync(join(codex, name, "SKILL.md"), skillMd(name, "old copy"));
   }
-  writeFileSync(join(codex, ".nuxt-skills-managed"), "nuxt\nvue\n");
   mkdirSync(join(codex, "conversation-video"));
   writeFileSync(join(codex, "conversation-video/SKILL.md"), skillMd("conversation-video"));
   const manifest = m.manifest({
@@ -455,9 +454,6 @@ describe("init", () => {
     expect(dry.stdout).toContain(
       `adopt ${join("~", ".codex", "skills", "conversation-video")} into ${join("~", "onmax", "skills", "skills", "conversation-video")}`,
     );
-    expect(dry.stdout).toContain(
-      `move ${join("~", ".codex", "skills", ".nuxt-skills-managed")} to the backup folder`,
-    );
     expect(dry.stdout).toContain(`remove the link ${join("~", ".codex", "skills", "unslop")}`);
     expect(dry.stdout).toContain("record fork council: t3dotgg/tstack skills/council");
     expect(dry.stdout).toContain("skill names: 6 before, 6 after; none lost");
@@ -490,7 +486,7 @@ describe("init", () => {
     const backups = readdirSync(join(m.stateDir, "backup"));
     expect(backups).toHaveLength(1);
     expect(readdirSync(join(m.stateDir, "backup", backups[0]!, ".codex", "skills")).sort()).toEqual(
-      [".nuxt-skills-managed", "nuxt", "vue"],
+      ["nuxt", "vue"],
     );
     expect(
       read(join(m.stateDir, "backup", backups[0]!, ".codex", "skills", "nuxt", "SKILL.md")),
