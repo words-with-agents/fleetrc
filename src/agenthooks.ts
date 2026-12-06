@@ -359,7 +359,7 @@ function changeFile(
   const file = hookFile(agent);
   // Set by the last attempt of the edit: the old entries it took out, and whether the command's
   // own change did anything after that.
-  const edit = { old: [] as string[], own: false };
+  const edit: { old: string[]; own: boolean } = { old: [], own: false };
   const result = editHooksFile(
     file,
     (raw) => {
