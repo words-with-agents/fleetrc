@@ -209,9 +209,8 @@ function withoutOwn(
   groups: unknown,
   preserveIndices = false,
   keep?: unknown,
-  match: (hook: unknown) => boolean = isOwnHandler,
 ): { groups: unknown[]; changed: boolean } {
-  const isOwn = (hook: unknown) => hook !== keep && match(hook);
+  const isOwn = (hook: unknown) => hook !== keep && isOwnHandler(hook);
   if (!Array.isArray(groups)) return { groups: [], changed: false };
   const lastOtherGroup = preserveIndices
     ? groups.findLastIndex(
@@ -253,17 +252,14 @@ function withoutOwn(
 }
 
 /** The events and handler entries that belong to fleetrc. */
-function ownHandlers(
-  raw: unknown,
-  match: (hook: unknown) => boolean = isOwnHandler,
-): { event: string; handler: Record<string, unknown> }[] {
+function ownHandlers(raw: unknown): { event: string; handler: Record<string, unknown> }[] {
   if (!isRecord(raw) || !isRecord(raw.hooks)) return [];
   return Object.entries(raw.hooks).flatMap(([event, groups]) =>
     Array.isArray(groups)
       ? groups.flatMap((group: unknown) =>
           isRecord(group) && Array.isArray(group.hooks)
             ? group.hooks.flatMap((hook: unknown) =>
-                isRecord(hook) && match(hook) ? [{ event, handler: hook }] : [],
+                isRecord(hook) && isOwnHandler(hook) ? [{ event, handler: hook }] : [],
               )
             : [],
         )
@@ -279,10 +275,6 @@ export interface HookChange {
   /** Not done: the agent's folder is missing, or the file does not read. */
   skipped?: string;
   error?: string;
-  /** The commands of fleetrc 0.1/0.2 entries taken out. */
-  old?: string[];
-  /** Only those old entries changed: fleetrc's own hook was already as the command leaves it. */
-  onlyOld?: true;
 }
 
 /** A hooks file's text as a JSON object. */
@@ -357,22 +349,7 @@ function changeFile(
   options: { dryRun: boolean; create: boolean },
 ): HookChange {
   const file = hookFile(agent);
-  // Set by the last attempt of the edit: the old entries it took out, and whether the command's
-  // own change did anything after that.
-  const edit: { old: string[]; own: boolean } = { old: [], own: false };
-  const result = editHooksFile(
-    file,
-    (raw) => {
-      edit.old = withoutOldHooks(raw, agent);
-      const before = JSON.stringify(raw);
-      change(raw);
-      edit.own = JSON.stringify(raw) !== before;
-    },
-    options,
-  );
-  const { old, own } = edit;
-  if (!result.changed || old.length === 0) return { agent, file, ...result };
-  return { agent, file, ...result, old, ...(own ? {} : { onlyOld: true as const }) };
+  return { agent, file, ...editHooksFile(file, change, options) };
 }
 
 /**
@@ -449,40 +426,16 @@ export function withHook(raw: Json, handler: HookHandler, agent: HookAgent) {
  * Codex, one a hook of the user's follows becomes a no-op instead.
  * @internal Exported for the tests.
  */
-export function withoutHooks(raw: Json, agent?: HookAgent, match = isOwnHandler) {
+export function withoutHooks(raw: Json, agent?: HookAgent) {
   if (!isRecord(raw.hooks)) return;
   for (const [event, groups] of Object.entries(raw.hooks)) {
     // In Codex, a no-op stays where taking the entry out would move a hook after it.
-    const { groups: kept, changed } = withoutOwn(groups, agent === "codex", undefined, match);
+    const { groups: kept, changed } = withoutOwn(groups, agent === "codex");
     if (!changed) continue;
     if (kept.length > 0) raw.hooks[event] = kept;
     else delete raw.hooks[event];
   }
   if (Object.keys(raw.hooks).length === 0) delete raw.hooks;
-}
-
-/**
- * Removes the entries fleetrc 0.1 and 0.2 wrote that this version no longer runs, under any
- * event: the prompt hook, `[npx [-y ]]fleetrc hook prompt` or `<launcher> hook prompt`, and
- * `<launcher> hook run <agent> 2>/dev/null || true`. Left in place, the prompt hook fails on
- * every prompt. Delete this once those installs have run `hook install` or `init` once.
- */
-const OLD_COMMANDS = [
-  new RegExp(String.raw`^(?:npx (?:-y )?)?${NAME} hook prompt$`),
-  new RegExp(String.raw`^${LAUNCHER} hook prompt$`),
-  new RegExp(String.raw`^${LAUNCHER} hook run (?:claude-code|codex) 2>/dev/null \|\| true$`),
-];
-
-const isOldHandler = (hook: unknown) => {
-  const command = isRecord(hook) && hook.args === undefined ? hook.command : undefined;
-  return typeof command === "string" && OLD_COMMANDS.some((old) => old.test(command.trim()));
-};
-
-/** Takes the old entries out of `raw` and returns their commands. */
-function withoutOldHooks(raw: Json, agent: HookAgent): string[] {
-  const old = ownHandlers(raw, isOldHandler).map(({ handler }) => String(handler.command));
-  if (old.length > 0) withoutHooks(raw, agent, isOldHandler);
-  return old;
 }
 
 /**
@@ -551,30 +504,22 @@ export function formatHookChanges(
   action: "install" | "remove",
   dryRun = false,
 ): string[] {
-  const lines = changes.map((change) => {
+  return changes.map((change) => {
     const name = AGENT_NAMES[change.agent];
     const where = tildify(change.file);
     if (change.error) return `${name}: ${change.error}`;
     if (change.skipped) return `${name}: skipped, ${change.skipped}`;
-    const own = change.changed && change.onlyOld === undefined;
     if (action === "remove")
-      return own
+      return change.changed
         ? `${name}: ${dryRun ? "would remove" : "removed"} fleetrc's hook from ${where}`
         : `${name}: no fleetrc hook in ${where}`;
-    if (!own) return `${name}: hook already in ${where}`;
+    if (!change.changed) return `${name}: hook already in ${where}`;
     const done = `${name}: ${dryRun ? "would add" : "added"} fleetrc's hook to ${where}, run when a session starts`;
     // Codex runs a new hook only once the user trusts it.
     return change.agent === "codex"
       ? `${done}; Codex asks you to trust a new hook: open /hooks in Codex and approve it`
       : done;
   });
-  const old = changes.flatMap((change) =>
-    (change.old ?? []).map(
-      (command) =>
-        `${AGENT_NAMES[change.agent]}: ${dryRun ? "would remove" : "removed"} the old \`${command}\` entry from ${tildify(change.file)}`,
-    ),
-  );
-  return [...old, ...lines];
 }
 
 /** What starts a sync here, in words, for `status` and `doctor`; with neither, how to add one. */

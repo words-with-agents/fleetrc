@@ -339,46 +339,26 @@ describe("hook install and remove", () => {
     expect((await m.run("hook", "remove")).stdout).toContain("Claude Code: no fleetrc hook in");
   });
 
-  it("removes the prompt hook fleetrc 0.2 wrote, on install and on remove, and leaves a user's", async () => {
-    const theirs = [
-      { type: "command", command: "echo fleetrc hook prompt done" },
-      { type: "command", command: "my-fleetrc-wrapper hook prompt" },
-    ];
-    const old = {
+  it("leaves prompt-hook entries alone, whatever runs them", async () => {
+    const theirs = {
       hooks: {
         UserPromptSubmit: [
-          { hooks: [{ type: "command", command: "npx fleetrc hook prompt" }] },
-          { hooks: theirs },
+          {
+            hooks: [
+              { type: "command", command: '"/opt/team/tools/fleetrc" hook prompt' },
+              { type: "prompt", command: "npx fleetrc hook prompt" },
+            ],
+          },
         ],
       },
     };
     for (const action of ["install", "remove"]) {
       const m = machine();
-      writeFileSync(m.at(".claude", "settings.json"), JSON.stringify(old));
+      writeFileSync(m.at(".claude", "settings.json"), JSON.stringify(theirs));
       const run = await m.run("hook", action, "claude-code");
       expect(run.code, run.stderr).toBe(0);
-      expect(run.stdout).toContain(
-        `Claude Code: removed the old \`npx fleetrc hook prompt\` entry from ${join("~", ".claude", "settings.json")}`,
-      );
-      expect(settings(m).hooks!.UserPromptSubmit).toEqual([{ hooks: theirs }]);
-      if (action === "remove") expect(run.stdout).toContain("Claude Code: no fleetrc hook in");
+      expect(settings(m).hooks!.UserPromptSubmit).toEqual(theirs.hooks.UserPromptSubmit);
     }
-  });
-
-  it("does not report a new hook when install only removes an old entry", async () => {
-    const m = machine();
-    expect((await m.run("hook", "install", "codex")).code).toBe(0);
-    const file = m.at(".codex", "hooks.json");
-    const current = JSON.parse(read(file)) as { hooks: Record<string, unknown[]> };
-    current.hooks.UserPromptSubmit = [
-      { hooks: [{ type: "command", command: "npx fleetrc hook prompt" }] },
-    ];
-    writeFileSync(file, JSON.stringify(current));
-    const run = await m.run("hook", "install", "codex");
-    expect(run.code, run.stderr).toBe(0);
-    expect(run.stdout).toContain("Codex: removed the old `npx fleetrc hook prompt` entry");
-    expect(run.stdout).toContain("Codex: hook already in");
-    expect(run.stdout).not.toContain("approve");
   });
 
   it("replaces another install's entry instead of adding a second", async () => {
@@ -958,6 +938,7 @@ describe("the hooks on shared and upgraded machines", () => {
       "echo /x/fleetrc hook run claude-code",
       "fleetrc hook run claude-code | tee log",
       "my-fleetrc-wrapper hook run codex",
+      '"$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null || true',
       'test -x "/a/fleetrc" && "/b/fleetrc" hook run codex 2>/dev/null; true',
       'test -x "/a/fleetrc" && "/a/fleetrc" hook run codex 2>/dev/null; rm -rf ~; true',
     ];
