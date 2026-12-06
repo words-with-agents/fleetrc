@@ -11,7 +11,7 @@ import {
   type Report,
   type Source,
 } from "skillrc/sync";
-import { agentTargets, aliasOf, codexLegacyDir } from "../agents.ts";
+import { agentTargets, aliasOf, codexDeprecatedDir } from "../agents.ts";
 import {
   type DesiredLink,
   dict,
@@ -453,8 +453,8 @@ async function planFolders(
 ) {
   const { omitted, migrations, warnings } = step;
   const targets = (await agentTargets(loaded.root.agents)).map((target) => target.dir);
-  const legacy = codexLegacyDir();
-  const folders = targets.includes(legacy) ? targets : [...targets, legacy];
+  const deprecated = codexDeprecatedDir();
+  const folders = targets.includes(deprecated) ? targets : [...targets, deprecated];
   const before = new Set(folders.flatMap(entries));
   const personal = personalSource(loaded.sources);
   let adoptInto = personal?.adopt ? personalSkillsDir(personal) : undefined;
@@ -505,7 +505,7 @@ async function planFolders(
   for (const dir of folders) {
     const stat = lstat(dir);
     if (!stat) continue;
-    const isLegacy = dir === legacy && !targets.includes(legacy);
+    const isDeprecated = dir === deprecated && !targets.includes(deprecated);
     if (stat.isSymbolicLink()) {
       // A link to another agent folder shows that folder's skills, which this plan already counts.
       if (aliasOf(dir)) continue;
@@ -530,7 +530,7 @@ async function planFolders(
         }
         continue;
       }
-      if (entry.isDirectory()) handleReal(path, name, isLegacy);
+      if (entry.isDirectory()) handleReal(path, name, isDeprecated);
       else kept.add(name);
     }
   }

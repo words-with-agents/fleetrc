@@ -406,47 +406,6 @@ describe("list --json, the API programs built on fleetrc read", () => {
     expect(JSON.parse((await m.run("--json", "list")).stdout)).toEqual(listed);
   });
 
-  it("keeps legacy version-1 skill records without changedAt in both list formats", async () => {
-    const m = machine({ agents: false });
-    const dir = m.at("mine");
-    const addedAt = "2026-11-19T07:00:00.000Z";
-    mkdirSync(m.stateDir, { recursive: true });
-    writeFileSync(
-      join(m.stateDir, "state.json"),
-      JSON.stringify({
-        version: 1,
-        sources: {},
-        skills: {
-          legacy: { source: "mine", dir, addedAt },
-          epoch: { source: "mine", dir },
-          invalid: { source: "", dir, changedAt: addedAt },
-        },
-      }),
-    );
-    for (const args of [
-      ["list", "--json"],
-      ["--json", "list"],
-    ]) {
-      const run = await m.run(...args);
-      expect(run.code, run.stderr).toBe(0);
-      expect(JSON.parse(run.stdout)).toEqual({
-        version: 1,
-        lastChange: null,
-        skills: [
-          { name: "epoch", source: "mine", dir, changedAt: "1970-01-01T00:00:00.000Z" },
-          { name: "legacy", source: "mine", dir, changedAt: addedAt },
-        ],
-        files: [],
-        entries: [],
-      });
-    }
-    const text = await m.run("list");
-    expect(text.code, text.stderr).toBe(0);
-    expect(text.stdout).toBe(
-      `epoch  mine  ${join("~", "mine")}\nlegacy  mine  ${join("~", "mine")}\n`,
-    );
-  });
-
   it("lists the instruction files, subagents and commands linked, sorted by path", async () => {
     const m = machine();
     const mine = join(m.root, "mine");

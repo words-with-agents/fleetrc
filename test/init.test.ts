@@ -56,7 +56,7 @@ function snapshot(dir: string): string[] {
  * skills folder of the personal clone, and ~/.codex/skills is a real folder with links into that
  * clone, copies an old installer left, a stray hand-made skill and .system.
  */
-function legacyLayout(m: Machine) {
+function codexFolderLayout(m: Machine) {
   const council = remote(m, "tstack", {
     "skills/council/SKILL.md": skillMd("council", "upstream"),
   });
@@ -424,9 +424,9 @@ describe("init", () => {
     },
   );
 
-  it("9. migrates the legacy layout: a dry run changes nothing, the real run keeps every name and empties ~/.codex/skills", async () => {
+  it("9. takes over skills in ~/.codex/skills: a dry run changes nothing, the real run keeps every name and empties ~/.codex/skills", async () => {
     const m = machine({ scheduler: "empty" });
-    const { work, manifest, codex } = legacyLayout(m);
+    const { work, manifest, codex } = codexFolderLayout(m);
     const cache = m.at(".cache");
     expect(existsSync(cache)).toBe(false);
     const before = snapshot(m.root);
@@ -651,7 +651,7 @@ describe("init", () => {
     expect((await m.run("status")).stdout).toContain("tool: no recorded merge base");
   });
 
-  it("uses a full commit ID from a legacy lock ref as the fork base", async () => {
+  it("uses a full commit ID from a skills-lock.json ref as the fork base", async () => {
     const m = machine();
     const upstream = remote(m, "upstream", skills("skills/", "tool"));
     const base = upstream.head();

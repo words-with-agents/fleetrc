@@ -18,7 +18,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 
 - **Bumping `skillrc`.** `skillsAgentTable` in `vite.config.ts` reads the agent table of the `skills` copy skillrc vendors in `dist/vendor` and fails the build when its shape changes. `test/core-exec.ts` fakes `exec` by mocking `fleethosts/exec`, which works only while every caller imports exec from that file.
 - **A static import in the hook path.** One new import in `hook.ts`, `index.ts`, `paths.ts`, `kinds.ts` or `name.ts` can pull git, npm and tar into every session start. `test/hook-weight.test.ts` lists the modules a hook may load.
-- **Hook commands fleetrc wrote before.** `OWN_COMMAND` in `agenthooks.ts` matches every form fleetrc has written. Change the command it writes and keep the old forms matching, or users get a second hook.
+- **The hook command fleetrc writes.** `OWN_COMMAND` in `agenthooks.ts` matches exactly what `shellCommand` writes. Change both in the same commit.
 - **Fleet host scripts.** `fleet-script.ts` builds POSIX sh strings that run on the remote host over ssh, with escaping for both TypeScript and sh. Read the produced string, not the template.
 - **Doctor and the CLI.** `doctor.ts` reports from the same helpers the CLI acts on (`manifestSpec` in `run-sync.ts`, hook detection in `agenthooks.ts`, timer state in `timer.ts`). Change the policy in that helper, so `doctor` and the command agree.
 - **Docs that quote the CLI.** `docs/content/reference/cli.md`, `reference/schema.md` and `reference/doctor.md` list commands, flags, fields and checks by hand. A change to `src/cli/args.ts`, `schema.json` or `doctor.ts` changes those pages in the same PR.
@@ -47,6 +47,6 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 - Comments say why, never what.
 - A `catch` that swallows an error says why in one line.
 - A fallback needs a caller that produces that input.
-- Compatibility code states the release it is removed in.
+- **No backwards compatibility.** When a format, flag, name or behaviour changes, delete the old one in the same change: no alias, fallback, migration, redirect or deprecation period, and no comment, test or doc about what it used to be. Code that reads the user's installed framework version or another tool's current format is not compatibility code.
 - `src/` has no `any`; lint fails on one.
 - If a change contradicts a statement in a doc, fix that statement in the same commit. Docs describe the current state.

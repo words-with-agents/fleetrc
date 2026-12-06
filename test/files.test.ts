@@ -591,24 +591,6 @@ describe("files across sources", () => {
     expect(existsSync(m.at(".claude/commands/a.md"))).toBe(false);
   });
 
-  it("formats a version-1 status report from before file support", async () => {
-    const { m, init } = await vendored(kindFor("instructions"));
-    const { files: _files, ...legacy } = init;
-    writeFileSync(join(m.stateDir, "last-run.json"), JSON.stringify(legacy));
-    const status = await m.run("status");
-    expect(status.code, status.stderr).toBe(0);
-    expect(status.stdout).toContain("linked 1 skills");
-  });
-
-  it("formats a status report that has no targets as an empty run", async () => {
-    const { m, init } = await vendored(kindFor("instructions"));
-    const { targets: _targets, ...stored } = init;
-    writeFileSync(join(m.stateDir, "last-run.json"), JSON.stringify(stored));
-    const status = await m.run("status");
-    expect(status.code, status.stderr).toBe(0);
-    expect(status.stdout).toContain("into 0 folders");
-  });
-
   it("plans a new vendored copy without creating it", async () => {
     const { m, vendor, write } = await vendored(kindFor("instructions"));
     const command = kindFor("commands");

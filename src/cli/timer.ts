@@ -206,29 +206,12 @@ export async function timer(action: string | undefined) {
 }
 
 /** A last-run file in the report format version 1, which this fleetrc's syncs write. */
-/** The report as it sits on disk: a file from fleetrc 0.1, before files were linked, has no `files`; one without `targets` has none. */
-type StoredReport = Omit<Report, "files" | "targets"> & {
-  files?: Report["files"];
-  targets?: Report["targets"];
-};
-const isLastRun = (value: unknown): value is StoredReport => isRecord(value) && value.version === 1;
+const isLastRun = (value: unknown): value is Report =>
+  isRecord(value) && value.version === 1 && isRecord(value.files) && Array.isArray(value.targets);
 
 export function lastRun(): Report | undefined {
   const report = readJsonOrNothing(paths.lastRun());
-  if (!isLastRun(report)) return undefined;
-  return {
-    ...report,
-    targets: report.targets ?? [],
-    files: report.files ?? {
-      total: 0,
-      links: [],
-      added: [],
-      updated: [],
-      removed: [],
-      adopted: [],
-      foreign: [],
-    },
-  };
+  return isLastRun(report) ? report : undefined;
 }
 
 /** The installed timer's schedule, when the manifest now names another; see `scheduleDrift`. */

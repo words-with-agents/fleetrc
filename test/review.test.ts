@@ -671,7 +671,7 @@ describe("CX12. links to files count toward the copy limits", () => {
 });
 
 describe("CX13. index sources are held to the copy limits and download a few files at once", () => {
-  it("CX13. a legacy index skill past the file limit is refused before its files are fetched", async () => {
+  it("CX13. a v0.1 index skill past the file limit is refused before its files are fetched", async () => {
     const m = machine();
     const site = await http();
     const files: Record<string, string> = { "SKILL.md": skillMd("big") };
@@ -694,7 +694,7 @@ describe("CX13. index sources are held to the copy limits and download a few fil
     expect([...run.warnings, ...run.errors].join("\n")).toMatch(/more than 10000 files/);
   }, 120_000);
 
-  it("CX13. a legacy index skill's files download at most 8 at a time", async () => {
+  it("CX13. a v0.1 index skill's files download at most 8 at a time", async () => {
     const m = machine();
     const site = await http();
     const files: Record<string, string> = { "SKILL.md": skillMd("many") };

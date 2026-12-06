@@ -1004,7 +1004,7 @@ describe("edited vendored skills", () => {
     expect(failed.pending).toEqual([]);
   });
 
-  it("does not fetch a legacy index fork after its source is removed", async () => {
+  it("does not fetch a v0.1 index fork after its source is removed", async () => {
     const m = machine();
     const personal = remote(m, "personal", skills("skills/", "tool"));
     const work = clone(m, personal, "code/skills");
@@ -1021,7 +1021,7 @@ describe("edited vendored skills", () => {
     expect(report.warnings.join("\n")).not.toContain("could not tell whether tool");
   });
 
-  it("checks new and source-backed legacy Git forks when an index uses the same URL", async () => {
+  it("checks Git forks with and without upstream provenance when an index uses the same URL", async () => {
     const site = await http();
     serveIndexV2(site, [{ name: "drop", files: { "SKILL.md": skillMd("drop") } }]);
     const { m, vendor, manifest } = await editedVendoredSkill({}, site.url);
@@ -1043,8 +1043,8 @@ describe("edited vendored skills", () => {
       reason: "fork",
       files: ["ref.md"],
     });
-    const legacyDiff = await m.run("diff", "tool");
-    expect(legacyDiff.code, legacyDiff.stdout + legacyDiff.stderr).toBe(0);
+    const forkDiff = await m.run("diff", "tool");
+    expect(forkDiff.code, forkDiff.stdout + forkDiff.stderr).toBe(0);
     const indexDiff = await m.run("diff", "drop");
     expect(indexDiff.stderr).toContain("is not a git repository");
     expect((await m.run("status")).stdout).not.toContain("`fleetrc merge drop`");
@@ -1120,24 +1120,6 @@ describe("edited vendored skills", () => {
     expect(merge.code).toBe(1);
     expect(read(join(dir, "topic/notes.md"))).toBe("local notes\n");
     expect(read(join(dir, "topic.upstream"))).toBe("upstream topic\n");
-  });
-
-  it("explains how to recover a legacy placeholder without reserving the ref name", async () => {
-    const { m, vendor, manifest } = await editedVendoredSkill();
-    expect((await m.run("fork", "tool")).code).toBe(0);
-    const saved = JSON.parse(read(manifest)) as { forks: Record<string, { base: string }> };
-    saved.forks.tool!.base = "unknown";
-    writeFileSync(manifest, JSON.stringify(saved, null, 2));
-
-    const missing = await m.run("merge", "tool");
-    expect(missing.code).toBe(1);
-    expect(missing.stderr).toContain('remove "base" from "forks"."tool"');
-    expect(read(manifest)).toContain('"base": "unknown"');
-
-    m.git(vendor.work, "push", "origin", "HEAD:refs/heads/unknown");
-    const valid = await m.run("merge", "tool");
-    expect(valid.code, valid.stdout + valid.stderr).toBe(0);
-    expect((JSON.parse(read(manifest)) as typeof saved).forks.tool!.base).toBe(vendor.head());
   });
 
   it("4e. an unedited vendored skill updates in place", async () => {

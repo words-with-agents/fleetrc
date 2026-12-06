@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { delimiter, dirname, join, sep } from "node:path";
 import { AGENT_NAMES, describeTrigger, installedHooks } from "./agenthooks.ts";
-import { agentTargets, aliasOf, codexLegacyDir } from "./agents.ts";
+import { agentTargets, aliasOf, codexDeprecatedDir } from "./agents.ts";
 import type { HookAgent } from "./hook.ts";
 import { conflictLines, loadState, type Source, type State, teamGitProblem } from "skillrc/sync";
 import {
@@ -364,11 +364,11 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   );
 
   // Codex reads both of its folders, so one name in both shows twice.
-  const codexDirs = [join(homedir(), ".agents", "skills"), codexLegacyDir()];
-  const [modern, legacy] = codexDirs.map(skillNames);
+  const codexDirs = [join(homedir(), ".agents", "skills"), codexDeprecatedDir()];
+  const [shared, deprecated] = codexDirs.map(skillNames);
   // One folder linked to the other is one folder.
   const sameFolder = codexDirs.some((dir) => aliasOf(dir));
-  const both = sameFolder ? [] : modern!.filter((name) => legacy!.includes(name));
+  const both = sameFolder ? [] : shared!.filter((name) => deprecated!.includes(name));
   checks.push({
     name: "duplicate skills",
     ok: both.length === 0,

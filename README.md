@@ -61,10 +61,6 @@ Your config is `.fleetrc/manifest.json` in a git repository, usually the one tha
 
 Run `fleetrc doctor --mcp` to check the tools of synced Streamable HTTP MCP servers. See [Doctor](./docs/content/reference/doctor.md) for what it checks and skips.
 
-## Upgrading from skillfleet
-
-Run `npx fleetrc@0.1.1 self-install` as the user who installed skillfleet on each machine that still uses it, before any newer `init` or `fleet upgrade`. Then move `.skillfleet/manifest.json` to `.fleetrc/manifest.json`, replace `github.com/onmax/skillfleet` with `github.com/onmax/fleetrc` in your tailnet policy, and rename `SKILLFLEET_HOOK` and `SKILLFLEET_CHANGED` in hook scripts to `FLEETRC_HOOK` and `FLEETRC_CHANGED`.
-
 ## Develop
 
 Run `pnpm install` and `pnpm ready`. The sync engine comes from [skillrc](https://github.com/words-with-agents/skillrc) and the ssh hosts from [fleethosts](https://github.com/words-with-agents/fleethosts); see [AGENTS.md](./AGENTS.md).
