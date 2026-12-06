@@ -418,14 +418,13 @@ function renameOver(from: string, to: string) {
 
 /**
  * Deletes what `app` holds besides the build `keep` and its entry, once it has been replaced for
- * `RETIRED_MS`: older builds, and the files of the layout before builds had folders (cli.mjs and
- * its chunks side by side). Each gets a marker, `.<name>.retired`, when it is first found replaced.
+ * `RETIRED_MS`: older builds. Each gets a marker, `.<name>.retired`, when it is first found replaced.
  */
 function retireBuilds(app: string, keep: string) {
   const now = Date.now();
   for (const name of readdirSync(app)) {
     if (name === keep || name === "cli.mjs" || name.startsWith(".")) continue;
-    if (!BUILD.test(name) && !/\.(?:mjs|js|map)$/.test(name)) continue;
+    if (!BUILD.test(name)) continue;
     const marker = join(app, `.${name}.retired`);
     const since = lstat(marker)?.mtimeMs;
     if (since === undefined) writeFileSync(marker, "");

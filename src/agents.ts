@@ -141,14 +141,14 @@ const isLink = (path: string) => {
 };
 
 /**
- * Agent folders (every supported agent's, and Codex's old one) that are links to another agent
+ * Agent folders (every supported agent's, and Codex's deprecated one) that are links to another agent
  * folder, mapped to that folder as fleetrc names it. `~/.codex/skills -> ~/.agents/skills` or
  * `~/.claude/skills -> ~/.agents/skills` make two agents read one folder; a link to a folder no
  * agent owns (a dotfiles repository) is not in the map.
  * @internal Exported for the tests.
  */
 export function agentFolders(): Map<string, string> {
-  const all = new Set([sharedSkillsDir(), resolve(codexLegacyDir()), ...knownSkillsDirs()]);
+  const all = new Set([sharedSkillsDir(), resolve(codexDeprecatedDir()), ...knownSkillsDirs()]);
   const realFolders = new Map<string, string>();
   for (const dir of all) {
     if (isLink(dir)) continue;
@@ -170,8 +170,8 @@ export const aliasOf = (dir: string): string | undefined => agentFolders().get(r
 
 /**
  * Global skills folders of supported agents that are not targets now. fleetrc may have linked
- * skills there before (an agent that left the manifest, or a universal agent's own folder before
- * ~/.agents/skills replaced it), so sync removes the links it recorded there.
+ * skills there before (an agent that left the manifest), so sync removes the links it recorded
+ * there.
  */
 export function formerTargets(targets: readonly AgentTarget[]): string[] {
   const current = new Set(targets.map((target) => target.dir));
@@ -205,10 +205,10 @@ export function skillReplacementDirs(targets: readonly AgentTarget[]): Map<strin
 }
 
 /**
- * Codex's deprecated folder, which fleetrc empties during `init` instead of writing to. Kept: Codex
- * still reads it, and earlier fleetrc versions and `codex` itself left skills in it on users' machines.
+ * Codex's deprecated folder, which fleetrc empties during `init` instead of writing to: Codex still
+ * reads it, and `codex` itself leaves skills in it.
  */
-export const codexLegacyDir = () =>
+export const codexDeprecatedDir = () =>
   resolve(agentLocations("codex", currentPlace()).skills!.also![0]!);
 
 export interface AgentRow {

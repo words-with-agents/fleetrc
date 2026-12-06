@@ -379,8 +379,8 @@ describe("merge while a sync runs", () => {
         vendor.commit({ "skills/other/SKILL.md": skillMd("other", "v2") });
         const timer = m.run("sync");
         await waitFor(hook.started);
-        // It used to merge and record the conflicts, and the sync then wrote back the state.json
-        // it read before, losing them. Now it waits, and gives up without touching the copy.
+        // A merge during a sync would record conflicts the sync then overwrites with the state.json
+        // it read before, so the merge waits, and gives up without touching the copy.
         const merge = await m.runWith(
           { env: { ...m.env, FLEETRC_LOCK_WAIT_MS: "500" } },
           "merge",

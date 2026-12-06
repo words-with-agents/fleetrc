@@ -422,17 +422,17 @@ describe("hook install and remove", () => {
     expect(read(file)).toBe(removed);
   });
 
-  it("replaces an older Codex SessionStart entry where it stands, so a hook after it keeps its place", async () => {
+  it("replaces a Codex SessionStart entry from another install where it stands, so a hook after it keeps its place", async () => {
     const m = machine();
     const file = m.at(".codex", "hooks.json");
-    const older = hookHandler("codex", {
+    const other = hookHandler("codex", {
       launcher: join(m.root, "elsewhere", "bin", isWindows ? "fleetrc.cmd" : "fleetrc"),
       home: m.home,
     });
     const custom = { type: "command", command: "echo mine" };
     writeFileSync(
       file,
-      JSON.stringify({ hooks: { SessionStart: [{ hooks: [older] }, { hooks: [custom] }] } }),
+      JSON.stringify({ hooks: { SessionStart: [{ hooks: [other] }, { hooks: [custom] }] } }),
     );
     expect((await m.run("hook", "install", "codex")).code).toBe(0);
     const groups = (JSON.parse(read(file)).hooks as { SessionStart: { hooks: Entry[] }[] })
@@ -478,17 +478,17 @@ describe("hook install and remove", () => {
     expect(groups[0]!.hooks).toEqual([current]);
   });
 
-  it("puts the Codex entry in a group for every session when the older one is under a matcher, and status ignores placeholders", async () => {
+  it("puts the Codex entry in a group for every session when the other install's is under a matcher, and status ignores placeholders", async () => {
     const m = machine();
     const file = m.at(".codex", "hooks.json");
-    const older = hookHandler("codex", {
+    const other = hookHandler("codex", {
       launcher: join(m.root, "elsewhere", "bin", isWindows ? "fleetrc.cmd" : "fleetrc"),
       home: m.home,
     });
     const custom = { type: "command", command: "echo mine" };
     writeFileSync(
       file,
-      JSON.stringify({ hooks: { SessionStart: [{ matcher: "resume", hooks: [older, custom] }] } }),
+      JSON.stringify({ hooks: { SessionStart: [{ matcher: "resume", hooks: [other, custom] }] } }),
     );
     expect((await m.run("hook", "install", "codex")).code).toBe(0);
     const groups = (
@@ -554,17 +554,10 @@ describe("hook install and remove", () => {
         'test -x "/h/a b/fleetrc" && "/h/a b/fleetrc" hook run claude-code 2>/dev/null; true',
     });
 
-    // An entry an older install wrote in shell form gives way to exec form, once.
-    const old = { type: "command", command: `"${options.launcher}" hook run claude-code` };
     const mine = { type: "command", command: "echo mine" };
-    const raw: Record<string, unknown> = {
-      hooks: { SessionStart: [{ hooks: [old] }, { hooks: [mine] }] },
-    };
+    const raw: Record<string, unknown> = { hooks: { SessionStart: [{ hooks: [mine] }] } };
     const handler = hookHandler("claude-code", options);
     withHook(raw, handler, "claude-code");
-    expect(raw).toEqual({
-      hooks: { SessionStart: [{ hooks: [handler] }, { hooks: [mine] }] },
-    });
     const once = JSON.stringify(raw);
     withHook(raw, handler, "claude-code");
     expect(JSON.stringify(raw)).toBe(once);
@@ -852,7 +845,10 @@ describe("the hooks on shared and upgraded machines", () => {
     const addHook = (raw: Record<string, unknown>) =>
       withHook(
         raw,
-        { type: "command", command: '"/s/fleetrc" hook run claude-code' },
+        {
+          type: "command",
+          command: 'test -x "/s/fleetrc" && "/s/fleetrc" hook run claude-code 2>/dev/null; true',
+        },
         "claude-code",
       );
     const stop = { Stop: [{ hooks: [{ type: "command", command: "echo stop" }] }] };
@@ -927,7 +923,6 @@ describe("the hooks on shared and upgraded machines", () => {
     const own = [
       'test -x "$HOME/.local/state/fleetrc/bin/fleetrc" && "$HOME/.local/state/fleetrc/bin/fleetrc" hook run claude-code 2>/dev/null; true',
       'test -x "/opt/my state/fleetrc/bin/fleetrc" && "/opt/my state/fleetrc/bin/fleetrc" hook run codex 2>/dev/null; true',
-      "/home/u/.local/state/fleetrc/bin/fleetrc hook run codex",
       '"%USERPROFILE%\\AppData\\Local\\fleetrc\\bin\\fleetrc.cmd" hook run codex',
       '"C:\\Users\\Jo & Ann\\AppData\\Local\\fleetrc\\bin\\fleetrc.cmd" hook run codex',
     ];

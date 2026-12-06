@@ -48,7 +48,7 @@ ok   agents agree: 2 agent folders show the same skills
 | `timer time zone` | `warn` when `timer.timeZone` differs from the machine's on macOS or Windows. | `fleetrc timer install`, or remove `timer.timeZone`. |
 | `timer schedule` | `warn` when the manifest's `timer` differs from the installed one. | `fleetrc timer install` |
 | `git auth <id>` | `FAIL` when `git ls-remote` cannot reach a git source. | Fix the URL, credentials or ssh key. |
-| `duplicate skills` | `FAIL` when Codex reads a skill from both `~/.agents/skills` and its older folder. | `fleetrc init` empties the second. |
+| `duplicate skills` | `FAIL` when Codex reads a skill from both `~/.agents/skills` and its deprecated `~/.codex/skills`. | `fleetrc init` empties the second. |
 | `file links` | `FAIL` when a linked instruction file, subagent or command is gone or changed. | `fleetrc sync` |
 | `Claude Code hooks` | `FAIL` when `claude plugin list` does not show the `fleetrc` plugin. | Check no setting disables it, then restart Claude Code. |
 | `Grok hooks` | `warn` when `~/.claude/settings.json` also runs a hook given to Grok. | Drop it from one of the two. |

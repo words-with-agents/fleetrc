@@ -131,17 +131,18 @@ export function hookHandler(
 
 const NAME = "fleetrc";
 
-/** A launcher path as fleetrc writes it: double-quoted (escapes allowed) or bare, ending in fleetrc. */
-const LAUNCHER = String.raw`(?:"(?:[^"\\]|\\.)*[\\/]${NAME}(?:\.cmd)?"|[^\s"'\`;&|<>()$]*[\\/]${NAME}(?:\.cmd)?)`;
+/** A double-quoted launcher path (escapes allowed) ending in `file`, as `shellCommand` writes it. */
+const quotedLauncher = (file: string) => String.raw`"(?:[^"\\]|\\.)*[\\/]${file}"`;
 
 /**
- * The commands fleetrc writes, by this install or another one: `test -x <launcher> &&
+ * The commands `shellCommand` writes, by this install or another one: `test -x <launcher> &&
  * <launcher> hook run <agent> 2>/dev/null; true`, one launcher (any path, also `"$HOME/…"`) named
- * twice; on Windows the launcher (also `"%USERPROFILE%\…"`) with `hook run <agent>`. Nothing else:
- * a user's command that only mentions them is not fleetrc's.
+ * twice; on Windows, where only Codex gets shell form, the .cmd launcher (also
+ * `"%USERPROFILE%\…"`) with `hook run codex`. Nothing else: a user's command that only mentions
+ * them is not fleetrc's.
  */
 const OWN_COMMAND = new RegExp(
-  String.raw`^(?:test -x (${LAUNCHER}) && \1 hook run (?:claude-code|codex) 2>/dev/null; true|${LAUNCHER} hook run (?:claude-code|codex))$`,
+  String.raw`^(?:test -x (${quotedLauncher(NAME)}) && \1 hook run (?:claude-code|codex) 2>/dev/null; true|${quotedLauncher(String.raw`${NAME}\.cmd`)} hook run codex)$`,
 );
 
 const DISABLED_POSIX = "exit 0 # fleetrc: disabled legacy hook";

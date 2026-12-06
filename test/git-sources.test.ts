@@ -89,7 +89,7 @@ describe("names macOS and Windows fold together", () => {
     expect(init.code, init.stdout + init.stderr).toBe(0);
     expect(nfc(names(m.at(".claude/skills")))).toEqual(["café", "plain"]);
 
-    // On macOS the second sync used to `git clean` the folder away as untracked.
+    // On macOS a second sync must not `git clean` the folder away as untracked.
     for (let run = 0; run < 2; run++) {
       const report = await m.json("sync");
       expect(report.ok, JSON.stringify(report.errors)).toBe(true);
@@ -766,19 +766,9 @@ describe("the last skill of a repository", () => {
   const state = (m: Machine) =>
     (
       JSON.parse(read(join(m.stateDir, "state.json"))) as {
-        sources: Record<
-          string,
-          { commit?: string; gitDiscovery?: string; skills: Record<string, unknown> }
-        >;
+        sources: Record<string, { commit?: string; skills: Record<string, unknown> }>;
       }
     ).sources.vendor!;
-
-  function forgetDiscovery(m: Machine) {
-    const path = join(m.stateDir, "state.json");
-    const legacy = JSON.parse(read(path)) as { sources: { vendor: ReturnType<typeof state> } };
-    delete legacy.sources.vendor.gitDiscovery;
-    writeFileSync(path, JSON.stringify(legacy));
-  }
 
   it.each([undefined, "skills/*"])("LAST1. reconciles last deletion with glob %s", async (glob) => {
     const { m, vendor } = await lastSkill(glob ? { skills: glob } : {});
@@ -809,13 +799,6 @@ describe("the last skill of a repository", () => {
     expect(state(m).commit).toBe(head);
   });
 
-  it("LAST1. proves deletion for an existing install without a discovery fingerprint", async () => {
-    const { m, vendor } = await lastSkill({ skills: "skills/*" });
-    forgetDiscovery(m);
-    vendor.commit({ "skills/tool": null });
-    expect((await m.json("sync")).skills.removed).toEqual(["tool"]);
-  });
-
   async function linkedLastSkill() {
     const m = machine();
     const vendor = remote(m, "vendor", { "shared/tool/SKILL.md": skillMd("tool") });
@@ -832,13 +815,6 @@ describe("the last skill of a repository", () => {
     expect(names(m.at(".claude/skills"))).toEqual(["tool"]);
     return { m, vendor };
   }
-
-  it.skipIf(isWindows)("LAST1. proves deletion of a legacy linked folder", async () => {
-    const { m, vendor } = await linkedLastSkill();
-    forgetDiscovery(m);
-    vendor.commit({ "skills/tool": null });
-    expect((await m.json("sync")).skills.removed).toEqual(["tool"]);
-  });
 
   it.skipIf(isWindows)("LAST1. a plain-file checkout of a link is not a deletion", async () => {
     const { m, vendor } = await linkedLastSkill();

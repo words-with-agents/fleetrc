@@ -47,7 +47,7 @@ describe("well-known index", () => {
     ]);
     const v1 = await http();
     serveIndexV1(v1, [
-      { name: "legacy", files: { "SKILL.md": skillMd("legacy"), "extra.md": "extra\n" } },
+      { name: "listed", files: { "SKILL.md": skillMd("listed"), "extra.md": "extra\n" } },
     ]);
     const manifest = m.manifest({
       agents: ["claude-code", "cursor"],
@@ -58,9 +58,9 @@ describe("well-known index", () => {
     });
     const init = await m.run("init", manifest, "--no-hooks");
     expect(init.code, init.stdout + init.stderr).toBe(0);
-    expect(names(m.at(".claude/skills"))).toEqual(["archived", "legacy"]);
+    expect(names(m.at(".claude/skills"))).toEqual(["archived", "listed"]);
     expect(read(m.at(".cursor/skills/archived/scripts/run.sh"))).toBe("echo hi\n");
-    expect(read(m.at(".claude/skills/legacy/extra.md"))).toBe("extra\n");
+    expect(read(m.at(".claude/skills/listed/extra.md"))).toBe("extra\n");
   });
 
   it("6b. rejects a tampered archive and keeps the last good copy", async () => {
