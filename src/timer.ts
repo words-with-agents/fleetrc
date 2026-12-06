@@ -311,7 +311,7 @@ const isTimerRecord = (value: unknown): value is TimerRecord =>
 
 /**
  * Whether `spec` is the timer fleetrc installed last, with its files still in place. Undefined
- * when there is no record of an install (an older fleetrc, or none).
+ * when there is no record of an install.
  */
 export function sameAsInstalled(spec: TimerSpec): boolean | undefined {
   const record = readJsonOrNothing(recordFile());
