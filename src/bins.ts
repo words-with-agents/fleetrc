@@ -1,4 +1,4 @@
-import { existsSync, lstatSync } from "node:fs";
+import { accessSync, constants, lstatSync, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
 
 /** A command the synced instructions tell agents to run, from the manifest's `bins`. */
@@ -8,29 +8,35 @@ export interface Bin {
   fix?: string;
 }
 
-/** The first file on `path` called `name`, as `found`, or a link there that leads nowhere. */
+/** The first runnable file on `path` called `name`, or a link there that leads nowhere. */
 function lookup(
   name: string,
   path: string,
   extensions: readonly string[],
+  requireExecute: boolean,
 ): { found: string } | { dangling: string } | undefined {
   let dangling: string | undefined;
   for (const dir of path.split(delimiter)) {
     if (!dir) continue;
     for (const ext of extensions) {
       const file = join(dir, name + ext);
-      if (existsSync(file)) return { found: file };
       try {
-        if (lstatSync(file).isSymbolicLink()) dangling ??= file;
+        const stats = statSync(file, { throwIfNoEntry: false });
+        if (stats === undefined) {
+          if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) dangling ??= file;
+        } else if (stats.isFile()) {
+          if (requireExecute) accessSync(file, constants.X_OK);
+          return { found: file };
+        }
       } catch {
-        // No such file: the next folder may have it.
+        // An inaccessible candidate doesn't rule out a runnable command later on PATH.
       }
     }
   }
   return dangling === undefined ? undefined : { dangling };
 }
 
-/** One line for each of `bins` that is not on `path`, or is a link to a file that is gone. */
+/** One line for each bin without a runnable match on `path`. */
 export function binProblems(
   bins: readonly Bin[],
   path = process.env.PATH ?? "",
@@ -39,7 +45,7 @@ export function binProblems(
   const extensions =
     platform === "win32" ? ["", ...(process.env.PATHEXT ?? ".EXE;.CMD;.BAT").split(";")] : [""];
   return bins.flatMap(({ name, fix }) => {
-    const at = lookup(name, path, extensions);
+    const at = lookup(name, path, extensions, platform !== "win32");
     if (at && "found" in at) return [];
     const why = at
       ? `\`${name}\` is ${at.dangling}, a link to a file that is gone`

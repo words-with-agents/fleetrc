@@ -198,7 +198,7 @@ The `instructions` glob must match one file. Each agent gets the file as its own
 
 ### Commands the instructions name
 
-When your instructions tell agents to run a command, such as a job queue every build goes through, list it in `bins`. Each sync, the timer's included, warns about each one that is not on the machine's `PATH`, or is a link to a file that is gone, and `fleetrc doctor` fails its `bins` check until it is installed. An entry is a command name, or an object with `fix`, which says what installs it:
+When your instructions tell agents to run a command, such as a job queue every build goes through, list it in `bins`. Each sync, including timer runs and `sync --dry-run`, warns when a command has no runnable match on `PATH`. `fleetrc doctor` fails its `bins` check for the same commands. An entry is a command name, or an object with `fix`, which says what installs it:
 
 ```json [.fleetrc/manifest.json]
 {

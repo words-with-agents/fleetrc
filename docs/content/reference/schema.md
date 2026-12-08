@@ -31,7 +31,7 @@ Any other key is an error.
 | `hub` | string | none | URL each sync POSTs its report to. |
 | `report` | object | none | `{ "run": "<command>" }`: gets the report JSON on stdin after each sync. |
 | `timer` | object | see below | The schedule for `fleetrc timer install`. |
-| `bins` | array of string or object | `[]` | Commands the synced instructions tell agents to run. Each sync and `fleetrc doctor` name each one missing from `PATH`. |
+| `bins` | array of string or object | `[]` | Commands the synced instructions tell agents to run. Each sync and `fleetrc doctor` name each one without a runnable match on `PATH`. |
 
 Only the root manifest can set `hooks`, `fleet`, `hub`, `report` and `bins`.
 

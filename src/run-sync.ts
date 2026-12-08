@@ -114,6 +114,7 @@ function manifestHost(
       }
       host.loaded = loaded;
       host.spec = spec;
+      warnings.push(...binProblems(loaded.root.bins));
       return { plan: loaded, name: remoteManifest(spec) ? spec : loaded.root.file };
     },
     targets: agentTargets,
@@ -123,7 +124,7 @@ function manifestHost(
     notes(_plan, state) {
       if (!host.loaded) return [];
       const drift = options.skipTimerCheck ? undefined : timerDrift(host.loaded.root.timer, state);
-      return [...(drift ? [drift] : []), ...binProblems(host.loaded.root.bins)];
+      return drift ? [drift] : [];
     },
     async beforeReport(_plan, signal) {
       if (host.loaded && host.spec !== undefined)
