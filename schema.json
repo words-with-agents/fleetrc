@@ -136,6 +136,28 @@
         }
       }
     },
+    "bins": {
+      "description": "Commands the synced instructions tell agents to run. Each sync and `fleetrc doctor` name each one that is not on this machine's PATH, or is a link to a file that is gone. Only the root manifest can declare them.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/binName" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "$ref": "#/$defs/binName" },
+              "fix": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What installs the command, shown when it is missing, such as \"run `npm i -g fleetjobs`\"."
+              }
+            }
+          }
+        ]
+      }
+    },
     "timer": {
       "type": "object",
       "additionalProperties": false,
@@ -154,6 +176,11 @@
     }
   },
   "$defs": {
+    "binName": {
+      "type": "string",
+      "pattern": "^[^\\\\/\\s]+$",
+      "description": "A command name, as an agent types it: no space or slash."
+    },
     "common": {
       "properties": {
         "id": {

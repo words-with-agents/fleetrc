@@ -31,8 +31,9 @@ Any other key is an error.
 | `hub` | string | none | URL each sync POSTs its report to. |
 | `report` | object | none | `{ "run": "<command>" }`: gets the report JSON on stdin after each sync. |
 | `timer` | object | see below | The schedule for `fleetrc timer install`. |
+| `bins` | array of string or object | `[]` | Commands the synced instructions tell agents to run. Each sync and `fleetrc doctor` name each one without a runnable match on `PATH`. |
 
-Only the root manifest can set `hooks`, `fleet`, `hub` and `report`.
+Only the root manifest can set `hooks`, `fleet`, `hub`, `report` and `bins`.
 
 An `extends` entry is a manifest location, or an object with `manifest` (required: a path or `<repo>//<file>`), `exclude` (skill names left out) and `excludeSources` (source ids left out).
 
@@ -71,7 +72,7 @@ An `id` uses letters, digits, `.`, `_` and `-`, starts with a letter or digit, a
 
 An object for `instructions`, `subagents` or `commands` maps agent ids to globs; [The manifest](../guide/manifest.md#instructions-subagents-and-commands) lists the ids. [Hooks and MCP](../guide/hooks-and-mcp.md) covers `mcp` and `agentHooks`.
 
-## Forks, hooks and timer
+## Forks, hooks, timer and bins
 
 Each `forks` entry, by skill name:
 
@@ -96,6 +97,13 @@ The `timer` object:
 | --- | --- | --- | --- |
 | `cron` | string | `"*/30 * * * *"` | Five fields: minute, hour, day of month, month, day of week. |
 | `timeZone` | string | `"local"` | An IANA zone such as `"Europe/Madrid"`, or `"local"`. |
+
+Each `bins` entry is a command name with no space or slash, or an object:
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | string | required | The command, as an agent types it. |
+| `fix` | string | none | What installs it, shown when it is missing. |
 
 ## Validation errors
 

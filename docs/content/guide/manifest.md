@@ -145,7 +145,7 @@ A team manifest source with the same `id` as an earlier source is skipped, with 
 
 Only your own manifest runs commands, names machines or reads folders on a machine. When fleetrc loads a team manifest, it drops:
 
-- `hooks`, `report`, `fleet` and `hub`.
+- `hooks`, `report`, `fleet`, `hub` and `bins`.
 - A source's `followLinks`, `mcp` and `agentHooks`.
 - Every `git` source with a `path`, and every `local` source.
 - A source that fetches from this machine, such as a `localhost` index or a git repository on a local path.
@@ -153,7 +153,7 @@ Only your own manifest runs commands, names machines or reads folders on a machi
 Each drop prints a warning in the sync report:
 
 ```txt
-warning: extends my-team/agents: ignored hooks, fleet; only the root manifest can run commands or name machines
+warning: extends my-team/agents: ignored hooks, fleet; only the root manifest can run commands, name machines or say what to install
 ```
 
 A team manifest that fails to load is also a warning. The rest of the sync goes on.
@@ -195,6 +195,20 @@ The `instructions` glob must match one file. Each agent gets the file as its own
 ```
 
 `mcp` and `agentHooks` sync MCP servers and agent hooks, and the manifest's `hooks` run commands after a sync. [Hooks and MCP](../guide/hooks-and-mcp.md) covers all three.
+
+### Commands the instructions name
+
+When your instructions tell agents to run a command, such as a job queue every build goes through, list it in `bins`. Each sync, including timer runs and `sync --dry-run`, warns when a command has no runnable match on `PATH`. `fleetrc doctor` fails its `bins` check for the same commands. An entry is a command name, or an object with `fix`, which says what installs it:
+
+```json [.fleetrc/manifest.json]
+{
+  "bins": ["rg", { "name": "fj", "fix": "run `npm i -g fleetjobs`" }]
+}
+```
+
+```txt
+warning: `fj` is not on PATH, and the synced instructions tell agents to run it; run `npm i -g fleetjobs`
+```
 
 ## Forks
 

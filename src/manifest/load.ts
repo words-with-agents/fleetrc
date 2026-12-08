@@ -137,11 +137,11 @@ interface Extended {
 
 /**
  * Reads a manifest the root extends without the fields only the root may set, with a warning for
- * each it had: its fleet, and its sources' ROOT_ONLY_SOURCE_KEYS before it parses, then its hooks,
- * hub and report.
+ * each it had: its fleet, bins and sources' ROOT_ONLY_SOURCE_KEYS before it parses, then its
+ * hooks, hub and report.
  */
 function readExtendedManifest(file: string, parent: string, warnings: string[]): Manifest {
-  const dropped = { fleet: false };
+  const dropped = { fleet: false, bins: false };
   const team = readManifestFile(file, {
     extended: true,
     prepare: (raw) => {
@@ -149,6 +149,8 @@ function readExtendedManifest(file: string, parent: string, warnings: string[]):
       dropped.fleet =
         raw.fleet !== undefined && (!Array.isArray(raw.fleet) || raw.fleet.length > 0);
       delete raw.fleet;
+      dropped.bins = raw.bins !== undefined && (!Array.isArray(raw.bins) || raw.bins.length > 0);
+      delete raw.bins;
       if (!Array.isArray(raw.sources)) return;
       for (const [i, source] of raw.sources.entries()) {
         if (!isRecord(source)) continue;
@@ -167,10 +169,11 @@ function readExtendedManifest(file: string, parent: string, warnings: string[]):
     dropped.fleet && "fleet",
     team.hub && "hub",
     team.report && "report",
+    dropped.bins && "bins",
   ].filter(Boolean);
   if (ignored.length > 0)
     warnings.push(
-      `extends ${parent}: ignored ${ignored.join(", ")}; only the root manifest can run commands or name machines`,
+      `extends ${parent}: ignored ${ignored.join(", ")}; only the root manifest can run commands, name machines or say what to install`,
     );
   return team;
 }

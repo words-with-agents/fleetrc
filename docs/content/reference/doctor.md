@@ -47,6 +47,7 @@ ok   agents agree: 2 agent folders show the same skills
 | `manifest` | `FAIL` when no manifest is set or it does not load. Later checks do not run. | `fleetrc init <manifest>`, or fix the error shown. |
 | `timer time zone` | `warn` when `timer.timeZone` differs from the machine's on macOS or Windows. | `fleetrc timer install`, or remove `timer.timeZone`. |
 | `timer schedule` | `warn` when the manifest's `timer` differs from the installed one. | `fleetrc timer install` |
+| `bins` | With `bins` in the manifest: `FAIL` when a command has no runnable match on `PATH`. | The entry's `fix`, or install the command. |
 | `git auth <id>` | `FAIL` when `git ls-remote` cannot reach a git source. | Fix the URL, credentials or ssh key. |
 | `duplicate skills` | `FAIL` when Codex reads a skill from both `~/.agents/skills` and its deprecated `~/.codex/skills`. | `fleetrc init` empties the second. |
 | `file links` | `FAIL` when a linked instruction file, subagent or command is gone or changed. | `fleetrc sync` |
