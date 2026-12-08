@@ -70,6 +70,7 @@ const samples: Record<string, unknown> = {
   hub: "https://hub.example",
   report: { run: "true" },
   timer: { cron: "0 * * * *", timeZone: "UTC" },
+  bins: ["git", { name: "fj", fix: "run `npm i -g fleetjobs`" }],
 };
 
 const sourceSamples: Record<string, unknown> = {

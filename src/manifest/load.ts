@@ -167,10 +167,11 @@ function readExtendedManifest(file: string, parent: string, warnings: string[]):
     dropped.fleet && "fleet",
     team.hub && "hub",
     team.report && "report",
+    team.bins.length > 0 && "bins",
   ].filter(Boolean);
   if (ignored.length > 0)
     warnings.push(
-      `extends ${parent}: ignored ${ignored.join(", ")}; only the root manifest can run commands or name machines`,
+      `extends ${parent}: ignored ${ignored.join(", ")}; only the root manifest can run commands, name machines or say what to install`,
     );
   return team;
 }

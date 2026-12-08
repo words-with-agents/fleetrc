@@ -24,6 +24,7 @@ import { isTag, tagProblem } from "fleethosts";
 import { cronProblem, timeZoneProblem } from "../timer.ts";
 import { HOOK_DEF_AGENTS } from "skillrc/definitions";
 import { agentsWith, defaultAgents } from "../kinds.ts";
+import type { Bin } from "../bins.ts";
 
 /** A manifest `extends` names, and what the extending manifest leaves out of it. */
 interface Extends {
@@ -38,6 +39,7 @@ export interface Manifest extends PlanRoot {
   extends: Extends[];
   fleet: string[];
   timer: { cron: string; timeZone?: string };
+  bins: Bin[];
 }
 
 export class ManifestError extends Error {}
@@ -72,6 +74,7 @@ const ROOT_KEYS = new Set([
   "hub",
   "report",
   "timer",
+  "bins",
 ]);
 
 /** The manifest's `agents`: "all", or a list of agent ids `fleetrc agents` knows. */
@@ -111,6 +114,32 @@ function fleetList(file: string, value: unknown): string[] {
     if (problem) fail(file, `fleet[${i}]`, problem);
   });
   return fleet;
+}
+
+/** `bins`: command names, or `{ "name", "fix" }` to say what installs one. */
+function binsList(file: string, value: unknown): Bin[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) fail(file, "bins", "must be an array");
+  return value.map((entry, i): Bin => {
+    const at = `bins[${i}]`;
+    const bin: Bin =
+      typeof entry === "string"
+        ? { name: entry }
+        : isRecord(entry)
+          ? {
+              name:
+                optionalString(file, `${at}.name`, entry.name) ??
+                fail(file, `${at}.name`, "is required"),
+              fix: optionalString(file, `${at}.fix`, entry.fix),
+            }
+          : fail(file, at, "must be a command name or an object");
+    if (isRecord(entry))
+      for (const key of Object.keys(entry))
+        if (key !== "name" && key !== "fix") fail(file, `${at}.${key}`, "is not a bins field");
+    if (!/^[^\\/\s]+$/.test(bin.name))
+      fail(file, at, `"${bin.name}" must be a command name, with no space or slash`);
+    return bin;
+  });
 }
 
 function optionalString(file: string, at: string, value: unknown): string | undefined {
@@ -437,5 +466,6 @@ export function parseManifest(
     hub: optionalString(file, "hub", raw.hub),
     report,
     timer,
+    bins: binsList(file, raw.bins),
   };
 }

@@ -3,6 +3,7 @@
 import type { Places } from "skillrc/io";
 import { agentTargets, formerTargets, skillReplacementDirs } from "./agents.ts";
 import { AGENT_KINDS } from "./kinds.ts";
+import { binProblems } from "./bins.ts";
 import { readConfig, recordConfiguredFleet, writeConfig } from "./manifest/config.ts";
 import { loadManifest, stagePolicyManifest } from "./manifest/load.ts";
 import { type LoadedManifest, remoteManifest, tailnetManifestSpec } from "./manifest/locate.ts";
@@ -120,9 +121,9 @@ function manifestHost(
     replacementTargets: skillReplacementDirs,
     kinds: AGENT_KINDS,
     notes(_plan, state) {
-      if (options.skipTimerCheck || !host.loaded) return [];
-      const drift = timerDrift(host.loaded.root.timer, state);
-      return drift ? [drift] : [];
+      if (!host.loaded) return [];
+      const drift = options.skipTimerCheck ? undefined : timerDrift(host.loaded.root.timer, state);
+      return [...(drift ? [drift] : []), ...binProblems(host.loaded.root.bins)];
     },
     async beforeReport(_plan, signal) {
       if (host.loaded && host.spec !== undefined)

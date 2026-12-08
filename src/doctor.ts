@@ -38,6 +38,7 @@ import {
   timerStatus,
 } from "./timer.ts";
 import { messageOf } from "./error-message.ts";
+import { binProblems } from "./bins.ts";
 
 export interface Check {
   name: string;
@@ -335,6 +336,18 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   // A sync says this once, often in the timer's own log; doctor says it until it is applied.
   const schedule = scheduleDrift(loaded.root.timer);
   if (schedule) checks.push({ name: "timer schedule", ok: true, warn: true, detail: schedule });
+  const { bins } = loaded.root;
+  if (bins.length > 0) {
+    const missing = binProblems(bins);
+    checks.push({
+      name: "bins",
+      ok: missing.length === 0,
+      detail:
+        missing.length === 0
+          ? `${bins.map((bin) => bin.name).join(", ")} on PATH`
+          : missing.join("; "),
+    });
+  }
   // Without git, the git check above already says so once.
   const reachable = gitVersion.code === 0 ? loaded.sources : [];
   await Promise.all(
