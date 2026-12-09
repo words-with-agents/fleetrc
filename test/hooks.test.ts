@@ -1148,16 +1148,49 @@ describe("the hooks on shared and upgraded machines", () => {
     await hook(m, "claude-code");
     const mixed = (await m.run("doctor")).stdout;
     expect(mixed).toMatch(
-      /^warn session hooks: Claude Code's ran within the last day; Codex's has not run yet, .*open \/hooks in Codex/m,
+      /^warn session hooks: Claude Code's ran within the last day \(median \d+ ms, slowest \d+ ms over 1 run\); Codex's has not run yet, .*open \/hooks in Codex/m,
     );
     await hook(m, "codex");
     expect((await m.run("doctor")).stdout).toMatch(
-      /^ok {3}session hooks: Claude Code's ran within the last day; Codex's ran within the last day$/m,
+      /^ok {3}session hooks: Claude Code's ran within the last day \(median \d+ ms, slowest \d+ ms over 1 run\); Codex's ran within the last day \(median \d+ ms, slowest \d+ ms over 1 run\)$/m,
     );
     const day = new Date(Date.now() - 25 * 60 * 60_000);
     writeFileSync(join(m.stateDir, "hook-ran-codex"), String(day.getTime()));
     expect((await m.run("doctor")).stdout).toMatch(
-      /^warn session hooks: Claude Code's ran within the last day; Codex's has not run in the last day/m,
+      /^warn session hooks: Claude Code's ran within the last day \(median \d+ ms, slowest \d+ ms over 1 run\); Codex's has not run in the last day/m,
+    );
+  });
+
+  it("records how long each hook run took, a number per run and nothing else, the last 20", async () => {
+    const { m } = await hooked({ scheduler: "empty" });
+    await hook(m, "codex");
+    await hook(m, "codex");
+    const lines = read(join(m.stateDir, "hook-ms-codex")).trim().split("\n");
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toMatch(/^\d+$/);
+    writeFileSync(join(m.stateDir, "hook-ms-codex"), "10\n".repeat(25));
+    await hook(m, "codex");
+    expect(read(join(m.stateDir, "hook-ms-codex")).trim().split("\n")).toHaveLength(20);
+    // A call that is not a session start still costs the agent time, so it counts.
+    await hook(m, "claude-code", JSON.stringify({ hook_event_name: "Stop" }));
+    expect(existsSync(join(m.stateDir, "hook-ms-claude-code"))).toBe(true);
+  });
+
+  it("doctor shows each hook's median and slowest duration and warns when one is slow", async () => {
+    const { m } = await hooked({ scheduler: "empty" });
+    await hook(m, "claude-code");
+    await hook(m, "codex");
+    writeFileSync(join(m.stateDir, "hook-ms-claude-code"), "80\n100\n120\n");
+    expect((await m.run("doctor")).stdout).toMatch(
+      /^ok {3}session hooks: Claude Code's ran within the last day \(median 100 ms, slowest 120 ms over 3 runs\);/m,
+    );
+    writeFileSync(join(m.stateDir, "hook-ms-claude-code"), "1500\n1200\n1100\n");
+    expect((await m.run("doctor")).stdout).toMatch(
+      /^warn session hooks: Claude Code's ran within the last day \(median 1\.2 s, slowest 1\.5 s over 3 runs; slow, /m,
+    );
+    writeFileSync(join(m.stateDir, "hook-ms-claude-code"), "50\n60\n7000\n");
+    expect((await m.run("doctor")).stdout).toMatch(
+      /^warn session hooks: Claude Code's ran within the last day \(median 60 ms, slowest 7\.0 s over 3 runs; slow, /m,
     );
   });
 
