@@ -35,7 +35,7 @@ The hook runs `fleetrc hook run <agent>`. It reads the event from stdin, ignores
 - no sync was attempted in the last 15 minutes, and
 - no sync is running.
 
-The 15 minutes count from the last attempt, not the last success, so a sync that fails offline waits for the next window. The hook makes no network call, prints nothing and always exits `0`, so it never blocks a session. The sync it starts logs to `fleetrc-sync.log` in the state folder's `logs` directory and runs with the `PATH` saved when you ran `hook install`, not the agent's.
+The 15 minutes count from the last attempt, not the last success, so a sync that fails offline waits for the next window. The hook makes no network call, prints nothing and always exits `0`, so it never blocks a session. It keeps how long its last 20 runs took (milliseconds only, in `hook-ms-<agent>` in the state folder), and [`fleetrc doctor`](../reference/doctor.md) reports them. A hook that only starts a sync takes well under 200 ms, so `doctor` warns when the median is over 1 s or the slowest over 5 s. The sync it starts logs to `fleetrc-sync.log` in the state folder's `logs` directory and runs with the `PATH` saved when you ran `hook install`, not the agent's.
 
 > [!NOTE]
 > Codex runs a new hook only after you approve it. Open `/hooks` in Codex once per machine and approve fleetrc's hook. Codex records approval with a hash of each hook, so fleetrc rewrites its own entry in place and leaves a no-op where it removes one that other hooks follow.

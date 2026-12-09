@@ -131,6 +131,37 @@ function markRan(agent: HookAgent) {
   writeFileSync(file, String(Date.now()));
 }
 
+/** How many recent run durations the hook keeps per agent. */
+const KEPT_RUNS = 20;
+
+/** The file holding an agent's last run durations, in milliseconds, one per line: nothing else. */
+const hookDurationsFile = (agent: HookAgent) => join(stateDir(), `hook-ms-${agent}`);
+
+/** The recent durations of an agent's hook runs, oldest first. */
+export function readHookDurations(agent: HookAgent): number[] {
+  try {
+    return readFileSync(hookDurationsFile(agent), "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map(Number)
+      .filter(Number.isFinite);
+  } catch {
+    // No run recorded yet.
+    return [];
+  }
+}
+
+/**
+ * Adds how long this hook process has run, node's start included, which is what the agent waited
+ * for. A sync the hook started runs on its own and is not counted.
+ */
+function recordDuration(agent: HookAgent) {
+  const ms = Math.round(process.uptime() * 1000);
+  const kept = [...readHookDurations(agent), ms].slice(-KEPT_RUNS);
+  mkdirSync(stateDir(), { recursive: true });
+  writeFileSync(hookDurationsFile(agent), kept.join("\n") + "\n");
+}
+
 /**
  * Starts a sync when none was attempted lately and none is running. The modules that take the claim
  * and start the sync load only past the first look at the stamp, which nearly every hook stops at.
@@ -170,9 +201,11 @@ function configured(): boolean {
  * an event can start a sync. On a machine without fleetrc's config it does nothing.
  */
 export async function runHook(agent: HookAgent) {
+  let timed = false;
   try {
     adoptInstalledPlaces();
     if (!configured()) return;
+    timed = true;
     let input = "";
     try {
       input = readFileSync(0, "utf8");
@@ -200,6 +233,12 @@ export async function runHook(agent: HookAgent) {
   } catch {
     // The agent shows a hook's failure to the user, and the hook is the agent's, not fleetrc's.
   } finally {
+    if (timed)
+      try {
+        recordDuration(agent);
+      } catch {
+        // The timing is for doctor only.
+      }
     process.exitCode = 0;
   }
 }

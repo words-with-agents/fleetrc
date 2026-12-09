@@ -3,7 +3,7 @@ import { homedir, tmpdir, userInfo } from "node:os";
 import { delimiter, dirname, join, sep } from "node:path";
 import { AGENT_NAMES, describeTrigger, installedHooks } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexDeprecatedDir } from "./agents.ts";
-import type { HookAgent } from "./hook.ts";
+import { type HookAgent, readHookDurations } from "./hook.ts";
 import { conflictLines, loadState, type Source, type State, teamGitProblem } from "skillrc/sync";
 import {
   gitUrl,
@@ -169,7 +169,7 @@ async function lingerCheck(): Promise<Check | undefined> {
 function triggerCheck(
   hooks: ReturnType<typeof installedHooks>,
   timer: boolean,
-  runs?: Check,
+  hooksFresh: boolean,
 ): Check {
   const name = "sync trigger";
   const launcher = launcherPath();
@@ -181,18 +181,42 @@ function triggerCheck(
     };
   const detail = describeTrigger(hooks, timer);
   const onlyUnverifiedCodex =
-    !timer && hooks.length === 1 && hooks[0]?.agent === "codex" && runs?.warn;
+    !timer && hooks.length === 1 && hooks[0]?.agent === "codex" && !hooksFresh;
   return (hooks.length > 0 || timer) && !onlyUnverifiedCodex
     ? { name, ok: true, detail }
     : { name, ok: true, warn: true, detail };
 }
 
+const HOOK_MEDIAN_LIMIT_MS = 1000;
+const HOOK_SLOWEST_LIMIT_MS = 5000;
+
+const formatMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
+
+/** The typical and worst duration of recent hook runs, as a suffix for the doctor line. */
+function describeDurations(runs: readonly number[]): { text: string; slow: boolean } {
+  if (runs.length === 0) return { text: "", slow: false };
+  const sorted = [...runs].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
+  const slowest = sorted[sorted.length - 1]!;
+  const slow = median > HOOK_MEDIAN_LIMIT_MS || slowest > HOOK_SLOWEST_LIMIT_MS;
+  const times = `median ${formatMs(median)}, slowest ${formatMs(slowest)} over ${runs.length} ${runs.length === 1 ? "run" : "runs"}`;
+  return {
+    slow,
+    text: slow ? ` (${times}; slow, the agent waits for it at every session start)` : ` (${times})`,
+  };
+}
+
 /**
  * Whether each agent's session hook ran lately: hook-ran-<agent> holds when it last did, to the
  * hour. Missing or a day old, that agent's hook may not run at all; Codex runs a new hook only
- * once the user has approved it.
+ * once the user has approved it. The hook also keeps how long its last runs took; the agent waits
+ * for each one, so a median over 1 s or a slowest over 5 s warns. A hook that only starts a sync
+ * in the background takes well under 200 ms, so those limits mean something else is slow.
  */
-function hookRunsCheck(hooks: readonly { agent: HookAgent }[]): Check | undefined {
+function hookRunsCheck(
+  hooks: readonly { agent: HookAgent }[],
+): { fresh: boolean; check: Check } | undefined {
   if (hooks.length === 0) return undefined;
   const ran = (agent: HookAgent): number => {
     try {
@@ -205,19 +229,28 @@ function hookRunsCheck(hooks: readonly { agent: HookAgent }[]): Check | undefine
     const at = ran(agent);
     const fresh = Number.isFinite(at) && Date.now() - at < 24 * 60 * 60_000;
     const name = AGENT_NAMES[agent];
-    if (fresh) return { fresh, text: `${name}'s ran within the last day` };
+    if (fresh) {
+      const times = describeDurations(readHookDurations(agent));
+      return {
+        fresh: true,
+        slow: times.slow,
+        text: `${name}'s ran within the last day${times.text}`,
+      };
+    }
     const why =
       agent === "codex"
         ? "; the likely cause is a hook not yet approved: open /hooks in Codex and approve fleetrc's"
         : "";
     return {
       fresh,
+      slow: false,
       text: `${name}'s has not run ${Number.isFinite(at) ? "in the last day" : "yet"}, so no sync started from it${why}`,
     };
   });
-  const ok = lines.every((line) => line.fresh);
+  const fresh = lines.every((line) => line.fresh);
+  const warn = !fresh || lines.some((line) => line.slow);
   const detail = lines.map((line) => line.text).join("; ");
-  return { name: "session hooks", ok: true, ...(ok ? {} : { warn: true }), detail };
+  return { fresh, check: { name: "session hooks", ok: true, warn, detail } };
 }
 
 const MAX_LISTED = 5;
@@ -337,8 +370,8 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   const timer = configHasTimer();
   const hooks = installedHooks();
   const runs = hookRunsCheck(hooks);
-  checks.push(triggerCheck(hooks, timer, runs));
-  if (runs) checks.push(runs);
+  checks.push(triggerCheck(hooks, timer, runs?.fresh ?? false));
+  if (runs) checks.push(runs.check);
   if (timer) {
     const { noSystemd, ...check } = await timerCheck();
     checks.push(check);
