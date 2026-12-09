@@ -205,9 +205,20 @@ export async function timer(action: string | undefined) {
   }
 }
 
+const isStringList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
 /** A last-run file in the report format version 1, which this fleetrc's syncs write. */
 const isLastRun = (value: unknown): value is Report =>
-  isRecord(value) && value.version === 1 && isRecord(value.files) && Array.isArray(value.targets);
+  isRecord(value) &&
+  value.version === 1 &&
+  typeof value.finishedAt === "string" &&
+  typeof value.ok === "boolean" &&
+  isRecord(value.files) &&
+  isStringList(value.warnings) &&
+  isStringList(value.errors) &&
+  Array.isArray(value.targets) &&
+  value.targets.every((target: unknown) => isRecord(target) && isStringList(target.warnings));
 
 export function lastRun(): Report | undefined {
   const report = readJsonOrNothing(paths.lastRun());
