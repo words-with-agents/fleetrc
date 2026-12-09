@@ -45,7 +45,7 @@ ok   agents agree: 2 agent folders show the same skills
 | `timer` | With the timer: `FAIL` when the OS has none, it syncs another state folder, or its last run failed. | `fleetrc timer install`, or read the log it names. |
 | `systemd linger` | Linux, with the timer: `FAIL` when linger is off. | `loginctl enable-linger <user>` |
 | `launchd PATH` | macOS, with the timer: `FAIL` when launchd's `PATH` has no `git`. | Add git's folder to launchd's `PATH`. |
-| `last sync` | `warn` when the last sync's `last-run.json` has warnings, such as a `SKILL.md` whose frontmatter is not valid YAML; the first five are listed. `FAIL` when it failed. `skip` before any sync has run. | Fix what the warning names, then `fleetrc sync`. |
+| `last sync` | `warn` when the last sync's `last-run.json` has warnings, such as a `SKILL.md` whose frontmatter is not valid YAML; the first five distinct warnings are listed. `FAIL` when it failed. `skip` when there is no usable saved report. | Fix what the warning names, then `fleetrc sync`. |
 | `manifest` | `FAIL` when no manifest is set or it does not load. Later checks do not run. | `fleetrc init <manifest>`, or fix the error shown. |
 | `timer time zone` | `warn` when `timer.timeZone` differs from the machine's on macOS or Windows. | `fleetrc timer install`, or remove `timer.timeZone`. |
 | `timer schedule` | `warn` when the manifest's `timer` differs from the installed one. | `fleetrc timer install` |
