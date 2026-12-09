@@ -1,6 +1,6 @@
 ---
 title: Doctor
-description: Run fleetrc doctor to check Node.js, git access, the sync trigger, the manifest and the agent folders, and learn how to fix each failure.
+description: Run fleetrc doctor to check Node.js, git access, the sync trigger, the last sync, the manifest and the agent folders, and learn how to fix each failure.
 navigation.order: 3
 icon: i-lucide-stethoscope
 ---
@@ -15,6 +15,7 @@ fleetrc doctor
 ok   node: ~/.local/state/fleetrc/bin/fleetrc runs /usr/bin/node
 ok   git: git version 2.43.0
 ok   sync trigger: the session hooks of Claude Code and Codex (configured; requires approval in /hooks)
+ok   last sync: ran 2026-12-01T10:00:00.000Z, no warnings
 ok   manifest: ~/agent-config/.fleetrc/manifest.json, 2 sources
 ok   git auth personal: https://github.com/me/agent-config.git
 ok   duplicate skills: no skill is in two folders one agent reads
@@ -44,6 +45,7 @@ ok   agents agree: 2 agent folders show the same skills
 | `timer` | With the timer: `FAIL` when the OS has none, it syncs another state folder, or its last run failed. | `fleetrc timer install`, or read the log it names. |
 | `systemd linger` | Linux, with the timer: `FAIL` when linger is off. | `loginctl enable-linger <user>` |
 | `launchd PATH` | macOS, with the timer: `FAIL` when launchd's `PATH` has no `git`. | Add git's folder to launchd's `PATH`. |
+| `last sync` | `warn` when the last sync's `last-run.json` has warnings, such as a `SKILL.md` whose frontmatter is not valid YAML; the first five are listed. `FAIL` when it failed. `skip` before any sync has run. | Fix what the warning names, then `fleetrc sync`. |
 | `manifest` | `FAIL` when no manifest is set or it does not load. Later checks do not run. | `fleetrc init <manifest>`, or fix the error shown. |
 | `timer time zone` | `warn` when `timer.timeZone` differs from the machine's on macOS or Windows. | `fleetrc timer install`, or remove `timer.timeZone`. |
 | `timer schedule` | `warn` when the manifest's `timer` differs from the installed one. | `fleetrc timer install` |
