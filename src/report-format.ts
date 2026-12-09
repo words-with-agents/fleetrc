@@ -3,6 +3,10 @@ import type { Report } from "skillrc/sync";
 
 const list = (names: readonly string[]) => names.join(", ");
 
+export function reportWarnings(report: Pick<Report, "warnings" | "targets">): string[] {
+  return [...new Set([...report.warnings, ...report.targets.flatMap((target) => target.warnings)])];
+}
+
 /** The human summary `sync` prints. */
 export function formatReport(report: Report): string {
   const lines: string[] = [];
@@ -94,11 +98,7 @@ export function formatReport(report: Report): string {
     for (const line of hook.output.trim().split("\n").filter(Boolean).slice(-5))
       lines.push(`    ${line}`);
   }
-  for (const warning of new Set([
-    ...report.warnings,
-    ...report.targets.flatMap((target) => target.warnings),
-  ]))
-    lines.push(`  warning: ${warning}`);
+  for (const warning of reportWarnings(report)) lines.push(`  warning: ${warning}`);
   for (const error of report.errors) lines.push(`  error: ${error}`);
   return lines.join("\n");
 }

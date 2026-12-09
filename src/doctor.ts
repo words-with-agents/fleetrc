@@ -39,6 +39,8 @@ import {
 } from "./timer.ts";
 import { messageOf } from "./error-message.ts";
 import { binProblems } from "./bins.ts";
+import { lastRun } from "./cli/timer.ts";
+import { reportWarnings } from "./report-format.ts";
 
 export interface Check {
   name: string;
@@ -218,6 +220,39 @@ function hookRunsCheck(hooks: readonly { agent: HookAgent }[]): Check | undefine
   return { name: "session hooks", ok: true, ...(ok ? {} : { warn: true }), detail };
 }
 
+const MAX_LISTED = 5;
+
+/** The messages a sync recorded, the first few in full and a count of the rest. */
+const listed = (messages: readonly string[]): string =>
+  messages.slice(0, MAX_LISTED).join("; ") +
+  (messages.length > MAX_LISTED ? `; +${messages.length - MAX_LISTED} more` : "");
+
+/** When the last sync ran, whether it failed, and the warnings it wrote to last-run.json. */
+function lastSyncCheck(): Check {
+  const name = "last sync";
+  const run = lastRun();
+  if (!run)
+    return {
+      name,
+      ok: true,
+      skipped: true,
+      detail: existsSync(paths.lastRun())
+        ? "could not read a valid last-run.json"
+        : "no sync has run on this machine yet",
+    };
+  const when = `ran ${run.finishedAt}`;
+  if (!run.ok)
+    return {
+      name,
+      ok: false,
+      detail: `${when} and failed${run.errors.length > 0 ? `: ${listed(run.errors)}` : ""}`,
+    };
+  const warnings = reportWarnings(run);
+  if (warnings.length === 0) return { name, ok: true, detail: `${when}, no warnings` };
+  const count = `${warnings.length} warning${warnings.length === 1 ? "" : "s"}`;
+  return { name, ok: true, warn: true, detail: `${when} with ${count}: ${listed(warnings)}` };
+}
+
 /**
  * On a machine whose config.json says nothing of the timer, asks the OS once whether it has
  * fleetrc's timer anyway (installed before config.json recorded it), and records it if that
@@ -312,6 +347,8 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
       for (const check of [await lingerCheck(), await launchdCheck()])
         if (check) checks.push(check);
   }
+
+  checks.push(lastSyncCheck());
 
   let spec: string;
   try {
