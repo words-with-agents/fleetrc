@@ -637,7 +637,7 @@ describe("init, status and doctor with the hooks or the timer", () => {
     expect((await m.run("doctor")).stdout).toMatch(/^warn sync trigger: nothing starts a sync/m);
   });
 
-  it("reports a fresh Codex-only hook as configured, not active without approval", async () => {
+  it("warns about a Codex-only sync trigger only when the hook has not run recently", async () => {
     const m = machine({ scheduler: "empty" });
     const manifest = m.manifest({ agents: ["codex"], sources: [] });
     expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
@@ -651,6 +651,15 @@ describe("init, status and doctor with the hooks or the timer", () => {
       /^warn sync trigger: .*Codex \(configured; requires approval in \/hooks\)$/m,
     );
     expect(doctor).toMatch(/^warn session hooks: Codex's has not run yet/m);
+
+    await hook(m, "codex");
+    writeFileSync(join(m.stateDir, "hook-ms-codex"), "5100\n");
+    const slow = (await m.run("doctor")).stdout;
+    expect(slow).toMatch(/^ok {3}sync trigger: .*Codex/m);
+    expect(slow).toMatch(/^warn session hooks: Codex's ran within the last day .*slow, /m);
+
+    writeFileSync(join(m.stateDir, "hook-ran-codex"), String(Date.now() - 25 * 60 * 60_000));
+    expect((await m.run("doctor")).stdout).toMatch(/^warn sync trigger: .*Codex/m);
   });
 
   it("init installs the hooks and no timer; status and doctor report the hooks", async () => {
@@ -1183,6 +1192,10 @@ describe("the hooks on shared and upgraded machines", () => {
     writeFileSync(join(m.stateDir, "hook-ms-claude-code"), "80\n100\n120\n");
     expect((await m.run("doctor")).stdout).toMatch(
       /^ok {3}session hooks: Claude Code's ran within the last day \(median 100 ms, slowest 120 ms over 3 runs\);/m,
+    );
+    writeFileSync(join(m.stateDir, "hook-ms-claude-code"), "100\n1500\n");
+    expect((await m.run("doctor")).stdout).toMatch(
+      /^ok {3}session hooks: Claude Code's ran within the last day \(median 800 ms, slowest 1\.5 s over 2 runs\);/m,
     );
     writeFileSync(join(m.stateDir, "hook-ms-claude-code"), "1500\n1200\n1100\n");
     expect((await m.run("doctor")).stdout).toMatch(
