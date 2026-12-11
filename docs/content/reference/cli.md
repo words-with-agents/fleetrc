@@ -224,6 +224,8 @@ await run(process.argv.slice(3), "mytool fleet");
 
 `runOnFleet(argv, { timeoutMs })` reads the fleet from the manifest's last fetched copy and returns one result per host: `host`, `reachable`, `exitCode`, `stdout`, `stderr`, and `error` when there is no exit code. It throws when `config.json` or the manifest does not read.
 
+`run(argv, name)` runs the CLI on `argv`, the arguments after the program name. It writes to stdout and stderr and sets `process.exitCode`. A command line it can't run exits the process with `2`, so call it once per process.
+
 ### Validate and preview a manifest
 
 `fleetrc/manifest` is a separate entry that changes nothing, for a program that proposes manifest edits, such as a source picker. It reads no `config.json` or `state.json`, runs no hook, and writes nothing outside a scratch folder it removes. It has no way to start a real sync.
@@ -242,6 +244,4 @@ if (!checked.ok) console.error(checked.error);
 const report = await previewManifest(proposed, { base: "/path/to/manifest-folder", offline: false });
 ```
 
-`base` resolves a relative `path` or `local`, and defaults to the current folder. `offline` reads remote sources from this machine's caches. A manifest it extends keeps the root-only rules: its hooks, folders, MCP servers and fleet are ignored with a warning. `previewManifest` throws what a sync throws for an invalid manifest or an unreadable source.
-
-`run(argv, name)` runs the CLI on `argv`, the arguments after the program name. It writes to stdout and stderr and sets `process.exitCode`. A command line it can't run exits the process with `2`, so call it once per process.
+`base` resolves a relative `path` or `local`, and defaults to the current folder. `offline` skips remote fetches. The preview starts with empty state, so it cannot use installed copies of remote skills. A manifest it extends keeps the root-only rules: its hooks, folders, MCP servers and fleet are ignored with a warning. `previewManifest` throws for an invalid manifest. Check `report.errors` for source failures and `report.previewLimitations` for changes the preview could not model.

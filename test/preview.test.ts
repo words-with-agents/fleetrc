@@ -2,11 +2,25 @@
 // this machine's folders and no config.json or state.json.
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import { cli, clone, machine, remote, skills, snapshot, writeFiles } from "./fixture.ts";
+import {
+  cli,
+  clone,
+  http,
+  machine,
+  publishNpm,
+  remote,
+  serveIndexV2,
+  skillMd,
+  skills,
+  snapshot,
+  writeFiles,
+} from "./fixture.ts";
 
-type Preview = typeof import("../dist/manifest.mjs");
-const preview = (): Promise<Preview> => import(join(dirname(cli), "manifest.mjs"));
+type Preview = typeof import("../src/preview.ts");
+const preview = (): Promise<Preview> =>
+  import(pathToFileURL(join(dirname(cli), "manifest.mjs")).href);
 
 let restore: () => void;
 beforeEach(() => {
@@ -66,7 +80,7 @@ describe("fleetrc/manifest", () => {
     }
   });
 
-  it("previews proposed sources, git, working clone and local, with nothing written", async () => {
+  it("previews every source kind without installing skills or changing the manifest", async () => {
     const m = machine();
     as(m);
     const git = remote(m, "git", skills("skills/", "from-git", "shared"));
@@ -74,6 +88,9 @@ describe("fleetrc/manifest", () => {
     clone(m, work, "work");
     const local = join(m.root, "local");
     writeFiles(local, { ...skills("", "from-local", "shared") });
+    const site = await http();
+    publishNpm(site, "test-skills", { "1.0.0": skills("skills/", "from-npm") }, "1.0.0");
+    serveIndexV2(site, [{ name: "from-index", files: { "SKILL.md": skillMd("from-index") } }]);
     const before = snapshot(m.root);
     const { previewManifest } = await preview();
     const report = await previewManifest(
@@ -83,14 +100,29 @@ describe("fleetrc/manifest", () => {
           { id: "git", git: git.url },
           { id: "work", git: work.url, path: m.at("work") },
           { id: "local", local, skills: "*" },
+          { id: "pkg", npm: "test-skills", registry: site.url },
+          { id: "site", index: site.url },
         ],
       },
       { base: m.root },
     );
     expect(report.errors).toEqual([]);
-    expect(report.skills.added.sort()).toEqual(["from-clone", "from-git", "from-local", "shared"]);
+    expect(report.skills.added.sort()).toEqual([
+      "from-clone",
+      "from-git",
+      "from-index",
+      "from-local",
+      "from-npm",
+      "shared",
+    ]);
     expect(report.shadowed).toEqual([{ skill: "shared", winner: "git", loser: "local" }]);
-    expect(report.sources.map((source) => source.id)).toEqual(["git", "work", "local"]);
+    expect(report.sources.map((source) => source.id)).toEqual([
+      "git",
+      "work",
+      "local",
+      "pkg",
+      "site",
+    ]);
     expect(snapshot(m.root)).toEqual(before);
     expect(existsSync(m.stateDir)).toBe(false);
     expect(existsSync(m.at(".claude", "skills", "from-git"))).toBe(false);

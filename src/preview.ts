@@ -16,7 +16,7 @@ export type { Manifest, Report, Source };
 export interface PreviewOptions {
   /** The folder a relative `path` or `local` is read from. Defaults to the current folder. */
   base?: string;
-  /** Do not fetch: read remote sources, and manifests this one extends, from this machine's caches. */
+  /** Skip remote fetches. The preview has no installed copies to fall back on. */
   offline?: boolean;
 }
 
@@ -38,8 +38,8 @@ export function validateManifest(
 
 /**
  * What `fleetrc sync --dry-run` would do on this machine for the manifest `raw`, as if this machine
- * had never synced: nothing is installed, linked or recorded. Throws what the sync does when the
- * manifest is invalid or a source can't be read.
+ * had never synced: nothing is installed, linked or recorded. Invalid manifests throw. Check the report
+ * for source errors and preview limitations.
  */
 export async function previewManifest(
   raw: unknown,
