@@ -61,7 +61,7 @@ it.each([
     behind: [[], []],
   },
   {
-    name: "a source missing from a report is not guessed to be behind",
+    name: "a failed or offline source without a revision keeps its status",
     runs: [{ status: "updated", to: "8de87ca0" }, { status: "failed" }, { status: "offline" }],
     behind: [[], [], []],
   },
@@ -104,6 +104,10 @@ it.each([
       "0.0.0",
     );
     expect(cached.map((result) => result.behind)).toEqual(behind);
+    for (const results of [live, cached])
+      expect(results.map((result) => result.lastRun?.sourceStatuses?.vendor)).toEqual(
+        runs.map((run) => run.status),
+      );
   } finally {
     vi.unstubAllEnvs();
     rmSync(root, { recursive: true, force: true });
