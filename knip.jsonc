@@ -4,7 +4,7 @@
     ".": {
       // The CLI, the library entry, and the fake hosts the tests spawn. In production mode knip reads
       // only the patterns that end in `!`; without one it resolves no file and checks nothing.
-      "entry": ["src/entry.ts!", "src/index.ts!", "test/guard/test-hosts.mjs"],
+      "entry": ["src/entry.ts!", "src/index.ts!", "src/preview.ts!", "test/guard/test-hosts.mjs"],
       "project": ["src/**/*.ts!", "test/**/*.{ts,mjs}"],
       // vite.config.ts turns on `publint` for the pack, which knip does not see.
       "ignoreDependencies": ["publint"],

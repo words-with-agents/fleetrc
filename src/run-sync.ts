@@ -76,7 +76,7 @@ async function followTailnet(spec: string, warnings: string[]): Promise<{ spec: 
  * The host a sync of fleetrc's manifest runs with; `loaded` is the manifest once it loaded, `spec`
  * the spec it loaded from.
  */
-function manifestHost(
+export function manifestHost(
   where: Places,
   options: Pick<SyncOptions, "manifest" | "loaded" | "skipTimerCheck"> = {},
 ): SyncHost & { loaded?: LoadedManifest; spec?: string } {

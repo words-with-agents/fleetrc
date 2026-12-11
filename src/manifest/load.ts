@@ -243,7 +243,15 @@ export async function loadManifest(
       checkout ?? (cacheRoot === undefined ? manifestCheckoutRoute(spec).checkout : undefined),
   };
   const rootFile = await locateManifest(spec, options);
-  const root = readManifestFile(rootFile);
+  return loadExtended(readManifestFile(rootFile), options);
+}
+
+/** The sources of an already parsed root manifest and of everything it extends, as `loadManifest` reads them. */
+export async function loadExtended(
+  root: Manifest,
+  options: LocateOptions & { offline: boolean; readOnly: boolean },
+): Promise<LoadedManifest> {
+  const rootFile = root.file;
   const warnings: string[] = [];
   const failures: { parent: string; refusedEntry?: string }[] = [];
   const loadedEntries = new Set<string>();

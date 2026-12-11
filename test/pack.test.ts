@@ -57,6 +57,14 @@ describe("packed tarball", () => {
 
     const npx = (...args: string[]) => npm(project, "exec", "--offline", "--", "fleetrc", ...args);
     expect(npx("--version").trim()).toBe(version);
+    const consumer = join(project, "consumer.mjs");
+    writeFileSync(
+      consumer,
+      `import { validateManifest } from "fleetrc/manifest";\nconsole.log(validateManifest({ sources: [] }).ok);`,
+    );
+    expect(
+      execFileSync(process.execPath, [consumer], { cwd: project, encoding: "utf8" }).trim(),
+    ).toBe("true");
     const vendor = remote(m, "vendor", skills("skills/", "packed"));
     const manifest = m.manifest({
       agents: ["claude-code"],

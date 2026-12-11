@@ -143,9 +143,10 @@ export default defineConfig({
         ],
       },
     },
-    // index is the library (src/index.ts), with types; cli is the bin.
-    entry: { index: "src/index.ts", cli: "src/entry.ts" },
-    dts: { entry: "src/index.ts" },
+    // index is the library (src/index.ts), with types; manifest is its read-only preview
+    // (src/preview.ts), apart so the session hook never loads it; cli is the bin.
+    entry: { index: "src/index.ts", manifest: "src/preview.ts", cli: "src/entry.ts" },
+    dts: { entry: ["src/index.ts", "src/preview.ts"] },
     format: ["esm"],
     platform: "node",
     fixedExtension: true,
