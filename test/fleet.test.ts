@@ -2200,6 +2200,7 @@ describe("markBehind", () => {
       host: name,
       skills: 1,
       held,
+      pending: [],
       errors: [],
       sources: { mine },
     },

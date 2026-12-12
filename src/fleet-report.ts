@@ -17,6 +17,8 @@ export interface HostResult {
     program: { version: string };
     skills: number;
     held: string[];
+    /** Upstream updates the host did not apply: held for review or because its copy is edited. */
+    pending: { source: string; skill: string; reason: "review" | "edited" }[];
     errors: string[];
     sources: Record<string, string | undefined>;
     sourceStatuses?: Record<string, string | undefined>;
@@ -47,6 +49,15 @@ export function summarize(raw: unknown): HostResult["lastRun"] {
             : [],
       )
     : [];
+  // A fork keeps the host's own version, so it is not an update the host failed to apply.
+  const pending: NonNullable<HostResult["lastRun"]>["pending"] = [];
+  if (Array.isArray(raw.pending))
+    for (const entry of raw.pending) {
+      if (!isRecord(entry) || typeof entry.source !== "string" || typeof entry.skill !== "string")
+        continue;
+      if (entry.reason === "review" || entry.reason === "edited")
+        pending.push({ source: entry.source, skill: entry.skill, reason: entry.reason });
+    }
   const errors = Array.isArray(raw.errors)
     ? raw.errors.filter((error): error is string => typeof error === "string")
     : [];
@@ -74,6 +85,7 @@ export function summarize(raw: unknown): HostResult["lastRun"] {
     program: { version },
     skills,
     held,
+    pending,
     errors,
     sources,
     ...(Object.keys(sourceStatuses).length ? { sourceStatuses } : {}),
@@ -200,6 +212,10 @@ export function markBehind(results: HostResult[], now = Date.now()) {
         result.behind.push(`${source} at ${here.slice(0, 7)}`);
     }
     if (run.held.length) result.behind.push(`held: ${run.held.join(", ")}`);
+    if (run.pending.length)
+      result.behind.push(
+        `pending: ${run.pending.map(({ source, skill }) => `${source}/${skill}`).join(", ")}`,
+      );
   }
 }
 

@@ -61,7 +61,7 @@ web1.tail1234.ts.net (tag:servers): last run 12m ago, 38 skills
 gone.example: unreachable (no answer within 30 s); last run 5h ago, 38 skills; behind: last run 5h ago
 ```
 
-An unreachable host shows its last run from the controller's cache. A host is behind when its last run is over two hours old, a source sits at another commit than on the freshest host, or it holds updates for review. The command exits `1` if it cannot retrieve a host's status. A failed previous sync is shown as `with errors` but does not by itself make `fleet status` exit nonzero.
+An unreachable host shows its last run from the controller's cache. A host is behind when its last run is over two hours old, a source sits at another commit than on the freshest host, it holds updates for review, or it left an update unapplied because its copy of the skill is edited (`pending: source/skill`). A skill you forked is not listed, and a source missing from a host's last run is not compared, since fleetrc does not know which sources that host should have. The command exits `1` if it cannot retrieve a host's status. A failed previous sync is shown as `with errors` but does not by itself make `fleet status` exit nonzero.
 
 ## Run a command
 

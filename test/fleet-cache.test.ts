@@ -33,6 +33,38 @@ it.each([
     ],
     behind: [["vendor at 700ccfb"], ["held: vendor"]],
   },
+  {
+    name: "an update left pending for an edited skill is behind even at the latest revision",
+    runs: [
+      { status: "updated", to: "8de87ca0" },
+      {
+        status: "updated",
+        to: "8de87ca0",
+        pending: [
+          { source: "vendor", skill: "lint", reason: "edited", files: ["lint/secret.md"] },
+          { source: "vendor", skill: "docs", reason: "review", files: ["docs/SKILL.md"] },
+        ],
+      },
+    ],
+    behind: [[], ["pending: vendor/lint, vendor/docs"]],
+  },
+  {
+    name: "a fork is not an unapplied update",
+    runs: [
+      { status: "updated", to: "8de87ca0" },
+      {
+        status: "updated",
+        to: "8de87ca0",
+        pending: [{ source: "vendor", skill: "mine", reason: "fork", files: ["mine/SKILL.md"] }],
+      },
+    ],
+    behind: [[], []],
+  },
+  {
+    name: "a failed or offline source without a revision keeps its status",
+    runs: [{ status: "updated", to: "8de87ca0" }, { status: "failed" }, { status: "offline" }],
+    behind: [[], [], []],
+  },
 ])("compares live and cached runs: $name", async ({ runs, behind }) => {
   const root = mkdtempSync(join(tmpdir(), "fleetrc-cache-"));
   vi.stubEnv("XDG_STATE_HOME", root);
@@ -42,7 +74,12 @@ it.each([
   vi.mocked(exec).mockImplementation(async (_command, args) => {
     const host = args.at(-2)!;
     const index = hosts.indexOf(host);
-    const { status, to, reason } = runs[index]!;
+    const { status, to, reason, pending } = runs[index]! as {
+      status: string;
+      to?: string;
+      reason?: string;
+      pending?: unknown[];
+    };
     return {
       stderr: "",
       code: 0,
@@ -54,6 +91,7 @@ it.each([
         ok: true,
         sources: [{ id: "vendor", status, to }],
         held: reason ? [{ source: "vendor", reason, files: [] }] : [],
+        pending: pending ?? [],
       }),
     };
   });
@@ -66,6 +104,10 @@ it.each([
       "0.0.0",
     );
     expect(cached.map((result) => result.behind)).toEqual(behind);
+    for (const results of [live, cached])
+      expect(results.map((result) => result.lastRun?.sourceStatuses?.vendor)).toEqual(
+        runs.map((run) => run.status),
+      );
   } finally {
     vi.unstubAllEnvs();
     rmSync(root, { recursive: true, force: true });
