@@ -132,6 +132,11 @@ export function remoteManifest(spec: string, base = process.cwd()): RemoteManife
   );
 }
 
+/** How the user knows a manifest: a remote one by its spec, since its file is a cache copy. */
+export function manifestName(spec: string, file: string): string {
+  return remoteManifest(spec) ? spec : file;
+}
+
 /**
  * The spec as config.json keeps it: `<repo>//<file>`, or an absolute path, so it reads the same
  * from any folder. A link that names a branch stays the link, the one form that keeps the branch.

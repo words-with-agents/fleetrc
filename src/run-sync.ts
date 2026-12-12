@@ -6,7 +6,7 @@ import { AGENT_KINDS } from "./kinds.ts";
 import { binProblems } from "./bins.ts";
 import { readConfig, recordConfiguredFleet, writeConfig } from "./manifest/config.ts";
 import { loadManifest, stagePolicyManifest } from "./manifest/load.ts";
-import { type LoadedManifest, remoteManifest, tailnetManifestSpec } from "./manifest/locate.ts";
+import { type LoadedManifest, manifestName, tailnetManifestSpec } from "./manifest/locate.ts";
 import { ManifestError } from "./manifest/parse.ts";
 import { cliName } from "./name.ts";
 import { places } from "./paths.ts";
@@ -115,7 +115,7 @@ export function manifestHost(
       host.loaded = loaded;
       host.spec = spec;
       warnings.push(...binProblems(loaded.root.bins));
-      return { plan: loaded, name: remoteManifest(spec) ? spec : loaded.root.file };
+      return { plan: loaded, name: manifestName(spec, loaded.root.file) };
     },
     targets: agentTargets,
     formerTargets,

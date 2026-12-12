@@ -21,7 +21,7 @@ import { exec, git } from "fleethosts/exec";
 import { claudePluginName } from "skillrc/definitions";
 import { configHasTimer, readConfig, updateConfig } from "./manifest/config.ts";
 import { loadManifest } from "./manifest/load.ts";
-import { remoteManifest } from "./manifest/locate.ts";
+import { manifestName } from "./manifest/locate.ts";
 import { claudeHome, paths, places } from "./paths.ts";
 import { cliName } from "./name.ts";
 import { installedBuild, installedCli, launcherNode, launcherPath } from "./selfinstall.ts";
@@ -398,8 +398,7 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   checks.push({
     name: "manifest",
     ok: true,
-    // A remote manifest's file is a cache copy; the user knows it by the spec they gave.
-    detail: `${remoteManifest(spec) ? spec : tildify(loaded.root.file)}, ${loaded.sources.length} sources`,
+    detail: `${manifestName(spec, tildify(loaded.root.file))}, ${loaded.sources.length} sources`,
   });
   const drift = timer ? timeZoneDrift(loaded.root.timer.timeZone) : undefined;
   if (drift) checks.push({ name: "timer time zone", ok: true, warn: true, detail: drift });

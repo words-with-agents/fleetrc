@@ -36,6 +36,7 @@ import {
   type LoadedManifest,
   locateManifest,
   manifestCheckoutRoute,
+  manifestName,
   remoteManifest,
 } from "../manifest/locate.ts";
 import { defaultSourceId, type Manifest, parseManifest } from "../manifest/parse.ts";
@@ -634,8 +635,7 @@ export async function planInit(
         previewSkills: { omit },
       });
     }
-    // A remote manifest's file is a cache copy, or in a dry run a scratch one this function deletes.
-    report.manifest = remoteManifest(spec) ? spec : manifestFile;
+    report.manifest = manifestName(spec, manifestFile);
     const provided = new Set(report.skills.names);
     warnings.push(...report.warnings);
     const { before, kept, adopted } = await planFolders(step, { loaded, provided, localCopies });
