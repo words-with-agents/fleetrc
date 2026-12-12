@@ -39,6 +39,10 @@
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     },
+    "./manifest": {
+      "types": "./dist/manifest.d.mts",
+      "default": "./dist/manifest.mjs"
+    },
     "./schema.json": "./schema.json",
     "./package.json": "./package.json"
   },
