@@ -36,10 +36,13 @@ const MANIFEST_DIR = ".fleetrc";
  */
 const DEFAULT_MANIFEST = `${MANIFEST_DIR}/manifest.json`;
 
+/** GitHub's `owner/repo` shorthand. */
+const GITHUB_SHORTHAND = /^[\w-][\w.-]*\/[\w.-]+$/;
+
 /** `owner/repo`, `github:owner/repo`, `gitlab:group/repo`, or a git URL ending in `.git`. */
 const isRepository = (spec: string) =>
   /^(github|gitlab):[^/]/.test(spec) ||
-  (/^[\w-][\w.-]*\/[\w.-]+$/.test(spec) && !spec.endsWith(".json")) ||
+  (GITHUB_SHORTHAND.test(spec) && !spec.endsWith(".json")) ||
   /^(https?|ssh|git|file):\/\/.+\.git\/?$/.test(spec) ||
   /^[\w.-]+@[\w.-]+:.+\.git$/.test(spec);
 
@@ -129,6 +132,11 @@ export function remoteManifest(spec: string, base = process.cwd()): RemoteManife
   );
 }
 
+/** How the user knows a manifest: a remote one by its spec, since its file is a cache copy. */
+export function manifestName(spec: string, file: string): string {
+  return remoteManifest(spec) ? spec : file;
+}
+
 /**
  * The spec as config.json keeps it: `<repo>//<file>`, or an absolute path, so it reads the same
  * from any folder. A link that names a branch stays the link, the one form that keeps the branch.
@@ -158,8 +166,8 @@ export function sharedManifestProblem(spec: string): string | undefined {
 export function hostManifestSpec(spec: string): string {
   const remote = remoteManifest(spec);
   if (!remote || remote.ref) return spec;
-  const shorthand = !remote.repo.startsWith(".") && /^[\w.-]+\/[\w.-]+$/.test(remote.repo);
-  return `${shorthand ? `github:${remote.repo}` : remote.repo}//${remote.path}`;
+  const repo = GITHUB_SHORTHAND.test(remote.repo) ? `github:${remote.repo}` : remote.repo;
+  return `${repo}//${remote.path}`;
 }
 
 /**
@@ -170,10 +178,12 @@ export async function tailnetManifestSpec(): Promise<{ spec: string } | { error:
   const found = await tailscaleManifest();
   if ("error" in found) return found;
   // GitHub's `owner/repo[//file]` shorthand, spelled so no folder of that name here can stand for it.
-  const shorthand = /^(\w[\w.-]*\/[\w.-]+)(?:\/\/.*)?$/.exec(found.manifest)?.[1];
-  const value = shorthand ? `github:${found.manifest}` : found.manifest;
+  const repo = found.manifest.split("//")[0]!;
+  const shorthand = GITHUB_SHORTHAND.test(repo);
   const spec =
-    value.startsWith("-") || shorthand?.endsWith(".json") ? undefined : hostManifestSpec(value);
+    found.manifest.startsWith("-") || (shorthand && repo.endsWith(".json"))
+      ? undefined
+      : hostManifestSpec(shorthand ? `github:${found.manifest}` : found.manifest);
   if (!spec || sharedManifestProblem(spec))
     return {
       error: `the tailnet policy names the manifest ${found.manifest}, which is not in a repository; name one such as owner/repo or github:owner/repo//<file>`,
