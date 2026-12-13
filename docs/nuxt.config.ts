@@ -35,7 +35,7 @@ export default defineNuxtConfig({
   docs: {
     site: {
       name: 'fleetrc',
-      url: 'https://fleetrc.loadsheet.dev',
+      url: 'https://fleetrc.wordswithagents.com',
       description: 'The same agent skills, instruction files, MCP servers and hooks on every agent and every machine.',
       logo: { light: '/logo.svg' },
     },
@@ -75,7 +75,10 @@ export default defineNuxtConfig({
   nitro: {
     cloudflare: {
       wrangler: {
-        routes: [{ pattern: 'fleetrc.loadsheet.dev', custom_domain: true }],
+        routes: [
+          { pattern: 'fleetrc.wordswithagents.com', custom_domain: true },
+          { pattern: 'fleetrc.loadsheet.dev', custom_domain: true },
+        ],
         workers_dev: false,
         // The public key of the ViteHub Console link (app 44008245), so the Console's signed requests verify.
         vars: {
