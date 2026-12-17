@@ -44,7 +44,7 @@ Without `skills`, fleetrc discovers skills like the `skills` package. Missing `i
 
 A `git` source with `path` is a **`working clone`** you edit whose skills link in place. Sync clones it when missing, fast-forwards it, and holds it back on unpushed commits or conflicting edits. A commit `ref` pins it.
 
-Setting **`adopt`** (`"adopt": true`) on a working clone or `local` source marks where hand-made skills move. Without one, `init` leaves hand-made skills that no source provides in place with a warning. Otherwise, `fleetrc adopt` and `fleetrc fork` use the first `git` source with `path`; a `local` source takes skills only when marked.
+Setting **`adopt`** (`"adopt": true`) on a working clone or `local` source marks where hand-made skills move. Without one, `init` leaves hand-made skills that no source provides in place with a warning, while `fleetrc adopt` and `fleetrc fork` use the first `git` source with `path`; a `local` source takes skills only when marked.
 
 Start with `me/skills` in `~/code/skills` (`standup`), `~/.claude/skills/notes`, and `~/drafts/retro`.
 
