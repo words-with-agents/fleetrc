@@ -11,7 +11,7 @@ fleetrc keeps the same agent skills, instruction files, subagents, commands, MCP
 - `config.json` is written through `writeConfig` and `updateConfig` in `manifest/config.ts`; `updateConfig` never creates one. The manifest is changed through `editManifest`, which validates with `parseManifest` before it writes and edits the file's text in place, writing the whole file only when the text edit can't follow the change.
 - The parser enforces the manifest and `schema.json` documents it; `test/schema.test.ts` holds them together. Change both.
 - One timer, `fleetrc-sync`, through `@vite-hub/schedule/os`: a systemd user timer on Linux, launchd on macOS, Task Scheduler on Windows. Windows links skills with junctions, or copies with `--copy`.
-- `docs/` is a separate Nuxt app with its own style, on Node 24. The root lint and format skip it; CI checks it with `pnpm --filter fleetrc-docs check:doctor`. Its pages describe the current CLI and `schema.json`.
+- `docs/` is a separate Nuxt app with its own style, on Node 24. The root lint and format skip it; CI checks it with `pnpm --filter fleetrc-docs check:doctor`. Its pages describe the current CLI and `schema.json`. `docs/STRUCTURE.md` lists every docs page with its kind, its word budget and what it holds. Read it before you add or move a page, and keep a fact on the one page that holds it.
 - A disabled Codex hook stays byte for byte as written (`DISABLED_POSIX`, `DISABLED_WINDOWS` in `agenthooks.ts`): Codex trusts a hook by its hash.
 
 ## Easy to break
