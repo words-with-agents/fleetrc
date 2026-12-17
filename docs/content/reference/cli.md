@@ -20,7 +20,7 @@ icon: i-lucide-terminal
 | `add <source>` | yes | `0`, `1` | Add a source (`owner/repo`, git/index URL, GitHub/GitLab page, `npm:<pkg>`, or path). |
 | `remove <source\|skill>` | yes | `0`, `1` | Delete a root source, exclude a skill, or update `exclude`/`excludeSources` in `extends`. |
 | `adopt <path>` | yes | `0`, `1` | Move a hand-made skill into the first `"adopt": true` source, or first `git` `path` source. |
-| `fork <skill>` | yes | `0`, `1` | Copy a vendored git skill into your repository, record it in `forks`, and add it to `exclude` of its source. |
+| `fork <skill>` | yes | `0`, `1` | Copy a vendored git skill and record `forks.<skill>`. Add it to the original source's `exclude` only if the root manifest defines that source. |
 | `diff [skill\|mcp/<agent>/<server>]` | no | `0`, `1` | Show review updates, one skill's edits/update, or a held MCP entry against the manifest. |
 | `merge <skill>` | yes | `0`, `1` | Three-way merge upstream into an edited skill or fork (`1` on conflict; `--dry-run` exits `0`). |
 | `update <source>` | yes | `0`, `1` | Sync one `review` source and apply its held updates. |
@@ -102,7 +102,7 @@ Errors print `fleetrc: <message>` on stderr (`FLEETRC_DEBUG` adds a stack). Unde
 | `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, `COPILOT_HOME`, `PI_CODING_AGENT_DIR` | Move each agent's home directory; detected there. |
 | `FLEETRC_PACKAGE` | `npx` package for `fleet init`/`upgrade` (tarball, URL, preview); skips release check. |
 | `FLEETRC_DEBUG` | Print stack trace on unexpected errors. |
-| `NPM_TOKEN` | Bearer token for `npm` sources; never sent to a custom `registry` only an extended manifest names. |
+| `NPM_TOKEN` | Bearer token for `npm` sources. Sent to the configured registry origin and registry origins named in the root manifest. |
 | `npm_config_registry` | Registry for `npm` sources without `registry` and `fleet` release check (15 s timeout, default `https://registry.npmjs.org`). |
 | `SSH_AUTH_SOCK` | Forwarded from agent to hook-started syncs. |
 | `PATHEXT` | Extensions for Windows `bins` lookup (default `.EXE;.CMD;.BAT`). |
