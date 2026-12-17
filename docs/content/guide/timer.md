@@ -1,39 +1,32 @@
 ---
-title: Timer
-description: Sync on a schedule from the operating system, for servers and other machines where no Claude Code or Codex session starts a sync.
-navigation.order: 7
+title: Sync on a timer
+description: Install and remove an OS-scheduled sync timer on Linux, macOS, or Windows for machines without Claude Code or Codex session hooks.
+navigation.order: 8
+navigation.group: Guides
 icon: i-lucide-timer
 ---
 
-The timer runs `fleetrc sync` on a schedule, with no agent involved. Use it for automatic sync on any machine without an active fleetrc [session hook](../guide/hooks-and-mcp.md#session-hooks) in Claude Code or Codex, including servers and machines that run only other agents.
+A **timer** is an OS job (`fleetrc-sync`) running `fleetrc sync` without an agent. Use it on servers or machines without a Claude Code or Codex [session hook](/guide/sync#session-hooks).
+
+## Install
+
+Install it (or pass `--timer` to `init`); `--dry-run` previews it.
 
 ```sh
 fleetrc timer install
-fleetrc timer status
-fleetrc timer remove
 ```
 
-`init --timer` installs it with the rest of the setup, and `fleet init --timer` does the same on each host.
-| Command | What it does | Exit code |
-| --- | --- | --- |
-| `timer install` | Installs the timer, or updates it. | `0`, or `1` when it cannot install |
-| `timer status` | Shows whether the OS has it, its last and next run, and its log. | `0` when installed, else `1` |
-| `timer remove` | Stops the timer and deletes its files. | `0` |
-
-`install` and `remove` take `--dry-run`:
-
-```sh
-fleetrc timer install --dry-run
+<!-- prettier-ignore -->
+```text [Output]
+timer fleetrc-sync: `/usr/local/bin/node /home/you/.local/state/fleetrc/app/cli.mjs sync` on "*/30 * * * *" (the machine's time zone, now UTC)
+installed a systemd user timer
+  ~/.config/systemd/user/fleetrc-sync.service
+  ~/.config/systemd/user/fleetrc-sync.timer
+  ~/.local/state/fleetrc/logs/fleetrc-sync.log
+systemd linger is off, so the timer runs only while you are logged in; run `loginctl enable-linger you`
 ```
 
-```txt
-timer fleetrc-sync: `/usr/bin/node /home/me/.local/state/fleetrc/app/cli.mjs sync` on "*/30 * * * *" (the machine's time zone, now Europe/Madrid)
-would install a systemd user timer
-```
-
-## Schedule
-
-The manifest's `timer` field sets the schedule. Both keys are optional.
+Set `timer.cron` and `timer.timeZone` ([Manifest and config fields](/reference/schema)), then re-run `timer install`.
 
 ```json [.fleetrc/manifest.json]
 {
@@ -41,31 +34,35 @@ The manifest's `timer` field sets the schedule. Both keys are optional.
 }
 ```
 
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `cron` | `*/30 * * * *` | Five fields: minute, hour, day of month, month, day of week. |
-| `timeZone` | `local` | An IANA name such as `Europe/Madrid` or `UTC`, or `local` for the machine's zone. |
+launchd and Task Scheduler use the machine's zone, so another `timeZone` fails when `timer.cron` gives different times.
 
-fleetrc refuses a cron or zone it cannot read when it loads the manifest. After you change either, run `timer install` again. [`doctor`](../reference/doctor.md) warns until you do.
-
-## Where it runs
-
-| System | Scheduler |
+| System | Where the timer lives |
 | --- | --- |
-| Linux | A systemd user timer, `fleetrc-sync.timer`, in `~/.config/systemd/user` |
-| macOS | A launchd agent, `~/Library/LaunchAgents/fleetrc-sync.plist` |
-| Windows | A Task Scheduler task |
+| Linux | systemd user timer `fleetrc-sync.timer` (with `.service`) in `~/.config/systemd/user` |
+| macOS | launchd agent `~/Library/LaunchAgents/fleetrc-sync.plist` |
+| Windows | Task Scheduler task `fleetrc-sync` |
 
-launchd and Task Scheduler run in the machine's time zone, so a `timeZone` that gives other times there fails to install. Each run appends to `fleetrc-sync.log` in the state folder's `logs` directory.
+## Linger and cron
 
-## Linger on Linux
+On Linux, user timers stop at logout unless **linger** is enabled with `loginctl enable-linger "$USER"`.
 
-A systemd user timer stops when you log out unless lingering is on. On a server, turn it on once:
+Without a systemd user manager (containers or WSL1), `timer install` (including `--dry-run`) exits `1` and prints a `crontab` line.
+
+## Remove
 
 ```sh
-loginctl enable-linger "$USER"
+fleetrc timer remove
 ```
 
-`timer install` and `timer status` say when linger is off, and `doctor` reports it as `systemd linger`.
+```text [Output]
+removed fleetrc-sync
+  ~/.config/systemd/user/fleetrc-sync.timer
+  ~/.config/systemd/user/fleetrc-sync.service
+```
 
-A container or WSL1 has no systemd user manager and cannot have a timer. `timer install` exits `1` and prints a crontab line that runs `fleetrc sync` instead.
+Removing an absent timer prints `no timer installed` and exits `0` (on Linux even if foreign). On macOS, a foreign `fleetrc-sync` prints `nothing removed:` and exits `1`. See [`timer status`](/reference/cli#commands).
+
+## Next
+
+- [How a sync works](/guide/sync), session hooks and logs.
+- [Doctor checks](/reference/doctor), `timer` and `systemd linger`.
