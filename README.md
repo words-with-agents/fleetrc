@@ -12,7 +12,7 @@
 
 One config for your agent skills across Claude Code, Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot, synced by Claude Code or Codex session hooks or by a timer. It also syncs user-level instruction files, subagents, commands, MCP servers and agent hooks.
 
-[Installation](#install) · [Manifest](#the-manifest) · [Hooks and MCP](./docs/content/guide/hooks-and-mcp.md) · [Fleet](./docs/content/guide/fleet.md) · [CLI reference](./docs/content/reference/cli.md) · [Schema reference](./docs/content/reference/schema.md) · [npm](https://www.npmjs.com/package/fleetrc)
+[Installation](#install) · [Manifest](#the-manifest) · [CLI reference](./docs/content/reference/cli.md)
 
 ## Set up with your agent
 
