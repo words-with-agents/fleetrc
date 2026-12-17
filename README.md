@@ -35,7 +35,9 @@ npx fleetrc init my-team/agents --dry-run
 npx fleetrc init my-team/agents
 ```
 
-`init` reads `.fleetrc/manifest.json` from that repository, copies fleetrc into its state folder, moves the skills you already have into a source with `adopt` (leaving them where they are without one), and installs session-start hooks in Claude Code and Codex. In Codex, open `/hooks` once to approve the hook.
+`init` reads `.fleetrc/manifest.json` from that repository, copies fleetrc into its state folder, and installs session-start hooks in Claude Code and Codex. In Codex, open `/hooks` once to approve the hook.
+
+If a source provides a skill with the same name as a hand-made skill, `init` moves the hand-made folder to the state folder's `backup/` directory before linking the source's copy. Skills no source provides stay in place unless you mark a source with `"adopt": true` to take them.
 
 ## The manifest
 

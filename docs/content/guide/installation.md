@@ -80,7 +80,7 @@ Codex: added fleetrc's hook to ~/.codex/hooks.json, run when a session starts; C
 
 ### Check the sync
 
-Look at the linked folders and check `status`.
+Follow any `PATH` instructions printed by `init`, then open a new shell to check the linked folders and run `fleetrc status`.
 
 ```sh
 ls -A ~/.claude/skills ~/.agents/skills

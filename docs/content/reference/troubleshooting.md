@@ -31,6 +31,6 @@ Read the output in `fleetrc status` (last five lines) or `last-run.json`, fix th
 
 ## `error: acme-skills: fetch failed`
 
-The source could not be reached (offline, host failure, or missing credentials). The last good copy stays linked and `sync` exits `1`.
+`sync` keeps the last good copy linked and exits `1`.
 
-Check network, `NPM_TOKEN`, or git auth with `fleetrc doctor`, or run `fleetrc sync --offline`.
+Check your connection or run `fleetrc sync --offline`. `fleetrc doctor` checks git authentication. Check the npm registry URL and `NPM_TOKEN` manually.
