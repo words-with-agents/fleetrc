@@ -10,17 +10,7 @@ A **timer** is an OS job (`fleetrc-sync`) running `fleetrc sync` without an agen
 
 ## Install
 
-Preview or install it (or pass `--timer` to `init`).
-
-```sh
-fleetrc timer install --dry-run
-```
-
-<!-- prettier-ignore -->
-```text [Output]
-timer fleetrc-sync: `/usr/local/bin/node /home/you/.local/state/fleetrc/app/cli.mjs sync` on "*/30 * * * *" (the machine's time zone, now UTC)
-would install a systemd user timer
-```
+Install it (or pass `--timer` to `init`); `--dry-run` previews it.
 
 ```sh
 fleetrc timer install
@@ -44,7 +34,7 @@ Set `timer.cron` and `timer.timeZone` ([Manifest and config fields](/reference/s
 }
 ```
 
-launchd and Task Scheduler use the machine's zone, so another `timeZone` fails there.
+launchd and Task Scheduler use the machine's zone, so another `timeZone` fails when `timer.cron` gives different times.
 
 | System | Where the timer lives |
 | --- | --- |
@@ -54,11 +44,7 @@ launchd and Task Scheduler use the machine's zone, so another `timeZone` fails t
 
 ## Linger and cron
 
-On Linux, user timers stop at logout unless **linger** is enabled.
-
-```sh
-loginctl enable-linger "$USER"
-```
+On Linux, user timers stop at logout unless **linger** is enabled with `loginctl enable-linger "$USER"`.
 
 Without a systemd user manager (containers or WSL1), `timer install` (including `--dry-run`) exits `1` and prints a `crontab` line.
 
@@ -74,7 +60,7 @@ removed fleetrc-sync
   ~/.config/systemd/user/fleetrc-sync.service
 ```
 
-On Linux, removing a missing timer prints `no timer installed` (`0`). On macOS, a foreign `fleetrc-sync` prints `nothing removed:` (`1`). See [`timer status`](/reference/cli#commands).
+Removing an absent timer prints `no timer installed` and exits `0` (on Linux even if foreign). On macOS, a foreign `fleetrc-sync` prints `nothing removed:` and exits `1`. See [`timer status`](/reference/cli#commands).
 
 ## Next
 

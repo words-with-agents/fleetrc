@@ -40,14 +40,14 @@ ok   agents agree: 2 agent folders show the same skills
 | --- | --- | --- | --- |
 | `node` | Always | `FAIL` if the launcher's Node.js or installed copy is gone. | `npx fleetrc@latest self-install` |
 | `git` | Always | `FAIL` if `git` is not on `PATH`. | Install git. |
-| `sync trigger` | Always | `warn` if nothing starts syncs or Codex hook is unapproved; `FAIL` if launcher missing. | `hook install`, `timer install`, or `self-install`. |
+| `sync trigger` | Always | `warn` if nothing starts syncs or an unapproved Codex hook is the only trigger; `FAIL` if launcher missing. | `hook install`, `timer install`, or `self-install`. |
 | `session hooks` | With session hooks | `warn` if a hook has not run in a day, or last 20 runs have median > 1 s or slowest > 5 s. | Open a session, approve Codex in `/hooks`, or check load. |
 | `timer` | `config.json` has `timer: true` | `FAIL` if OS has none, wrong state folder, unreadable status, missing launcher/`node`, or failed last run. | `fleetrc timer install`, or read the log named. |
 | `systemd linger` | Linux with timer | `FAIL` when linger is off. | `loginctl enable-linger <user>` |
 | `launchd PATH` | macOS with timer | `FAIL` when launchd's `PATH` lacks `git`. | Add git's folder to launchd's `PATH`. |
 | `last sync` | Always | `warn` on warnings (first 5 distinct); `FAIL` on error; `skip` without a usable report. | Fix the warning, then `fleetrc sync`. |
 | `manifest` | Always | `FAIL` if missing or invalid; stops later checks. | `fleetrc init <manifest>`, or fix error. |
-| `timer time zone` | macOS/Windows with `timer.timeZone` | `warn` when `timer.timeZone` differs from machine's zone. | `fleetrc timer install`, or drop `timer.timeZone`. |
+| `timer time zone` | macOS/Windows with timer and `timer.timeZone` | `warn` when `timer.timeZone` differs from machine's zone. | `fleetrc timer install`, or drop `timer.timeZone`. |
 | `timer schedule` | With timer | `warn` when manifest `timer` differs from installed timer. | `fleetrc timer install` |
 | `bins` | Manifest has `bins` | `FAIL` when a command is missing from `PATH` or is a dangling link. | Run the entry's `fix` or install it. |
 | `git auth <id>` | Per git source | `FAIL` when `git ls-remote` cannot reach the repository. | Fix URL, credentials, or SSH key. |
@@ -70,4 +70,4 @@ Without `--mcp`, doctor probes no MCP server. Passing `--mcp` lists tools on syn
 | `legacy SSE (<agents>) not checked` | `skip` | Legacy SSE config, or Cursor/SSE-only endpoint that tried Streamable HTTP, returned `400`/`404`/`405`, and answered SSE handshake. |
 | Probe or compatibility error | `FAIL` | Connection failed or `is-mcp-ok` reported an error. |
 
-With `--json`, `warn` appears only when `true` alongside `ok: true`. Any `"ok": false` exits `1`.
+With `--json`, a warning sets `warn: true` alongside `ok: true` (`session hooks` and `Grok hooks` always carry the key and set `warn: false` when passing). Any `"ok": false` exits `1`.

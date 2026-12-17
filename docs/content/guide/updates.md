@@ -33,24 +33,13 @@ fleetrc: linked 2 skills into 2 folders
   review team: updates for changelog, code-review; see `fleetrc diff <skill>`, apply with `fleetrc update team`
 ```
 
-Run `fleetrc diff` to inspect waiting updates (`no updates are waiting for review` when empty), then run `fleetrc update team`.
+Run `fleetrc diff` with no name to print every held change (`no updates are waiting for review` when empty). Pass a name to limit it to one skill, then run `fleetrc update team`.
 
 ```sh
-fleetrc diff
+fleetrc diff code-review
 ```
 
 ```text [Output]
-diff --git upstream/changelog/SKILL.md upstream/changelog/SKILL.md
-new file mode 100644
-index 0000000..34fe30b
---- /dev/null
-+++ upstream/changelog/SKILL.md
-@@ -0,0 +1,5 @@
-+---
-+name: changelog
-+description: Write the changelog entry of a release
-+---
-+changelog body
 diff --git local/code-review/SKILL.md upstream/code-review/SKILL.md
 index 174cc24..da8e790 100644
 --- local/code-review/SKILL.md
@@ -77,7 +66,7 @@ fleetrc: linked 3 skills into 2 folders
 
 ## Local edits and merge
 
-Vendored skills link to `store/<id>/live` and compare against `base`. In `--copy` mode, edits in the agent folder count too.
+A **vendored** skill is one fleetrc fetched into `store/<id>/` (from an `npm` or `index` source, or a `git` source without `path`). The agent folder links to its `live` copy and `base` keeps the version that was installed, so an edit in `live` is a local edit. In `--copy` mode, edits in the agent folder count too.
 
 | Local copy | Upstream | What `sync` does |
 | --- | --- | --- |
@@ -86,7 +75,7 @@ Vendored skills link to `store/<id>/live` and compare against `base`. In `--copy
 | Edited | Unchanged | Keeps your edits and prints `edited <skill> (<source>)`. |
 | Edited | Changed | Keeps your edits, holds the update, and suggests `diff` or `merge`. |
 
-Run `fleetrc diff <skill>` (`no differences` when clean), preview with `merge --dry-run` (`0`), or merge.
+Run `fleetrc diff <skill>` (`no differences` when clean), preview with `merge --dry-run` (exits `0`), or merge.
 
 ```sh
 fleetrc diff code-review
@@ -112,7 +101,9 @@ Resolve the markers and run `merge` again. Until then the skill stays held, and 
 
 ## Fork a skill
 
-A **fork** copies a vendored skill into your adopt source (or first `git` source with `path`; [Write the manifest](/guide/manifest)). It records `forks.<skill>` and excludes the skill upstream.
+A **fork** copies a vendored skill into your adopt source (or first `git` source with `path`; [Write the manifest](/guide/manifest)). It records `forks.<skill>` and adds the skill to that source's `exclude`.
+
+This continues [Write the manifest](/guide/manifest#edit-with-add-adopt-and-remove) after `fleetrc adopt` and before `fleetrc remove nuxt`: `~/code/skills` is the working clone and `nuxt` is synced.
 
 ```sh
 fleetrc fork nuxt --dry-run

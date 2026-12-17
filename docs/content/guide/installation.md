@@ -7,7 +7,7 @@ icon: i-lucide-download
 
 Requires Node.js 22.12 or newer, plus `git` for git sources. Nothing has to be installed first because `npx fleetrc init` installs fleetrc itself.
 
-To let an agent set up every machine, paste this prompt (every page is also served as Markdown at `/raw/<page>.md` and indexed at `/llms.txt`).
+To let an agent set up every machine, paste this prompt.
 
 ```md
 Set up fleetrc on all my machines by following https://raw.githubusercontent.com/words-with-agents/fleetrc/main/docs/agent-setup.md. If you can't read it, stop and ask me.
@@ -76,13 +76,11 @@ Claude Code: added fleetrc's hook to ~/.claude/settings.json, run when a session
 Codex: added fleetrc's hook to ~/.codex/hooks.json, run when a session starts; Codex asks you to trust a new hook: open /hooks in Codex and approve it
 ```
 
-Running `init` writes **`config.json`**, this machine's settings file in `~/.config/fleetrc` (`%APPDATA%\fleetrc` on Windows). It copies fleetrc under `app/` in `~/.local/state/fleetrc` (`%LOCALAPPDATA%\fleetrc` on Windows) with a **`launcher`** under `bin/` that shells, hooks, and the timer run.
-
-On macOS and Linux, it links `~/.local/bin/fleetrc` when `~/.local/bin` is on `PATH` (here or in your login shell) and no `fleetrc` is already on `PATH`. It installs a **`session hook`** (`SessionStart`) in Claude Code and Codex where each folder exists. In Codex, open `/hooks` once and approve it.
+`init` writes **`config.json`** (this machine's settings, in `~/.config/fleetrc`), installs fleetrc with a **launcher** in `~/.local/state/fleetrc`, and adds a **session hook** to Claude Code and Codex. In Codex, open `/hooks` once and approve it.
 
 ### Check the sync
 
-Verify the linked folders, run `sync`, and check `status`.
+Look at the linked folders and check `status`.
 
 ```sh
 ls -A ~/.claude/skills ~/.agents/skills
@@ -96,14 +94,6 @@ code-review
 /home/you/.claude/skills:
 .fleetrc-manifest.json
 code-review
-```
-
-```sh
-fleetrc sync
-```
-
-```text [Output]
-fleetrc: linked 1 skills into 2 folders
 ```
 
 ```sh

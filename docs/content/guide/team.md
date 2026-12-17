@@ -44,41 +44,18 @@ Extending a team manifest that sets those fields triggers the warnings below.
 }
 ```
 
-```json [team-all/.fleetrc/manifest.json]
+```json [~/bad/team-all/.fleetrc/manifest.json]
 {
   "sources": [
-    {
-      "id": "a",
-      "git": "my-team/agents",
-      "mcp": "mcp.json",
-      "agentHooks": "hooks.json"
-    },
-    {
-      "id": "b",
-      "git": "my-team/agents",
-      "path": "~/clone",
-      "followLinks": true
-    },
-    {
-      "id": "c",
-      "local": "~/local-skills"
-    }
+    { "id": "a", "git": "my-team/agents", "mcp": "mcp.json", "agentHooks": "hooks.json" },
+    { "id": "b", "git": "my-team/agents", "path": "~/clone", "followLinks": true },
+    { "id": "c", "local": "~/local-skills" }
   ],
-  "hooks": [
-    {
-      "run": "echo hi"
-    }
-  ],
-  "report": {
-    "run": "cat >/dev/null"
-  },
-  "fleet": [
-    "web-1"
-  ],
+  "hooks": [{ "run": "echo hi" }],
+  "report": { "run": "cat >/dev/null" },
+  "fleet": ["web-1"],
   "hub": "https://hub.example.com",
-  "bins": [
-    "fj"
-  ]
+  "bins": ["fj"]
 }
 ```
 

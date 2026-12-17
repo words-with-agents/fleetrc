@@ -56,7 +56,7 @@ Codex: added fleetrc's hook to ~/.codex/hooks.json, run when a session starts; C
 
 Both keep other hooks. Each hook runs `fleetrc hook run <agent>` via the launcher, loading only hook code. It skips syncing only when `hook_event_name` in stdin JSON names another event. Empty stdin, non-JSON, or no event name still triggers it.
 
-When no sync was tried in 15 minutes (from the last attempt, not last success) and none is running, it spawns `fleetrc sync` in the background. That run uses the saved `PATH` and `SSH_AUTH_SOCK`, logging to `logs/fleetrc-sync.log`. It makes no network call, prints nothing, and exits `0`.
+When no sync was tried in 15 minutes (from the last attempt, not last success) and none is running, it spawns `fleetrc sync` in the background. That run uses the saved `PATH` and the session's `SSH_AUTH_SOCK`, and logs to `logs/fleetrc-sync.log`. The hook itself makes no network call, prints nothing, and always exits `0`.
 
 > [!NOTE]
 > Codex runs a hook only after `/hooks` approval. Because Codex hashes each hook, fleetrc updates its entry in place and leaves a no-op when a removed hook precedes others.
@@ -111,11 +111,11 @@ The **state folder** is `~/.local/state/fleetrc` (`%LOCALAPPDATA%\fleetrc` on Wi
 | `sync.lock` | Process running the current sync |
 | `backup/` | Skills moved aside during `init`, by timestamp |
 
-The **lock** (`sync.lock`) blocks concurrent syncs. A second `sync` exits `1`, or skips (`0`) under `FLEETRC_TIMER`. Edit commands (`add`, `remove`, `adopt`, `fork`, `merge`) wait up to 10 seconds (dry runs take no lock). Killed syncs' locks are moved aside.
+The **lock** (`sync.lock`) blocks concurrent syncs. A second `sync` exits `1`, or skips with exit `0` under `FLEETRC_TIMER`. Edit commands (`add`, `remove`, `adopt`, `fork`, `merge`) wait up to 10 seconds (dry runs take no lock). Killed syncs' locks are moved aside.
 
 ## Failures
 
-Failed fetches keep their last good copy with `kept the last good copy`, and failed `extends` keep previous skills. Failing manifest hooks also add an error. Any error exits `1`, and `status` shows `(with errors)` ([Exit codes](/reference/cli#exit-codes)).
+Failed fetches keep their last good copy with `kept the last good copy`. Failing manifest hooks also add an error. Any error exits `1`, and `status` shows `(with errors)` ([Exit codes](/reference/cli#exit-codes)).
 
 ## Related
 

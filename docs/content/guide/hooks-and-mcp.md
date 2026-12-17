@@ -41,7 +41,7 @@ Set `sources[].mcp` to a file in Claude Code's `mcpServers` format. Sync writes 
 }
 ```
 
-Claude Code and Codex write `docs` like this.
+fleetrc writes `docs` into Claude Code and Codex like this.
 
 ```json [~/.claude.json]
 {
@@ -61,9 +61,9 @@ url = "https://mcp.example.com/mcp"
 
 Servers are local (`command`, `args`, `env`, `cwd`) or remote (`url`, `headers`, `type` of `http` or `sse`). Set `"agents"` on a server to limit it ([Agents](/guide/agents)).
 
-Write secrets as `${VAR}` and set `VAR` where agents start. References translate per agent (`${env:VAR}` for Cursor, `{env:VAR}` for OpenCode). A literal in a header or an `env` key holding `TOKEN`, `KEY`, `SECRET`, `PASSWORD`, or `AUTH` fails that server while syncing others. Unsupported servers skip with a reason. Codex takes variables only as whole values, so `"Authorization": "Bearer ${SEARCH_TOKEN}"` works while `"--token=${TOKEN}"` fails.
+Write secrets as `${VAR}` and set `VAR` where agents start. References translate per agent (`${env:VAR}` for Cursor, `{env:VAR}` for OpenCode). A literal in a header or an `env` key holding `TOKEN`, `KEY`, `SECRET`, `PASSWORD`, or `AUTH` is refused with a warning: that server stays as last synced, and the others sync. Unsupported servers skip with a reason. Codex takes variables only as whole values, so `"Authorization": "Bearer ${SEARCH_TOKEN}"` works while `"--token=${TOKEN}"` fails.
 
-Hand-edited entries stay **held** until you delete them from the agent's config (`fleetrc diff mcp/claude-code/docs`). Unmanaged same-named servers stay **foreign**.
+An entry you edit by hand is **held**: sync leaves it as it is until you delete it from the agent's config, and `fleetrc diff mcp/claude-code/docs` shows the difference. A server of the same name that fleetrc did not write is **foreign**, and sync leaves it as it is.
 
 ## Agent hooks
 

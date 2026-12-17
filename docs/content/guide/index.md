@@ -20,7 +20,7 @@ npx fleetrc init me/agents --dry-run
 ## When to use something else
 
 - Skills for one project stay in that project's repository, because fleetrc writes only to folders in your home.
-- With one machine, there is nothing to keep the same.
+- With one agent on one machine and only local skills, keep them directly in that agent's folder.
 
 ## Next
 

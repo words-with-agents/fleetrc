@@ -25,7 +25,7 @@ Set `agents` (default `"all"`) to an array of ids to limit targets. Unknown ids 
 { "agents": ["claude-code", "codex"] }
 ```
 
-Run `fleetrc agents` (or `--json`) without a manifest to list ids, install status, and paths.
+Run `fleetrc agents` (or `--json`), with or without a manifest, to list ids, install status, and paths.
 
 ## Related
 

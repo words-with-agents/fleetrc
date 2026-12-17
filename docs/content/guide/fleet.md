@@ -13,7 +13,7 @@ The **controller** runs `fleetrc fleet` over `ssh` against **fleet** in your roo
 
 ```json [.fleetrc/manifest.json]
 {
-  "fleet": ["web-1", "web-2", "ssh://deploy@10.0.0.7:2222", "tag:servers"]
+  "fleet": ["web-1", "web-2"]
 }
 ```
 
@@ -69,12 +69,7 @@ Without `init` flags ([Commands](/reference/cli#flags)), a configured host only 
 fleetrc fleet status
 ```
 
-```text [Output]
-web-1: last run 0s ago, 5 skills
-web-2: last run 0s ago, 5 skills
-```
-
-Status reads each host's `last-run.json`, or cached `fleet.json` when unreachable. A host is **`behind`** if its last run is over two hours old, a source commit trails the freshest host, review updates wait, or an edited skill has a pending update (`pending: source/skill`). Forks and missing sources are skipped. Status exits `1` only when unread (`with errors` exits `0`).
+It prints one line for each host, as `fleet sync` does. Status reads each host's `last-run.json`, or cached `fleet.json` when unreachable. A host is **`behind`** if its last run is over two hours old, a source commit trails the freshest host, review updates wait, or an edited skill has a pending update (`pending: source/skill`). Forks and missing sources are skipped. Status exits `1` only when a host is unreachable or its report cannot be read; a host whose last run had errors (`with errors`) still exits `0`.
 
 ```sh
 fleetrc fleet upgrade
@@ -97,7 +92,7 @@ web-1: v24.21.0
 web-2: v24.21.0
 ```
 
-Stdout and stderr lines carry `<host>: `, and any failure exits `1`. Commands past `--timeout` ([Commands](/reference/cli#flags)) stop with `no answer within <n> s`.
+With no host named, `fleet run` also runs on this machine (`laptop` above). Stdout and stderr lines carry `<host>: `, and any failure exits `1`. Commands past `--timeout` ([Commands](/reference/cli#flags)) stop with `no answer within <n> s`.
 
 ## Host requirements
 
@@ -120,7 +115,7 @@ Name the manifest once in your **tailnet policy** under `nodeAttrs`.
 }
 ```
 
-On a fresh machine, bare `npx fleetrc init` reads that repository policy, and each sync asks again. Run `npx fleetrc init tailscale:` to switch a configured machine; bare `init` keeps its manifest unless `tailscale: true`.
+The manifest it names must be in a git repository. On a fresh machine, bare `npx fleetrc init` reads it from the tailnet policy, and each sync asks again. Run `npx fleetrc init tailscale:` to switch a configured machine; bare `init` keeps its manifest unless `tailscale: true`.
 
 > [!WARNING]
 > Follow only a tailnet policy whose editors you trust. The root manifest can run commands through `hooks`, `report`, `mcp`, and `agentHooks`.

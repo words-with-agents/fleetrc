@@ -13,9 +13,9 @@ Commit and push the clone, run `fleetrc sync`, then run `fleetrc remove nuxt`.
 
 ## `warning: ~/.claude/skills/notes stays: no source provides it and there is no adopt source`
 
-`fleetrc init` moves hand-made skills only into a source marked `"adopt": true`. Without one, existing skills stay untouched.
+`fleetrc init` moves hand-made skills that no source provides only into a source marked `"adopt": true`. Without one, those skills stay untouched.
 
-Add `"adopt": true` to a `local` source or a `git` source with `path`, then run `fleetrc adopt ~/.claude/skills/notes`.
+Run `fleetrc adopt ~/.claude/skills/notes` to move the folder into the source marked `"adopt": true`, or into the first `git` source with `path` when none is marked. A `local` source takes it only when marked; if the manifest has neither, add one first or `fleetrc adopt` fails. Add `"adopt": true` to a `local` source or a `git` source with `path` so `fleetrc init` moves such folders itself on the next machine or the next `init`.
 
 ## `shadowed: nuxt from nuxt (mine wins)`
 
@@ -27,7 +27,7 @@ Reorder `sources`, exclude the skill from the winner, or leave it if intended.
 
 A root manifest `hooks` command exited nonzero after matching files changed. Linked skills stay updated, while `sync` exits `1`.
 
-Read the last five output lines in `fleetrc status` or `last-run.json`, fix the command, and run `fleetrc sync`.
+Read the output in `fleetrc status` (last five lines) or `last-run.json`, fix the command, and run `fleetrc sync`.
 
 ## `error: acme-skills: fetch failed`
 

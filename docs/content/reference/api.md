@@ -99,36 +99,13 @@ import { validateManifest } from "fleetrc/manifest";
 
 const good = validateManifest({ agents: "all", sources: [{ id: "team", git: "my-team/agents" }] }, { base: "/home/you/mytool" });
 const bad = validateManifest({ sources: [{ id: "team" }] }, { base: "/home/you/mytool" });
-console.log(JSON.stringify({ good, bad }, null, 2));
+console.log(JSON.stringify({ good: good.ok, bad }, null, 2));
 ```
 
 <!-- prettier-ignore -->
 ```json [Output]
 {
-  "good": {
-    "ok": true,
-    "manifest": {
-      "file": "/home/you/mytool/manifest.json",
-      "extends": [],
-      "agents": "all",
-      "sources": [
-        {
-          "id": "team",
-          "update": "auto",
-          "origin": "/home/you/mytool/manifest.json",
-          "kind": "git",
-          "git": "my-team/agents"
-        }
-      ],
-      "forks": {},
-      "hooks": [],
-      "fleet": [],
-      "timer": {
-        "cron": "*/30 * * * *"
-      },
-      "bins": []
-    }
-  },
+  "good": true,
   "bad": {
     "ok": false,
     "error": "/home/you/mytool/manifest.json: sources[0] needs exactly one of git, index, npm or local"
@@ -142,7 +119,7 @@ console.log(JSON.stringify({ good, bad }, null, 2));
 function previewManifest(raw: unknown, options?: PreviewOptions): Promise<Report>
 ```
 
-Returns a fresh dry-run report and throws on invalid manifests. Extended manifests keep root-only rules. Check `report.errors` and `report.previewLimitations`.
+Returns the report of `fleetrc sync --dry-run` with empty state and throws on invalid manifests. It reads no `config.json` or `state.json`, but still compares with this machine's skills folders, so `removed` and `replaced` name what is linked there now. Extended manifests keep root-only rules. Check `report.errors` and `report.previewLimitations`.
 
 | Option (`PreviewOptions`) | Type | Default | Meaning |
 | --- | --- | --- | --- |
@@ -154,120 +131,17 @@ Returns a fresh dry-run report and throws on invalid manifests. Extended manifes
 import { previewManifest } from "fleetrc/manifest";
 
 const report = await previewManifest({ sources: [{ id: "nuxt", git: "onmax/nuxt-skills", include: ["nuxt"] }] }, { base: "/home/you/mytool", offline: false });
-console.log(JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ ok: report.ok, names: report.skills.names, errors: report.errors, previewLimitations: report.previewLimitations }, null, 2));
 ```
 
 ```json [Output]
 {
-  "version": 1,
-  "host": "laptop",
-  "program": {
-    "name": "fleetrc",
-    "version": "0.2.0"
-  },
-  "manifest": "/home/you/mytool/manifest.json",
-  "startedAt": "2026-12-17T13:59:57.134Z",
-  "finishedAt": "2026-12-17T13:59:57.304Z",
-  "dryRun": true,
-  "offline": false,
   "ok": true,
-  "previewLimitations": [],
-  "sources": [
-    {
-      "id": "nuxt",
-      "kind": "git",
-      "status": "installed",
-      "changed": [
-        "skills/nuxt/SKILL.md"
-      ],
-      "pending": [],
-      "edited": [],
-      "added": [
-        "nuxt"
-      ],
-      "updated": [],
-      "removed": [],
-      "warnings": [],
-      "to": "48e8f7a822e0b06de6b2e080f8ea76ea1c18e6c0"
-    }
+  "names": [
+    "nuxt"
   ],
-  "skills": {
-    "total": 1,
-    "names": [
-      "nuxt"
-    ],
-    "added": [],
-    "removed": [
-      "changelog",
-      "code-review",
-      "nuxt-ui",
-      "release-notes"
-    ],
-    "updated": []
-  },
-  "files": {
-    "total": 0,
-    "links": [],
-    "added": [],
-    "updated": [],
-    "removed": [],
-    "replaced": [],
-    "adopted": [],
-    "foreign": []
-  },
-  "entries": {
-    "total": 0,
-    "added": [],
-    "updated": [],
-    "removed": [],
-    "adopted": [],
-    "held": [],
-    "foreign": [],
-    "review": [],
-    "skipped": []
-  },
-  "shadowed": [],
-  "renamed": [],
-  "edited": [],
-  "held": [],
-  "pending": [],
-  "targets": [
-    {
-      "dir": "/home/you/.agents/skills",
-      "created": [],
-      "replaced": [
-        "nuxt"
-      ],
-      "removed": [
-        "code-review",
-        "release-notes",
-        "nuxt-ui",
-        "changelog"
-      ],
-      "foreign": [],
-      "warnings": [],
-      "errors": []
-    },
-    {
-      "dir": "/home/you/.claude/skills",
-      "created": [],
-      "replaced": [
-        "nuxt"
-      ],
-      "removed": [
-        "code-review",
-        "release-notes",
-        "nuxt-ui",
-        "changelog"
-      ],
-      "foreign": [],
-      "warnings": [],
-      "errors": []
-    }
-  ],
-  "hooks": [],
-  "warnings": [],
-  "errors": []
+  "errors": [],
+  "previewLimitations": []
 }
 ```
 

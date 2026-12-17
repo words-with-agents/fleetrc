@@ -10,7 +10,7 @@ icon: i-lucide-braces
 
 fleetrc validates a manifest on every read and before `add` or `remove` writes it. Unknown keys fail. Errors name the file and field on one line and exit `1`:
 
-```json [manifest.json]
+```json [~/bad/m-two.json]
 {
   "sources": [
     {
@@ -66,7 +66,7 @@ Each source sets one of `git`, `index`, `npm`, or `local`.
 | `local` | `string` | `local` | Local folder linked in place. Root only. |
 | `adopt` | `boolean` | `git` + `path`, `local` | Destination for hand-made skills (`only applies to git sources with a path, and local sources`). |
 
-An `index` source accepts only `id`, `include`, `exclude`, and `update` below:
+Every source also takes the fields below. An `index` source takes only `id`, `include`, `exclude`, and `update`.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |

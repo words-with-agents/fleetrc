@@ -44,7 +44,7 @@ Without `skills`, fleetrc discovers skills like the `skills` package. Missing `i
 
 A `git` source with `path` is a **`working clone`** you edit whose skills link in place. Sync clones it when missing, fast-forwards it, and holds it back on unpushed commits or conflicting edits. A commit `ref` pins it.
 
-Setting **`adopt`** (`"adopt": true`) on a working clone or `local` source marks where hand-made skills move. Without one, `init` leaves skills in place with a warning, while `adopt` and `fork` use the first `git` source with `path`.
+Setting **`adopt`** (`"adopt": true`) on a working clone or `local` source marks where hand-made skills move. Without one, `init` leaves hand-made skills that no source provides in place with a warning. Otherwise, `fleetrc adopt` and `fleetrc fork` use the first `git` source with `path`; a `local` source takes skills only when marked.
 
 Start with `me/skills` in `~/code/skills` (`standup`), `~/.claude/skills/notes`, and `~/drafts/retro`.
 
@@ -88,7 +88,7 @@ standup
 
 ## Edit with add, adopt, and remove
 
-Both `add` and `remove` validate edits and keep formatting. Local manifests sync immediately. Repository manifests edit your working clone, or print the manual edit without one so fetches do not overwrite it.
+Both `add` and `remove` validate edits and keep formatting. Local manifests sync immediately. For a manifest in a repository, they edit the file in your working clone. Without a working clone they change nothing, print the edit to make by hand, and exit `1`, because the manifest on this machine is only a copy of the repository.
 
 ```sh
 fleetrc add onmax/nuxt-skills --id nuxt --include nuxt
@@ -167,7 +167,7 @@ Sources can set `instructions`, `subagents`, and `commands` as a glob or agent-i
 
 ## Check commands in bins
 
-**`bins`** lists commands your instructions tell agents to run, as a name or `{ "name", "fix" }`. Every sync, timer run, and dry run warns (`0`) when one is missing from `PATH` or dangling. Running `fleetrc doctor` fails its `bins` check (`1`).
+**`bins`** lists commands your instructions tell agents to run, as a name or `{ "name", "fix" }`. Every sync, timer run, and dry run warns and exits `0` when one is missing from `PATH` or is a dangling link. Running `fleetrc doctor` fails its `bins` check and exits `1`.
 
 ```json [.fleetrc/manifest.json]
 {
@@ -177,6 +177,8 @@ Sources can set `instructions`, `subagents`, and `commands` as a glob or agent-i
   "bins": ["git", { "name": "fj", "fix": "run `npm i -g fleetjobs`" }]
 }
 ```
+
+After `init my-team/with-bins`, a dry run warns when `fj` is not on `PATH`.
 
 ```sh
 fleetrc sync --dry-run
