@@ -101,7 +101,7 @@ Resolve the markers and run `merge` again. Until then the skill stays held, and 
 
 ## Fork a skill
 
-A **fork** copies a vendored `git` skill into your adopt source (or first `git` source with `path`; [Write the manifest](/guide/manifest)). It records `forks.<skill>` and adds the skill to its source's `exclude`.
+A **fork** copies a vendored `git` skill into your adopt source (or first `git` source with `path`; [Write the manifest](/guide/manifest)). It records `forks.<skill>`. Only sources in the root manifest get an `exclude` entry.
 
 This continues [Write the manifest](/guide/manifest#edit-with-add-adopt-and-remove) after `fleetrc adopt` and before `fleetrc remove nuxt`: `~/code/skills` is the working clone and `nuxt` is synced.
 
