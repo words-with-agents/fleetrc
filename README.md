@@ -35,7 +35,7 @@ npx fleetrc init my-team/agents --dry-run
 npx fleetrc init my-team/agents
 ```
 
-`init` reads `.fleetrc/manifest.json` from that repository, copies fleetrc into its state folder, migrates the skills you already have, and installs session-start hooks in Claude Code and Codex. In Codex, open `/hooks` once to approve the hook.
+`init` reads `.fleetrc/manifest.json` from that repository, copies fleetrc into its state folder, moves the skills you already have into a source with `adopt` (leaving them where they are without one), and installs session-start hooks in Claude Code and Codex. In Codex, open `/hooks` once to approve the hook.
 
 ## The manifest
 
@@ -54,9 +54,9 @@ Your config is `.fleetrc/manifest.json` in a git repository, usually the one tha
 }
 ```
 
-- **One copy per skill.** fleetrc fetches `git`, `npm`, `index` and `local` sources and links each skill into every installed agent's folder. The first source with a skill name wins.
+- **One copy per skill.** fleetrc fetches `git`, `npm` and `index` sources, links `local` sources and git sources with a `path` where they are, and links each skill into the skills folders your installed agents read, which several agents can share. The first source with a skill name wins.
 - **Safe edits.** A skill you edit locally holds upstream changes until you run `diff` and `merge`. `"update": "review"` holds later changes until `fleetrc update`. The first successful fetch can link skills immediately, so inspect third-party sources before adding them.
-- **Team configs.** `extends` inherits a team's sources but never its commands, machines or local folders.
+- **Team configs.** `extends` inherits a team's remote sources, never its `hooks`, `report`, `fleet`, `hub`, `bins`, local or `path` sources, or a source's `mcp`, `agentHooks`, and `followLinks`.
 - **Every machine.** `fleetrc fleet init <host>` sets up an SSH host or Tailscale peer, and `fleetrc fleet sync` syncs them all. Use the timer for automatic sync on machines without an active fleetrc session hook in Claude Code or Codex.
 
 Run `fleetrc doctor --mcp` to check the tools of synced Streamable HTTP MCP servers. See [Doctor](./docs/content/reference/doctor.md) for what it checks and skips.

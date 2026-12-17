@@ -1,124 +1,109 @@
 ---
-title: Manifest schema
-description: Every field of .fleetrc/manifest.json, with its type and default, and the validation errors fleetrc prints when a manifest is wrong.
+title: Manifest and config fields
+navigation.title: Manifest and config
+description: Reference for every field, type, default, and limit in .fleetrc/manifest.json and ~/.config/fleetrc/config.json, plus validation errors.
 navigation.order: 2
 icon: i-lucide-braces
 ---
 
-[`schema.json`](https://github.com/words-with-agents/fleetrc/blob/main/schema.json) documents the manifest for editors, and the parser enforces it. A test checks that both accept the same fields. For how the fields work together, read [The manifest](../guide/manifest.md).
+[`schema.json`](https://github.com/words-with-agents/fleetrc/blob/main/schema.json) documents `.fleetrc/manifest.json` and the parser enforces it ([Write the manifest](/guide/manifest)).
 
-For completion and checks in your editor, put this at the top of the manifest:
+fleetrc validates a manifest on every read and before `add` or `remove` writes it. Unknown keys fail. Errors name the file and field on one line and exit `1`:
 
-```json [.fleetrc/manifest.json]
+```json [manifest.json]
 {
-  "$schema": "https://unpkg.com/fleetrc/schema.json"
+  "sources": [
+    {
+      "git": "me/skills",
+      "local": "~/skills"
+    }
+  ]
 }
+```
+
+<!-- prettier-ignore -->
+```text [Output]
+fleetrc: /home/you/bad/m-two.json: sources[0] needs exactly one of git, index, npm or local
 ```
 
 ## Top-level fields
 
-Any other key is an error.
-
-| Field | Type | Default | What it does |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `$schema` | string | none | The schema URL, for editors. |
-| `extends` | array of string or object | `[]` | Team manifests whose sources you take in. |
-| `agents` | `"all"` or array of ids | `"all"` | The agents that get skills. `"all"` means every agent installed here. |
-| `sources` | array of source | `[]` | Where skills come from. The first source with a skill name wins. |
-| `forks` | object | `{}` | Skills copied from upstream, by skill name. |
-| `hooks` | array | `[]` | Commands run after a sync that changed matching files. |
-| `fleet` | array of strings | `[]` | SSH hosts, and `tag:<name>` entries for Tailscale tags. |
-| `hub` | string | none | URL each sync POSTs its report to. |
-| `report` | object | none | `{ "run": "<command>" }`: gets the report JSON on stdin after each sync. |
-| `timer` | object | see below | The schedule for `fleetrc timer install`. |
-| `bins` | array of string or object | `[]` | Commands the synced instructions tell agents to run. Each sync and `fleetrc doctor` name each one without a runnable match on `PATH`. |
+| `$schema` | `string` | none | `"https://unpkg.com/fleetrc/schema.json"` for editor checks. |
+| `extends` | `array` | `[]` | Team manifests (strings or objects) to inherit ([Extend a team manifest](/guide/team)). |
+| `agents` | `"all"` \| `string[]` | `"all"` | Installed agents or explicit ids ([Agents](/guide/agents)). |
+| `sources` | `Source[]` | `[]` | Sources in precedence order; first source wins. |
+| `forks` | `Record<string, Fork>` | `{}` | Forked skills by name ([Review updates](/guide/updates)). |
+| `hooks` | `Hook[]` | `[]` | Post-sync commands on matching changes. Root only. |
+| `fleet` | `string[]` | `[]` | SSH hosts and `tag:<name>` Tailscale tags. Root only. |
+| `hub` | `string` | none | URL receiving sync report POSTs (failure warns and rewrites `last-run.json` without failing sync). Root only. |
+| `report` | `{ run: string }` | none | Command getting report JSON on stdin (2-minute limit; failure warns and rewrites `last-run.json`). Root only. |
+| `timer` | `Timer` | see below | Schedule for `fleetrc timer install`. |
+| `bins` | `(string \| Bin)[]` | `[]` | Commands (no space or slash) checked on `PATH`. Root only. |
 
-Only the root manifest can set `hooks`, `fleet`, `hub`, `report` and `bins`.
+## `extends` object
 
-An `extends` entry is a manifest location, or an object with `manifest` (required: a path or `<repo>//<file>`), `exclude` (skill names left out) and `excludeSources` (source ids left out).
-
-## Sources
-
-A source names its location with exactly one of `git`, `index`, `npm` or `local`:
-
-| Field | Type | Kind | What it does |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `git` | string | git | `owner/repo`, `github:owner/repo`, or a git URL. |
-| `ref` | string | git | Branch, tag or commit. |
-| `path` | string | git | A working clone on this machine, such as `~/code/skills`. |
-| `followLinks` | boolean | git | Follow links that lead out of the working clone. Needs `path`. Root manifest only. |
-| `npm` | string | npm | `name`, `name@version` or `name@tag`. |
-| `registry` | URL | npm | The registry to fetch from. |
-| `index` | URL | index | A site that serves `/.well-known/agent-skills/index.json` or `/.well-known/skills/index.json`. |
-| `local` | string | local | A folder on this machine, linked in place. |
-| `adopt` | boolean | git, local | Hand-made skills move into this source. A git source needs `path`. |
+| `manifest` | `string` | required | Manifest location (`<repo>//<file>`, repo, or path). |
+| `exclude` | `string[]` | none | Skill names dropped from that manifest and what it extends. |
+| `excludeSources` | `string[]` | none | Source ids dropped from that manifest. |
 
-An index takes only `id`, `include`, `exclude` and `update` from this table.
+## Source fields
 
-| Field | Type | Default | What it does |
+Each source sets one of `git`, `index`, `npm`, or `local`.
+
+| Field | Type | Applies to | Description |
 | --- | --- | --- | --- |
-| `id` | string | from the location | Names the source in reports and its state folder. |
-| `skills` | string | discovery | Glob of skill folders inside the source, such as `skills/*`. |
-| `include` | array of strings | all | Only these skill names. |
-| `exclude` | array of strings | none | Never these skill names. |
-| `update` | `"auto"` or `"review"` | `"auto"` | `review` holds updates until `fleetrc update <source>`. |
-| `instructions` | string or object | none | The user-level instruction file. The glob must match one file. |
-| `subagents` | string or object | none | Subagent files for each agent's subagents folder. |
-| `commands` | string or object | none | Command files for each agent's commands folder. |
-| `mcp` | string | none | A file holding `{"mcpServers": {...}}`. Root manifest only. |
-| `agentHooks` | string or object | none | Hook definitions in each agent's format. Root manifest only. |
+| `git` | `string` | `git` | `owner/repo`, `github:owner/repo`, or git URL (not starting with `-`). |
+| `ref` | `string` | `git` | Branch, tag, or commit (not starting with `-`). |
+| `path` | `string` | `git` | Working clone path on this machine, linked in place. Root only. |
+| `followLinks` | `boolean` | `git` + `path` | Follow symlinks outside the clone (else skipped with a warning). Root only. |
+| `npm` | `string` | `npm` | `name`, `name@version`, or `name@tag`. |
+| `registry` | `URL` | `npm` | Registry URL for this package. |
+| `index` | `URL` | `index` | Site serving `/.well-known/agent-skills/index.json` (v0.2.0) or `/.well-known/skills/index.json` (v0.1). |
+| `local` | `string` | `local` | Local folder linked in place. Root only. |
+| `adopt` | `boolean` | `git` + `path`, `local` | Destination for hand-made skills (`only applies to git sources with a path, and local sources`). |
 
-An `id` uses letters, digits, `.`, `_` and `-`, starts with a letter or digit, and can't be a Windows device name such as `con`. Two ids that differ only in case count as one.
+An `index` source accepts only `id`, `include`, `exclude`, and `update` below:
 
-An object for `instructions`, `subagents` or `commands` maps agent ids to globs; [The manifest](../guide/manifest.md#instructions-subagents-and-commands) lists the ids. [Hooks and MCP](../guide/hooks-and-mcp.md) covers `mcp` and `agentHooks`.
-
-## Forks, hooks, timer and bins
-
-Each `forks` entry, by skill name:
-
-| Field | Type | Default | What it does |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `from` | string | required | The repository the skill came from. |
-| `path` | string | required | The skill folder in that repository. |
-| `upstream` | `"git"` or `"index"` | none | `git` lets a full online sync check a repository whose origin is ambiguous. |
-| `base` | string | none | The upstream commit you last merged. |
+| `id` | `string` | repo/folder name, npm name without `@` (`/` as `-`), or index host label (fallback `source`/`index`) | `[A-Za-z0-9][A-Za-z0-9._-]*` (max 255), no Windows device names (`con`), unique ignoring case/trailing dots. |
+| `skills` | `string` | discovery | Relative glob of skill folders (no leading `/` or `..`). |
+| `include` | `string[]` | all | Keep only these skill names (missing names warn). |
+| `exclude` | `string[]` | none | Omit these skill names. |
+| `update` | `"auto"` \| `"review"` | `"auto"` | `"review"` holds later updates until `fleetrc update <source>`. |
+| `instructions` | `string` \| `object` | none | Glob matching one file, or per-agent glob map. |
+| `subagents` | `string` \| `object` | none | Glob (Claude Code) or per-agent glob map. |
+| `commands` | `string` \| `object` | none | Glob (Claude Code) or per-agent glob map. |
+| `mcp` | `string` | none | File holding `{"mcpServers": {...}}`. Root only. |
+| `agentHooks` | `string` \| `object` | none | Hook file (Claude Code) or map (`claude-code`, `codex`, `grok`, `gemini-cli`, `cursor`). Root only. |
 
-Each `hooks` entry:
+## `forks`, `hooks`, `timer`, and `bins`
 
-| Field | Type | Default | What it does |
+| Block | Field | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `forks.<skill>` | `from` | `string` | required | Upstream repository the skill came from. |
+| `forks.<skill>` | `path` | `string` | required | Skill folder inside that repository. |
+| `forks.<skill>` | `upstream` | `"git"` \| `"index"` | none | `"git"` checks a standalone repo with ambiguous origin. |
+| `forks.<skill>` | `base` | `string` | none | Last merged upstream commit, written by `fork` and `merge`. |
+| `hooks[]` | `run` | `string` | required | Shell command (5-minute limit). Gets report JSON, `FLEETRC_HOOK`, `FLEETRC_CHANGED`. |
+| `hooks[]` | `name` | `string` | `run` | Name in report and `FLEETRC_HOOK`. |
+| `hooks[]` | `on` | `string[]` | `["*:**"]` | `<source id>:<glob>` patterns from source root. |
+| `timer` | `cron` | `string` | `"*/30 * * * *"` | Five-field cron (minute, hour, day, month, weekday). |
+| `timer` | `timeZone` | `string` | `"local"` | IANA zone (`"Europe/Madrid"`, `"UTC"`) or `"local"`. |
+| `bins[]` | `name` | `string` | required | Command name (no space or slash). |
+| `bins[]` | `fix` | `string` | none | Install instructions shown when missing. |
+
+## `config.json`
+
+`init` writes this machine's settings to `~/.config/fleetrc/config.json` (`$XDG_CONFIG_HOME/fleetrc`, or `%APPDATA%\fleetrc` on Windows).
+
+| Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `run` | string | required | Shell command. It gets the report on stdin, plus `FLEETRC_HOOK` and `FLEETRC_CHANGED`. |
-| `name` | string | the `run` value | Names the hook in the report. |
-| `on` | array of strings | `["*:**"]` | `<source id>:<glob>` patterns, such as `personal:pstack/**`. |
-
-The `timer` object:
-
-| Field | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `cron` | string | `"*/30 * * * *"` | Five fields: minute, hour, day of month, month, day of week. |
-| `timeZone` | string | `"local"` | An IANA zone such as `"Europe/Madrid"`, or `"local"`. |
-
-Each `bins` entry is a command name with no space or slash, or an object:
-
-| Field | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `name` | string | required | The command, as an agent types it. |
-| `fix` | string | none | What installs it, shown when it is missing. |
-
-## Validation errors
-
-fleetrc validates the manifest whenever it reads it, and `add` and `remove` validate a change before they write it. An error is one line that names the file and the field, and the command exits `1`. A bad agent id, tag, cron or time zone gets its own message that says what to write.
-
-```txt
-fleetrc: /home/me/skills/.fleetrc/manifest.json: sources[0] needs exactly one of git, index, npm or local
-```
-
-| Message after the file name | Fix |
-| --- | --- |
-| `<key> is not a manifest field` | Check the spelling of the top-level key. |
-| `sources[0] needs exactly one of git, index, npm or local` | Keep one location field. |
-| `sources[0].ref only applies to git sources` | Remove the field, or use the kind that takes it. |
-| `sources[0].adopt only applies to git sources with a path, and local` | Add `path`, or remove `adopt`. `followLinks` needs `path` too. |
-| `sources declare "x" twice; give one an id` | Set `id` on one of the two. |
-| `sources[0].skills "../x" must not leave the source` | Use a relative glob with no `..`. |
-| `hooks[0].run is required` | Add the command. `forks.<name>.from` and `extends[0].manifest` say the same. |
+| `manifest` | `string` | required | `<repo>//<file>`, branch URL, or absolute path. |
+| `copy` | `boolean` | `false` | Copy skills instead of linking (`--copy` / `--no-copy`). |
+| `timer` | `boolean` | `false` | `true` after `timer install`; `false` after `timer remove`. |
+| `tailscale` | `boolean` | `false` | `true` when manifest came from tailnet policy; re-queried each sync. |

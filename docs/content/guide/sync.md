@@ -1,128 +1,124 @@
 ---
-title: Syncing
-description: What a fleetrc sync does, from fetching your sources and linking skills into agent folders to holding your edits and writing a report.
-navigation.order: 4
+title: How a sync works
+description: Understand the steps of a sync, how session hooks trigger background runs, how links and copy mode work, and what the state folder and lock hold.
+navigation.order: 9
+navigation.group: Concepts
 icon: i-lucide-refresh-cw
 ---
 
-A sync makes this machine match the manifest. `fleetrc sync` is the default command, so `fleetrc` alone does the same.
+Running `fleetrc` alone runs `sync`, matching this machine to the manifest.
+
+## Steps of a sync
+
+1. Take the sync lock.
+2. Load the manifest from `config.json` (asking the tailnet policy if `tailscale: true`).
+3. Fetch `git`, `npm`, and `index` sources; link `local` and `git` `path` sources in place.
+4. Resolve duplicate skill names so the first source wins (`shadowed` for later copies).
+5. Link skills, files, MCP servers, and agent hooks; unlink dropped items.
+6. Save state, run manifest `hooks`, and write the report.
 
 ```sh
 fleetrc sync
 ```
 
-```txt
-fleetrc: linked 12 skills into 2 folders
-  + added: nuxt, nuxt-ui
+<!-- prettier-ignore -->
+```text [Output]
+fleetrc: linked 5 skills into 2 folders and 4 files, with 2 MCP server and hook entries
+  + added: changelog
+  ~ updated: code-review
+  team: 7dfa28c -> 4892720
+  ~/.agents/skills: 1 new
+  ~/.claude/skills: 1 new
 ```
 
-## What happens
+## Session hooks
 
-A sync runs these steps in order:
+Running `init` installs `SessionStart` hooks in `~/.claude/settings.json` (or `CLAUDE_CONFIG_DIR`) and `~/.codex/hooks.json` (or `CODEX_HOME`) where each folder exists. Nothing in the manifest controls them. Manage them with `hook remove` and `hook install` (naming an agent creates its folder).
 
-1. Takes the sync lock.
-2. Loads the manifest named in `config.json`. On a machine that took its manifest from the tailnet policy, it asks the policy first.
-3. Fetches each source. Git, npm and index sources go into the state folder. A `local` source, and a git source with a `path`, are linked where they are.
-4. Picks one skill for each name. The first source in the manifest wins, and the report lists the others as `shadowed`.
-5. Links each skill into every agent's folder, and unlinks skills the manifest dropped.
-6. Saves state, runs the manifest's `hooks`, and writes the report.
+```sh
+fleetrc hook remove
+```
 
-`--offline` skips the fetch and links what is on disk. `--dry-run` prints what would change and writes nothing. `sync <source>` fetches one source and links the rest from disk.
+```text [Output]
+Claude Code: removed fleetrc's hook from ~/.claude/settings.json
+Codex: removed fleetrc's hook from ~/.codex/hooks.json
+```
+
+```sh
+fleetrc hook install
+```
+
+<!-- prettier-ignore -->
+```text [Output]
+Claude Code: added fleetrc's hook to ~/.claude/settings.json, run when a session starts
+Codex: added fleetrc's hook to ~/.codex/hooks.json, run when a session starts; Codex asks you to trust a new hook: open /hooks in Codex and approve it
+```
+
+Both keep other hooks. Each hook runs `fleetrc hook run <agent>` via the launcher, loading only hook code. It skips syncing only when `hook_event_name` in stdin JSON names another event. Empty stdin, non-JSON, or no event name still triggers it.
+
+When no sync was tried in 15 minutes (from the last attempt, not last success) and none is running, it spawns `fleetrc sync` in the background. That run uses the saved `PATH` and `SSH_AUTH_SOCK`, logging to `logs/fleetrc-sync.log`. It makes no network call, prints nothing, and exits `0`.
+
+> [!NOTE]
+> Codex runs a hook only after `/hooks` approval. Because Codex hashes each hook, fleetrc updates its entry in place and leaves a no-op when a removed hook precedes others.
+
+Without a session hook, use the [timer](/guide/timer).
 
 ## Link or copy
 
-By default each agent folder holds a link to the skill. Edit the skill anywhere and every agent sees it. On Windows the link is a junction.
+Agent folders hold a **link** (symlink, or Windows junction with copy fallback) so edits appear everywhere. **Copy mode** (`--copy`) copies folders instead. It saves to `config.json` until `--no-copy`, except on dry runs.
 
 ```sh
 fleetrc sync --copy
 ```
 
-`--copy` puts a copy of each skill folder in the agent folder instead, for a tool that does not follow links. `config.json` remembers the choice, so later syncs copy too, until you run `fleetrc sync --no-copy`. A dry run does not save it. If a Windows junction fails, fleetrc copies that folder.
+<!-- prettier-ignore -->
+```text [Output]
+fleetrc: linked 5 skills into 2 folders and 4 files, with 2 MCP server and hook entries
+  ~/.agents/skills: 5 relinked
+  ~/.claude/skills: 5 relinked
+```
 
-Each agent folder keeps a `.fleetrc-manifest.json` that lists what fleetrc linked there. The record tells fleetrc which entries are its own.
+```sh
+ls -lA ~/.claude/skills; cat ~/.config/fleetrc/config.json
+```
 
-## State and lock
+```text [Output]
+total 24
+-rw-rw-r-- 1 you you 1339 Dec 17 13:58 .fleetrc-manifest.json
+drwxrwxr-x 2 you you 4096 Dec 17 13:58 changelog
+drwxrwxr-x 2 you you 4096 Dec 17 13:58 code-review
+drwxrwxr-x 2 you you 4096 Dec 17 13:58 nuxt
+drwxrwxr-x 2 you you 4096 Dec 17 13:58 nuxt-ui
+drwxrwxr-x 2 you you 4096 Dec 17 13:58 release-notes
+{
+  "manifest": "my-team/agents//.fleetrc/manifest.json",
+  "copy": true
+}
+```
 
-The state folder is `~/.local/state/fleetrc`, or `$XDG_STATE_HOME/fleetrc`, or `%LOCALAPPDATA%\fleetrc` on Windows. `config.json` is in `~/.config/fleetrc`. [Environment variables](../reference/cli.md#environment-variables) lists what moves them.
+Each skills folder holds `.fleetrc-manifest.json` for fleetrc's entries.
+
+## State folder and lock
+
+The **state folder** is `~/.local/state/fleetrc` (`%LOCALAPPDATA%\fleetrc` on Windows; [Environment variables](/reference/cli#environment-variables)).
 
 | Path | Holds |
 | --- | --- |
-| `state.json` | What the last sync linked, and each skill's install record |
-| `store/<id>/` | One folder per fetched source, with `live`, `base` and `upstream` copies of its skills |
-| `last-run.json` | The report of the last sync |
-| `sync.lock` | The process that is syncing now |
-| `backup/` | Skills a sync moved aside with your edits in them |
+| `state.json` | Linked skills, files, and entries from the last sync |
+| `store/<id>/` | Fetched sources (`live`, `base`, and `upstream` copies) |
+| `last-run.json` | Report of the last non-dry-run sync |
+| `logs/fleetrc-sync.log` | Output of hook and timer syncs |
+| `sync.lock` | Process running the current sync |
+| `backup/` | Skills moved aside during `init`, by timestamp |
 
-Two syncs never run at once. A second one stops with `another fleetrc sync is running`. `merge`, `fork`, `adopt` and `remove` change the same files, so they wait up to 10 seconds for a running sync, then ask you to try again. A lock left by a killed sync is moved aside.
+The **lock** (`sync.lock`) blocks concurrent syncs. A second `sync` exits `1`, or skips (`0`) under `FLEETRC_TIMER`. Edit commands (`add`, `remove`, `adopt`, `fork`, `merge`) wait up to 10 seconds (dry runs take no lock). Killed syncs' locks are moved aside.
 
-## Local edits
+## Failures
 
-You can edit a vendored skill in place: the agent folder leads into `store/<id>/live`. fleetrc keeps `base`, the version you installed, and compares against it.
+Failed fetches keep their last good copy with `kept the last good copy`, and failed `extends` keep previous skills. Failing manifest hooks also add an error. Any error exits `1`, and `status` shows `(with errors)` ([Exit codes](/reference/cli#exit-codes)).
 
-An edited skill is held. When upstream changes, the new version waits and the report says so:
+## Related
 
-```txt
-  edited tool (vendor): SKILL.md; upstream changed too, see `fleetrc diff tool` or `fleetrc merge tool`
-```
-
-`fleetrc diff tool` shows your edits and the pending update. `fleetrc merge tool` does a three-way merge. When both sides changed the same lines, it writes conflict markers into the skill and exits `1`:
-
-```txt [skills/tool/SKILL.md]
-<<<<<<< local
-TWO (mine)
-=======
-TWO (theirs)
->>>>>>> upstream
-```
-
-Resolve the markers by hand and run `merge` again. Until then the skill stays held, and `status` and `doctor` name it. In `--copy` mode, an edit made in the agent folder counts the same way.
-
-## Review updates
-
-Set `"update": "review"` to hold later changes for review. The first successful fetch can link skills immediately, so inspect third-party sources before adding them. Later syncs fetch the source and report held changes without applying them:
-
-```txt
-  review ag-grid: updates for ag-grid; see `fleetrc diff <skill>`, apply with `fleetrc update ag-grid`
-```
-
-`fleetrc diff` shows every waiting update. `fleetrc update ag-grid` applies them, and `fleetrc add --review` sets the key when you add a source.
-
-## Forks
-
-`fleetrc fork <skill>` copies a vendored skill into your own repository and records the upstream commit. After that, a sync reports a pending `fork` update when upstream changes the skill. `diff` and `merge` work as they do for an edited skill.
-
-## Check the state
-
-```sh
-fleetrc status
-```
-
-```txt
-manifest: me/skills//.fleetrc/manifest.json
-last run: 2026-12-04T09:12:41.208Z
-fleetrc: linked 12 skills into 2 folders
-  edited tool (vendor): SKILL.md
-  review ag-grid: updates for ag-grid; see `fleetrc diff <skill>`, apply with `fleetrc update ag-grid`
-syncs start from: the session hooks of Claude Code
-```
-
-`status` reads the last report and the machine. It also lists forks that upstream changed, merge conflicts, the timer, and Codex sessions that started before the last skill change. `fleetrc list` prints each skill with its source and path. Neither needs the network.
-
-## Report
-
-Every sync except a dry run writes `last-run.json` and prints the same report as text. `--json` prints it as JSON instead. After the file is written, two optional steps run:
-
-| Manifest key | What happens |
-| --- | --- |
-| `report.run` | A shell command that gets the report JSON on stdin. It stops after 2 minutes. |
-| `hub` | fleetrc POSTs the report to this URL. |
-
-If either fails, the sync still succeeds. The report gains a warning, such as `report.run exited with 1`, and `last-run.json` is written again with it.
-
-The report gives the fleetrc version as `.program.version`.
-
-## When a sync fails
-
-A source that fails to fetch keeps its last good copy. The report warns `kept the last good copy` and records the failure in `errors`. A manifest in `extends` that does not load keeps the skills it gave last time.
-
-A failing manifest `hooks` command adds an error as well. Any error makes the sync exit `1`, and `status` shows `(with errors)` after the last run time. A usage mistake exits `2`. See [Command line](../reference/cli.md#exit-codes).
+- [Review updates](/guide/updates), `live` and `base`.
+- [Sync on a timer](/guide/timer), scheduled syncs.
+- [Manifest and config fields](/reference/schema), `report`, `hub`, and `config.json`.

@@ -1,79 +1,73 @@
 ---
-title: Doctor
-description: Run fleetrc doctor to check Node.js, git access, the sync trigger, the last sync, the manifest and the agent folders, and learn how to fix each failure.
+title: Doctor checks
+description: Every check fleetrc doctor runs on this machine, what ok, warn, FAIL, and skip mean, and what doctor --mcp tests and skips.
 navigation.order: 3
 icon: i-lucide-stethoscope
 ---
 
-`fleetrc doctor` runs a fixed list of checks on this machine and prints one line for each. It exits `0` when no check fails and `1` when one does.
+`fleetrc doctor` checks this machine (`--manifest <m>` checks another manifest offline from its fetched copy). It exits `0` unless any check prints `FAIL` (`1`).
+
+| Status | Meaning | Exit |
+| --- | --- | --- |
+| `ok` | Check passed. | `0` |
+| `warn` | Worth fixing; nothing is broken. | `0` |
+| `FAIL` | Stops syncs or hides skills. | `1` |
+| `skip` | Check could not run for this entry. | `0` |
 
 ```sh
 fleetrc doctor
 ```
 
-```txt
-ok   node: ~/.local/state/fleetrc/bin/fleetrc runs /usr/bin/node
-ok   git: git version 2.43.0
+<!-- prettier-ignore -->
+```text [Output]
+ok   node: ~/.local/state/fleetrc/bin/fleetrc runs /usr/local/bin/node
+ok   git: git version 2.53.0
 ok   sync trigger: the session hooks of Claude Code and Codex (configured; requires approval in /hooks)
-ok   last sync: ran 2026-12-01T10:00:00.000Z, no warnings
-ok   manifest: ~/agent-config/.fleetrc/manifest.json, 2 sources
-ok   git auth personal: https://github.com/me/agent-config.git
+warn session hooks: Claude Code's has not run yet, so no sync started from it; Codex's has not run yet, so no sync started from it; the likely cause is a hook not yet approved: open /hooks in Codex and approve fleetrc's
+ok   last sync: ran 2026-12-17T13:58:56.528Z, no warnings
+ok   manifest: my-team/agents//.fleetrc/manifest.json, 2 sources
+ok   git auth team: https://github.com/my-team/agents.git
+ok   git auth nuxt: https://github.com/onmax/nuxt-skills.git
 ok   duplicate skills: no skill is in two folders one agent reads
+ok   file links: 4 files linked as the last sync left them
 ok   merge conflicts: no skill has unresolved merge conflicts
 ok   agents agree: 2 agent folders show the same skills
 ```
 
-## Statuses
-
-| Status | Meaning | Exit code |
-| --- | --- | --- |
-| `ok` | The check passed. | `0` |
-| `warn` | Worth fixing, but nothing is broken. | `0` |
-| `FAIL` | Something stops syncs or hides skills. | `1` |
-| `skip` | A check could not run for this entry. | `0` |
-
-`--manifest <manifest>` checks another manifest than the configured one. `doctor` reads it offline, from the copy the last sync fetched.
-
 ## Checks
 
-| Check | Reports | Fix |
+| Check | When it runs | What it verifies | Fix |
+| --- | --- | --- | --- |
+| `node` | Always | `FAIL` if the launcher's Node.js or installed copy is gone. | `npx fleetrc@latest self-install` |
+| `git` | Always | `FAIL` if `git` is not on `PATH`. | Install git. |
+| `sync trigger` | Always | `warn` if nothing starts syncs or Codex hook is unapproved; `FAIL` if launcher missing. | `hook install`, `timer install`, or `self-install`. |
+| `session hooks` | With session hooks | `warn` if a hook has not run in a day, or last 20 runs have median > 1 s or slowest > 5 s. | Open a session, approve Codex in `/hooks`, or check load. |
+| `timer` | `config.json` has `timer: true` | `FAIL` if OS has none, wrong state folder, unreadable status, missing launcher/`node`, or failed last run. | `fleetrc timer install`, or read the log named. |
+| `systemd linger` | Linux with timer | `FAIL` when linger is off. | `loginctl enable-linger <user>` |
+| `launchd PATH` | macOS with timer | `FAIL` when launchd's `PATH` lacks `git`. | Add git's folder to launchd's `PATH`. |
+| `last sync` | Always | `warn` on warnings (first 5 distinct); `FAIL` on error; `skip` without a usable report. | Fix the warning, then `fleetrc sync`. |
+| `manifest` | Always | `FAIL` if missing or invalid; stops later checks. | `fleetrc init <manifest>`, or fix error. |
+| `timer time zone` | macOS/Windows with `timer.timeZone` | `warn` when `timer.timeZone` differs from machine's zone. | `fleetrc timer install`, or drop `timer.timeZone`. |
+| `timer schedule` | With timer | `warn` when manifest `timer` differs from installed timer. | `fleetrc timer install` |
+| `bins` | Manifest has `bins` | `FAIL` when a command is missing from `PATH` or is a dangling link. | Run the entry's `fix` or install it. |
+| `git auth <id>` | Per git source | `FAIL` when `git ls-remote` cannot reach the repository. | Fix URL, credentials, or SSH key. |
+| `duplicate skills` | Always | `FAIL` when Codex reads a skill from both `~/.agents/skills` and `~/.codex/skills`. | `fleetrc init` empties the second. |
+| `file links` | When sync linked files | `FAIL` when a linked instruction file, subagent, or command is gone or changed. | `fleetrc sync` |
+| `Claude Code hooks` | Plugin exists | `FAIL` if `claude plugin list` omits `fleetrc@skills-dir`; `warn` if `claude` missing or fails. | Check plugin settings and restart Claude Code. |
+| `Grok hooks` | With Grok hooks | `warn` when `~/.claude/settings.json` also runs a hook given to Grok. | Remove it from one of the two. |
+| `merge conflicts` | Always | `FAIL` when a skill has unresolved conflict markers. | Resolve markers, then `fleetrc merge <skill>`. |
+| `agents agree` | Always | `FAIL` when agent folders point a skill to different copies or a broken link. | `fleetrc init` |
+
+## MCP checks (`--mcp`)
+
+Without `--mcp`, doctor probes no MCP server. Passing `--mcp` lists tools on synced Streamable HTTP servers without calling them. Local stdio servers are skipped, and compatibility checks run only for agents `is-mcp-ok` supports.
+
+| Result | Status | When |
 | --- | --- | --- |
-| `node` | `FAIL` when the launcher's Node.js or the installed copy is gone. | `npx fleetrc@latest self-install` |
-| `git` | `FAIL` when `git` is not on `PATH`. | Install git. |
-| `sync trigger` | `warn` when nothing starts a sync. `FAIL` when the hooks' launcher is missing. | `fleetrc hook install`, `fleetrc timer install`, or `self-install`. |
-| `session hooks` | `warn` when an agent's hook has not run in a day. Also shows the median and slowest duration of its last 20 runs, and `warn`s when the median is over 1 s or the slowest over 5 s. | Start a session. In Codex, approve the hook in `/hooks`. For a slow hook, check the machine's load and the launcher's Node.js. |
-| `timer` | With the timer: `FAIL` when the OS has none, it syncs another state folder, or its last run failed. | `fleetrc timer install`, or read the log it names. |
-| `systemd linger` | Linux, with the timer: `FAIL` when linger is off. | `loginctl enable-linger <user>` |
-| `launchd PATH` | macOS, with the timer: `FAIL` when launchd's `PATH` has no `git`. | Add git's folder to launchd's `PATH`. |
-| `last sync` | `warn` when the last sync's `last-run.json` has warnings, such as a `SKILL.md` whose frontmatter is not valid YAML; the first five distinct warnings are listed. `FAIL` when it failed. `skip` when there is no usable saved report. | Fix what the warning names, then `fleetrc sync`. |
-| `manifest` | `FAIL` when no manifest is set or it does not load. Later checks do not run. | `fleetrc init <manifest>`, or fix the error shown. |
-| `timer time zone` | `warn` when `timer.timeZone` differs from the machine's on macOS or Windows. | `fleetrc timer install`, or remove `timer.timeZone`. |
-| `timer schedule` | `warn` when the manifest's `timer` differs from the installed one. | `fleetrc timer install` |
-| `bins` | With `bins` in the manifest: `FAIL` when a command has no runnable match on `PATH`. | The entry's `fix`, or install the command. |
-| `git auth <id>` | `FAIL` when `git ls-remote` cannot reach a git source. | Fix the URL, credentials or ssh key. |
-| `duplicate skills` | `FAIL` when Codex reads a skill from both `~/.agents/skills` and its deprecated `~/.codex/skills`. | `fleetrc init` empties the second. |
-| `file links` | `FAIL` when a linked instruction file, subagent or command is gone or changed. | `fleetrc sync` |
-| `Claude Code hooks` | `FAIL` when `claude plugin list` does not show the `fleetrc` plugin. | Check no setting disables it, then restart Claude Code. |
-| `Grok hooks` | `warn` when `~/.claude/settings.json` also runs a hook given to Grok. | Drop it from one of the two. |
-| `merge conflicts` | `FAIL` when a skill has unresolved conflicts. | Resolve them, then `fleetrc merge <skill>`. |
-| `agents agree` | `FAIL` when agent folders point a skill to different copies, or one is a broken link. | `fleetrc init` |
+| `<n> tools, no findings` | `ok` | Server initialized and passed checks. |
+| `asks for sign-in (HTTP <n>), so its tools were not checked` | `warn` | Server returned HTTP `401` or `403`. |
+| `URL has a variable; not checked` | `skip` | Server URL contains an environment variable. |
+| `legacy SSE (<agents>) not checked` | `skip` | Legacy SSE config, or Cursor/SSE-only endpoint that tried Streamable HTTP, returned `400`/`404`/`405`, and answered SSE handshake. |
+| Probe or compatibility error | `FAIL` | Connection failed or `is-mcp-ok` reported an error. |
 
-## MCP servers
-
-Run `fleetrc doctor --mcp` to connect to the Streamable HTTP servers fleetrc synced into agent configs and list their tools. It does not call any tools. Compatibility findings apply only to configured agents that is-mcp-ok supports. A probe or compatibility error fails the check; HTTP `401` or `403` produces a sign-in warning instead.
-
-Entries configured for legacy SSE and URLs with variables are skipped. Cursor's config does not say which remote transport to use. For endpoints synced only to Cursor or to agents configured for legacy SSE, doctor tries Streamable HTTP first. If initialization returns HTTP `400`, `404`, or `405`, doctor checks for the legacy SSE handshake and skips the endpoint if it finds one. Local stdio servers are not started or listed. Without `--mcp`, doctor does not probe MCP endpoints.
-
-## JSON
-
-`--json` prints an array with one object per check. `warn` appears only when `true`, with `ok: true`.
-
-```json
-[
-  { "name": "git", "ok": true, "detail": "git version 2.43.0" },
-  { "name": "session hooks", "ok": true, "warn": true, "detail": "Codex's has not run yet, ..." },
-  { "name": "timer", "ok": false, "detail": "not installed; run `fleetrc timer install`" }
-]
-```
-
-The exit code is `1` when any object has `"ok": false`.
+With `--json`, `warn` appears only when `true` alongside `ok: true`. Any `"ok": false` exits `1`.

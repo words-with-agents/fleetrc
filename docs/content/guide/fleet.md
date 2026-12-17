@@ -1,67 +1,89 @@
 ---
-title: Fleet
-description: Set up and sync other machines from one controller over SSH or Tailscale, check what each last ran, and run a command on all of them.
-navigation.order: 6
+title: Sync your other machines
+navigation.title: Sync other machines
+description: Set up, sync, check, upgrade, and run commands across SSH hosts and Tailscale tags from one controller machine.
+navigation.order: 7
+navigation.group: Guides
 icon: i-lucide-server
 ---
 
-The machine you run `fleetrc fleet` on is the controller. It reads the `fleet` list in your manifest and reaches each host over `ssh` to set it up, sync it, upgrade it or run a command. Hosts run no fleetrc service.
+The **controller** runs `fleetrc fleet` over `ssh` against **fleet** in your root manifest ([Extend a team manifest](/guide/team)). Each **host** in `fleet` runs no service.
 
-## Hosts
+## Name hosts
 
 ```json [.fleetrc/manifest.json]
 {
-  "fleet": ["laptop", "root@vps2", "ssh://deploy@10.0.0.7:2222", "tag:servers"]
+  "fleet": ["web-1", "web-2", "ssh://deploy@10.0.0.7:2222", "tag:servers"]
 }
 ```
 
-An entry is anything `ssh` takes: a host name, `user@host`, an IP address, an `~/.ssh/config` alias or `ssh://user@host:port`. A `tag:<name>` entry stands for every machine on your tailnet with that Tailscale tag. The name is a letter followed by letters, digits or dashes. fleetrc asks Tailscale each time, so a new tagged server joins the fleet without a manifest change.
+Entries take any `ssh` target (host, `user@host`, IP, `~/.ssh/config` alias, `ssh://user@host:port`) or `tag:<name>`. With a working clone, `fleet init` and `fleet add` edit `fleet` there; without one, they print the edit. After pushing `fleet`, run `fleetrc sync` on the controller first.
 
-Only your own manifest names machines. The `fleet` of an `extends` manifest is ignored.
+## Set up and sync
 
-## Commands
-
-| Command | What it does |
-| --- | --- |
-| `fleet init <host>...` | Runs `npx fleetrc init` on each host with this machine's manifest, then adds the host to `fleet`. |
-| `fleet add [host...]` | Adds hosts to `fleet` without setting them up. With no host, lists the tailnet machines and tags you can add. |
-| `fleet sync [host...]` | Runs a sync on each host. |
-| `fleet status [host...]` | Shows each host's last run. |
-| `fleet upgrade [host...]` | Installs this version of fleetrc on each host, then syncs. |
-| `fleet run [host...] -- <command>` | Runs a command on the named targets, or here and across the fleet if no hosts are named. |
-
-Without hosts, `sync`, `status` and `upgrade` use the whole `fleet`. Naming hosts narrows the run to them. All commands take `--json`. `init`, `add` and `sync` take `--dry-run`.
-
-## Add a machine
+Each host must be able to read the repository manifest.
 
 ```sh
-fleetrc fleet init vps2 --timer
+fleetrc fleet init web-1 --timer --dry-run
 ```
 
-`fleet init` accepts `--copy`, `--no-copy`, `--timer`, `--no-hooks` and `--force`, and passes them to the host's `init`. The manifest must be in a git repository the host can read. A manifest in a file or folder on the controller stops with an error.
-
-A host that already has this manifest only syncs. A host that follows another manifest is reported and left alone, unless you pass `--force`. A `tag:` entry is added only when all of its current machines are set up.
-
-When the manifest has a working clone, fleetrc edits `fleet` there and prints `added vps2 to the fleet in ~/code/manifests/.fleetrc/manifest.json; commit and push it`. Otherwise it prints the entry for you to add. After you push, refresh the controller before syncing the fleet:
+<!-- prettier-ignore -->
+```text [Output]
+web-1: would run npx -y --package fleetrc@0.2.0 -- fleetrc init github:my-team/agents//.fleetrc/manifest.json --timer --json
+the fleet already has them
+```
 
 ```sh
-fleetrc sync
+fleetrc fleet init web-1 --timer
+```
+
+```text [Output]
+web-1: set up; last run 0s ago, 5 skills
+the fleet already has them
+```
+
+```sh
+fleetrc fleet init web-1 web-2
+```
+
+```text [Output]
+web-1: already set up; last run 0s ago, 5 skills
+web-2: set up; last run 0s ago, 5 skills
+the fleet already has them
+```
+
+```sh
 fleetrc fleet sync
 ```
 
-## Check hosts
+```text [Output]
+web-1: last run 0s ago, 5 skills
+web-2: last run 0s ago, 5 skills
+```
+
+Without `init` flags ([Commands](/reference/cli#flags)), a configured host only syncs; with flags, it re-runs `init`. Another manifest needs `--force`. Name hosts or `tag:<name>` to narrow `sync`, `status`, or `upgrade`.
+
+## Check and upgrade
 
 ```sh
 fleetrc fleet status
 ```
 
-```txt
-vps2: last run 4m ago, 38 skills
-web1.tail1234.ts.net (tag:servers): last run 12m ago, 38 skills
-gone.example: unreachable (no answer within 30 s); last run 5h ago, 38 skills; behind: last run 5h ago
+```text [Output]
+web-1: last run 0s ago, 5 skills
+web-2: last run 0s ago, 5 skills
 ```
 
-An unreachable host shows its last run from the controller's cache. A host is behind when its last run is over two hours old, a source sits at another commit than on the freshest host, it holds updates for review, or it left an update unapplied because its copy of the skill is edited (`pending: source/skill`). A skill you forked is not listed, and a source missing from a host's last run is not compared, since fleetrc does not know which sources that host should have. The command exits `1` if it cannot retrieve a host's status. A failed previous sync is shown as `with errors` but does not by itself make `fleet status` exit nonzero.
+Status reads each host's `last-run.json`, or cached `fleet.json` when unreachable. A host is **`behind`** if its last run is over two hours old, a source commit trails the freshest host, review updates wait, or an edited skill has a pending update (`pending: source/skill`). Forks and missing sources are skipped. Status exits `1` only when unread (`with errors` exits `0`).
+
+```sh
+fleetrc fleet upgrade
+```
+
+```text [Output]
+web-1: already on 0.2.0; last run 0s ago, 5 skills
+web-2: already on 0.2.0; last run 0s ago, 5 skills
+```
 
 ## Run a command
 
@@ -69,40 +91,42 @@ An unreachable host shows its last run from the controller's cache. A host is be
 fleetrc fleet run -- node --version
 ```
 
-```txt
-laptop: v22.14.0
-vps2: v22.12.0
+```text [Output]
+laptop: v24.21.0
+web-1: v24.21.0
+web-2: v24.21.0
 ```
 
-Each line is printed after its host, and stderr goes to stderr with the same prefix. A host that is unreachable, times out or exits nonzero is reported, and `fleet run` exits `1`. With `--json` it prints an array of `host`, `reachable`, `exitCode`, `stdout` and `error`.
+Stdout and stderr lines carry `<host>: `, and any failure exits `1`. Commands past `--timeout` ([Commands](/reference/cli#flags)) stop with `no answer within <n> s`.
 
-With explicit hosts, the command runs only on those targets. A named Tailscale tag includes the controller if it matches the tag.
+## Host requirements
 
-## Timeout
+Hosts need Node.js 22.12 or newer, plus `npx` for `init` and `upgrade`, on `ssh`'s `PATH`. Development (`0.0.0`) or unpublished builds need `FLEETRC_PACKAGE` ([Environment variables](/reference/cli#environment-variables)).
 
-`--timeout <s>` sets the seconds to wait for each host: `30` by default, `120` for `fleet init`. A command still running at the deadline is stopped and reported as timed out.
+## Tailscale
 
-## Remote requirements
+A `tag:<name>` (letter then letters, digits, or dashes) expands via `tailscale status` on each run. Setup adds a tag only when all its machines succeed. Running `fleet run` with a tag includes the controller if tagged.
 
-A host needs Node.js 22.12 or newer, and `npx` for `fleet init` and `fleet upgrade`, on the `PATH` that `ssh` commands get. That `PATH` is often shorter than your login shell's. fleetrc says which is missing.
+Name the manifest once in your **tailnet policy** under `nodeAttrs`.
 
-`fleet init` and `fleet upgrade` install `fleetrc@<this version>` from npm. Set `FLEETRC_PACKAGE` to a package `npx` accepts, such as a tarball, a URL or a preview build, to install that instead. A development build or a version that is not on npm needs it.
-
-## Tailnet policy
-
-On Tailscale, set the manifest once in your tailnet policy's `nodeAttrs`:
-
-```jsonc [Tailscale policy]
-"nodeAttrs": [
-  { "target": ["*"], "app": { "github.com/onmax/fleetrc": [{ "manifest": "me/skills" }] } }
-]
+```json [Tailscale policy]
+{
+  "nodeAttrs": [
+    {
+      "target": ["*"],
+      "app": { "github.com/onmax/fleetrc": [{ "manifest": "me/skills" }] }
+    }
+  ]
+}
 ```
 
-`npx fleetrc init` on a fresh machine reads it, and each sync asks again. To switch a machine that has its own manifest, run `npx fleetrc init tailscale:`. A bare `init` keeps the current manifest. The manifest must be in a git repository.
+On a fresh machine, bare `npx fleetrc init` reads that repository policy, and each sync asks again. Run `npx fleetrc init tailscale:` to switch a configured machine; bare `init` keeps its manifest unless `tailscale: true`.
 
 > [!WARNING]
-> Follow only a tailnet policy whose editors you trust. The root manifest can run commands on your machine through `hooks`, `report`, `mcp` and `agentHooks`.
+> Follow only a tailnet policy whose editors you trust. The root manifest can run commands through `hooks`, `report`, `mcp`, and `agentHooks`.
 
-## From code
+## Next
 
-`runOnFleet(argv, { timeoutMs })` from `fleetrc` runs a command on every host in the fleet as `fleet run` does, but never on this machine. It returns `undefined` when there is no config or the fleet is empty. See the [CLI reference](../reference/cli.md).
+- [Sync on a timer](/guide/timer), headless hosts.
+- [Commands](/reference/cli), every `fleet` subcommand.
+- [JavaScript API](/reference/api), `runOnFleet`.

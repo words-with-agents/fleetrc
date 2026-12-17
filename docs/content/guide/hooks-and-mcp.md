@@ -1,63 +1,35 @@
 ---
-title: Hooks and MCP servers
-description: Start syncs from agent sessions, sync MCP servers and agent hook files into each agent, and run your own commands after a sync.
-navigation.order: 5
+title: Add MCP servers and hooks
+navigation.title: MCP servers and hooks
+description: Sync MCP servers with environment-variable secrets, distribute agent hook files, and run post-sync manifest hooks from your root manifest.
+navigation.order: 6
+navigation.group: Guides
 icon: i-lucide-plug
 ---
 
-Three features have "hook" or "MCP" in their name. They do different jobs and are set up in different places.
+Only the root manifest sets `mcp`, `agentHooks`, and `hooks` ([Extend a team manifest](/guide/team)).
 
-| Feature | Set up with | What it does |
+| Kind | Set up with | What it does |
 | --- | --- | --- |
-| [Session hooks](#session-hooks) | `fleetrc hook install` | Start a sync when a Claude Code or Codex session opens. |
-| [MCP servers](#mcp-servers) | `sources[].mcp` | Write MCP servers into each agent's config. |
-| [Hooks in the manifest](#hooks-in-the-manifest) | `sources[].agentHooks` and `hooks` | Sync hook files into agents, or run your commands after a sync. |
-
-## Session hooks
-
-`init` adds a `SessionStart` hook to Claude Code and Codex. When a session opens, the hook starts a background sync. Nothing else in the manifest controls it.
-
-```sh
-fleetrc hook install            # each agent whose folder exists
-fleetrc hook install codex      # one agent, creating its folder if needed
-fleetrc hook remove
-```
-
-| Agent | File |
-| --- | --- |
-| `claude-code` | `settings.json` in `~/.claude`, or in `CLAUDE_CONFIG_DIR` |
-| `codex` | `hooks.json` in `~/.codex` |
-
-Both commands keep your other hooks and fields, take `--dry-run` and `--json`, and exit `1` when a file does not parse. `init --no-hooks` skips the install, and so does `fleet init --no-hooks` on each host.
-
-The hook runs `fleetrc hook run <agent>`. It reads the event from stdin, ignores anything but `SessionStart`, and starts `fleetrc sync` in the background only when:
-
-- no sync was attempted in the last 15 minutes, and
-- no sync is running.
-
-The 15 minutes count from the last attempt, not the last success, so a sync that fails offline waits for the next window. The hook makes no network call, prints nothing and always exits `0`, so it never blocks a session. It keeps how long its last 20 runs took (milliseconds only, in `hook-ms-<agent>` in the state folder), and [`fleetrc doctor`](../reference/doctor.md) reports them. A hook that only starts a sync takes well under 200 ms, so `doctor` warns when the median is over 1 s or the slowest over 5 s. The sync it starts logs to `fleetrc-sync.log` in the state folder's `logs` directory and runs with the `PATH` saved when you ran `hook install`, not the agent's.
-
-> [!NOTE]
-> Codex runs a new hook only after you approve it. Open `/hooks` in Codex once per machine and approve fleetrc's hook. Codex records approval with a hash of each hook, so fleetrc rewrites its own entry in place and leaves a no-op where it removes one that other hooks follow.
-
-On a machine without an active fleetrc session hook in Claude Code or Codex, use the [timer](../guide/timer.md) for automatic sync.
+| [Session hook](/guide/sync#session-hooks) | `fleetrc hook install` | Starts a background sync when a Claude Code or Codex session opens. |
+| [Agent hook](#agent-hooks) | `sources[].agentHooks` | Syncs hook definition files into each agent in its own format. |
+| [Manifest hook](#manifest-hooks) | Root `hooks` | Runs a shell command after a sync that changed matching files. |
 
 ## MCP servers
 
-`sources[].mcp` is the path of a file in the source, in Claude Code's format. fleetrc writes each server into every agent's own config and removes it when you drop it from the file.
+Set `sources[].mcp` to a file in Claude Code's `mcpServers` format. Sync writes each server into selected agents and removes dropped ones.
 
 ```json [mcp.json]
 {
   "mcpServers": {
     "docs": {
-      "command": "npx",
-      "args": ["-y", "docs-mcp"],
-      "env": { "DOCS_TOKEN": "${DOCS_TOKEN}" }
+      "type": "http",
+      "url": "https://mcp.example.com/mcp"
     },
     "search": {
-      "type": "http",
-      "url": "https://mcp.example.com",
-      "headers": { "Authorization": "Bearer ${SEARCH_TOKEN}" }
+      "command": "npx",
+      "args": ["-y", "search-mcp"],
+      "env": { "SEARCH_TOKEN": "${SEARCH_TOKEN}" }
     }
   }
 }
@@ -65,29 +37,37 @@ On a machine without an active fleetrc session hook in Claude Code or Codex, use
 
 ```json [.fleetrc/manifest.json]
 {
-  "sources": [{ "id": "personal", "git": "me/agent-config", "mcp": "mcp.json" }]
+  "sources": [{ "id": "team", "git": "my-team/agents", "mcp": "mcp.json" }]
 }
 ```
 
-A server is local (`command`, `args`, `env`, `cwd`) or remote (`url`, `headers`, `type` of `http` or `sse`). Add `"agents": ["claude-code", "cursor"]` to send it to fewer agents. The manifest's `agents` decides which agents get servers at all, from Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Grok and OpenCode.
+Claude Code and Codex write `docs` like this.
 
-Write secrets as `${VAR}` and set `VAR` where each agent starts. fleetrc translates the reference into each agent's syntax, such as `${env:VAR}` for Cursor and `{env:VAR}` for OpenCode. A literal value in a header, or in an `env` key that contains `TOKEN`, `KEY`, `SECRET`, `PASSWORD` or `AUTH`, fails that server and syncs the others.
-
-An agent that cannot take a server as written skips it with the reason. Codex reads a variable only as a whole value, so `"Authorization": "Bearer ${SEARCH_TOKEN}"` works there and `"--token=${TOKEN}"` does not.
-
-If you edit a synced entry by hand, the next sync holds it as it is and says so. Compare it with the manifest's version:
-
-```sh
-fleetrc diff mcp/claude-code/docs
+```json [~/.claude.json]
+{
+  "mcpServers": {
+    "docs": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp"
+    }
+  }
+}
 ```
 
-Delete the held entry in the agent's config to take the manifest's. A server of the same name that fleetrc did not write is left alone and reported as foreign.
+```toml [~/.codex/config.toml]
+[mcp_servers.docs]
+url = "https://mcp.example.com/mcp"
+```
 
-## Hooks in the manifest
+Servers are local (`command`, `args`, `env`, `cwd`) or remote (`url`, `headers`, `type` of `http` or `sse`). Set `"agents"` on a server to limit it ([Agents](/guide/agents)).
 
-### Agent hook files
+Write secrets as `${VAR}` and set `VAR` where agents start. References translate per agent (`${env:VAR}` for Cursor, `{env:VAR}` for OpenCode). A literal in a header or an `env` key holding `TOKEN`, `KEY`, `SECRET`, `PASSWORD`, or `AUTH` fails that server while syncing others. Unsupported servers skip with a reason. Codex takes variables only as whole values, so `"Authorization": "Bearer ${SEARCH_TOKEN}"` works while `"--token=${TOKEN}"` fails.
 
-`sources[].agentHooks` syncs hook definitions into agents, in each agent's own format. A string path is a Claude Code file. An object gives a path per agent: `claude-code`, `codex`, `grok`, `gemini-cli` or `cursor`.
+Hand-edited entries stay **held** until you delete them from the agent's config (`fleetrc diff mcp/claude-code/docs`). Unmanaged same-named servers stay **foreign**.
+
+## Agent hooks
+
+An **agent hook** (`sources[].agentHooks`) syncs hook files in each agent's format without translation. A string targets Claude Code; an object maps agent ids ([Agents](/guide/agents)).
 
 ```json [.fleetrc/manifest.json]
 {
@@ -101,28 +81,45 @@ Delete the held entry in the agent's config to take the manifest's. A server of 
 }
 ```
 
-fleetrc translates nothing here. Claude Code's hooks go into a plugin at `~/.claude/skills/fleetrc`, so a skill named `fleetrc` is refused. Codex's go into `hooks.json`, Grok's into `~/.grok/hooks`, Gemini CLI's into `settings.json` and Cursor's into `hooks.json`, each beside your own. As with MCP, a hand-edited entry is held. In Codex, a new or changed group waits for approval in `/hooks`, and sync says so with a `review:` line.
+Claude Code uses a plugin at `~/.claude/skills/fleetrc` (refusing a skill named `fleetrc`). Codex and Cursor use `hooks.json`, Grok `~/.grok/hooks`, and Gemini CLI `settings.json`, beside your own. Hand-edited entries stay held. Codex waits for `/hooks` approval (`review:`).
 
-### Commands after a sync
+## Manifest hooks
 
-The root manifest's `hooks` run shell commands after a sync that changed matching files.
+A **manifest hook** runs a root `hooks` command when matching files change ([Manifest and config fields](/reference/schema) lists its fields, variables, and 5-minute limit). Text reports show the last five output lines, and a nonzero exit fails the sync.
+
+After `init my-team/hooked`, a second commit adds `hooks` and updates skills.
 
 ```json [.fleetrc/manifest.json]
 {
+  "sources": [{ "id": "team", "git": "my-team/hooked", "skills": "skills/*" }],
   "hooks": [
-    { "name": "pstack", "run": "node build.mjs", "on": ["personal:pstack/**"] }
+    { "name": "say", "run": "echo \"$FLEETRC_HOOK saw: $FLEETRC_CHANGED\"" },
+    { "name": "fail", "run": "exit 3" }
   ]
 }
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `run` | The shell command. Required. |
-| `name` | Names the hook in the report. Defaults to `run`. |
-| `on` | `<source id>:<glob>` patterns, matched against paths from the source's root. Default: any change. |
+```sh
+fleetrc sync; echo "exit code of sync: $?"
+```
 
-The command gets the sync report as JSON on stdin and two variables: `FLEETRC_HOOK`, the hook's name, and `FLEETRC_CHANGED`, the matched `<source>:<file>` lines, one per line. Output is kept in the report. A command that exits nonzero fails the sync, and one still running after 5 minutes is stopped.
+```text [Output]
+fleetrc: linked 3 skills into 2 folders
+  + added: changelog
+  ~ updated: code-review
+  team: eb7ed1f -> e7012c9
+  ~/.agents/skills: 1 new
+  ~/.claude/skills: 1 new
+  hook say: ran
+    say saw: team:skills/changelog/SKILL.md
+    team:skills/code-review/SKILL.md
+  hook fail: failed (exit 3)
+  error: hook fail exited with 3
+exit code of sync: 1
+```
 
-## Root manifest only
+## Next
 
-`mcp`, `agentHooks`, `hooks`, `fleet`, `hub` and `report` run commands or name machines. A manifest you [extend](../guide/manifest.md) loses them, with a warning, so a team repository cannot run code on your machine.
+- [How a sync works](/guide/sync#session-hooks), session hooks.
+- [Extend a team manifest](/guide/team), root-only rules.
+- [Manifest and config fields](/reference/schema), hook and MCP fields.
