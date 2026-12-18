@@ -95,20 +95,14 @@ export default defineConfig({
   // Every dependency is bundled, so dist/cli.mjs runs on its own: the timer runs a copy of it from
   // the state folder, away from node_modules. dist/index.mjs, the library, shares its chunks. The
   // core keeps its own dependencies external, so they are bundled here: tar, jsonc-parser and
-  // smol-toml from skillrc, skills as skillrc vendors it, and what @loadsheet/harnesses imports.
+  // smol-toml from skillrc, skills as skillrc vendors it, and what whohosts imports.
   pack: {
-    noExternal: [
-      "@vite-hub/schedule",
-      "skillrc",
-      "fleethosts",
-      "@loadsheet/harnesses",
-      "is-mcp-ok",
-    ],
+    noExternal: ["@vite-hub/schedule", "skillrc", "fleethosts", "whohosts", "is-mcp-ok"],
     deps: {
       onlyBundle: [
         "skillrc",
         "fleethosts",
-        "@loadsheet/harnesses",
+        "whohosts",
         "is-mcp-ok",
         "nostics",
         "tar",

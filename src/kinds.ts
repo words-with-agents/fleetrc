@@ -5,7 +5,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, normalize, resolve } from "node:path";
-import { agentLocations } from "@loadsheet/harnesses/locations";
+import { agentLocations } from "whohosts/paths";
 import { type AgentHooksCell, type AgentKinds, FILE_KINDS, type FileKind } from "skillrc/sync";
 
 /**
@@ -55,6 +55,7 @@ function writerKinds(id: (typeof writerAgents)[number]): AgentKinds {
         case "files":
           return {
             ...hooks,
+            prefix: "fleetrc-",
             dir: () => {
               const current = locations().hooks;
               return normalize(current?.style === "files" ? current.dir : hooks.dir);

@@ -29,7 +29,7 @@ describe("packed tarball", () => {
       readdirSync(join(project, "node_modules")).filter((name) => !name.startsWith(".")),
     ).toEqual(["fleetrc"]);
 
-    // The core (skillrc, fleethosts) and the agent locations table are bundled in, types too: no
+    // The core (skillrc, fleethosts, whohosts) are bundled in, types too: no
     // file imports them at run time, statically or with import().
     const dist = join(project, "node_modules", "fleetrc", "dist");
     const specifiers = readdirSync(dist)
@@ -42,9 +42,9 @@ describe("packed tarball", () => {
         ].map((match) => `${file}: ${match[2]}`),
       );
     expect(specifiers.length).toBeGreaterThan(0);
-    expect(
-      specifiers.filter((found) => /: (?:@loadsheet\/|skillrc|fleethosts)/.test(found)),
-    ).toEqual([]);
+    expect(specifiers.filter((found) => /: (?:whohosts|skillrc|fleethosts)/.test(found))).toEqual(
+      [],
+    );
     // `skills` comes in skillrc's sync entry, and fleetrc imports it only from there: its
     // agent table is in the build once.
     const agentTable = readdirSync(dist)
