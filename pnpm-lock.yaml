@@ -170,8 +170,8 @@ importers:
         specifier: ^26.6.6
         version: 26.6.6
       '@vite-hub/schedule':
-        specifier: https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a
-        version: https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
+        specifier: 0.16.0
+        version: 0.16.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)
       cron-schedule:
         specifier: ^6.0.0
         version: 6.0.0
@@ -210,7 +210,7 @@ importers:
         version: 7.0.2
       vite-doctor:
         specifier: ^0.3.3
-        version: 0.3.3(e7b8468c47df5e2990b69924d1784784)
+        version: 0.3.3(49404f7968752e94e4a7f34c6b883100)
       vite-plus:
         specifier: ^1.4.0
         version: 1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
@@ -237,28 +237,28 @@ importers:
         version: 1.2.103
       '@nuxt/ui':
         specifier: ^4.13.1
-        version: 4.13.1(c4d7c9583031f973e1f85b0600d83276)
+        version: 4.13.1(66a3fc4906de7839f4c962db086c5344)
       '@vite-hub/cms':
         specifier: ^0.7.0
-        version: 0.7.0(4814d25330ee741ebb349f9f513d611f)
+        version: 0.7.0(c0890ec1a5e342feed85c7bf457152ff)
       '@vite-hub/comments':
         specifier: ^0.7.0
-        version: 0.7.0(ff9fd189a5fa852e4b3fac32b914acc0)
+        version: 0.7.0(2d456efb106f46b0b766d92d8765f411)
       '@vite-hub/content':
         specifier: ^0.7.0
-        version: 0.7.0(a1cf4db2d107e2f2381820e1868c6713)
+        version: 0.7.0(66a70fc601e70181704ab3e5b151f508)
       '@vite-hub/database':
         specifier: ^0.7.0
-        version: 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+        version: 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@vite-hub/docs':
         specifier: ^0.7.0
-        version: 0.7.0(04990da1bd58297af5b05caa06c7aed2)
+        version: 0.7.0(0f42c639cc6aff32ec3f0adb91850175)
       '@vite-hub/kv':
         specifier: ^0.7.0
-        version: 0.7.0(@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 0.7.0(@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vite-hub/ui':
         specifier: ^0.7.0
-        version: 0.7.0(a69275c6de2ded9fce3b319fbb19f314)
+        version: 0.7.0(a7332fffd5a16ab8217c97354eb2fdf7)
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.47(typescript@7.0.2))
@@ -270,29 +270,29 @@ importers:
         version: 0.12.2(@comark/html@0.9.2(katex@0.19.1)(shiki@4.6.0))(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/extension-image@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))(@tiptap/extension-list@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/extension-table@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@tiptap/starter-kit@3.35.1)(@tiptap/vue-3@3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(vue@3.5.47(typescript@7.0.2)))(comark@0.9.2(katex@0.19.1)(shiki@4.6.0))(katex@0.19.1)(markdown-it@15.0.3)(shiki@4.6.0)(vue@3.5.47(typescript@7.0.2))
       drizzle-orm:
         specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+        version: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       nitro:
         specifier: 3.0.261103-rc
         version: 3.0.261103-rc
       nuxt:
         specifier: ^4.7.0
-        version: 4.7.1(4f9116b523ee74c00aa948179006c674)
+        version: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       tailwindcss:
         specifier: ^4.1.0
         version: 4.3.5
       vite-hub:
         specifier: ^0.7.0
-        version: 0.7.0(cbd5e9ab24f1884e63d8cb4a557a43fe)
+        version: 0.7.0(f59633d5bca686d49212da1905c343b5)
       vue:
         specifier: ^3.5.44
         version: 3.5.47(typescript@7.0.2)
     devDependencies:
       drizzle-kit:
         specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)
       vite-doctor:
         specifier: ^0.3.1
-        version: 0.3.3(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 0.3.3(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       wrangler:
         specifier: ^4.50.0
         version: 4.170.0(@types/node@26.6.6)(vitest@5.1.0)
@@ -3535,6 +3535,11 @@ packages:
     peerDependencies:
       valibot: ^1.5.0
 
+  '@valibot/to-json-schema@1.8.1':
+    resolution: {integrity: sha512-7/3ZZ22mE29z7Y+TPg0xW5/KhvZtTEhgRDBwA4PfxUKRaJBXH+01UO5yJci7YdSlN4Pkej4sehQPaZgEnoDq+A==}
+    peerDependencies:
+      valibot: ^1.5.0
+
   '@vercel/cli-config@0.4.0':
     resolution: {integrity: sha512-7+DnWjfcHA/u2FjiPMknhlqZFmJZZq1qS5ziIxNH+3zNBo2U4NQjkJABKDGMZlLBlBLK94RXuA2dceC4SCFumA==}
 
@@ -3857,14 +3862,13 @@ packages:
       vue:
         optional: true
 
+  '@vite-hub/runtime@0.16.0':
+    resolution: {integrity: sha512-j45tXN0OKclomUb3gjK8uUfCf+kW4o1SexrIOHy4ncm0S0XYtP1XLCxnVMBPN4DPPOGJM3oATbZSd58IIW1NcQ==}
+    engines: {node: '>=24.15.0'}
+
   '@vite-hub/runtime@0.7.0':
     resolution: {integrity: sha512-GyD0/R7es3u1L9cUXim9ejznJt6J6hmyP48fD2Co0JtQyikj2nT6q/cz+MVFfSuCRtfpBJZ5UNUWDCgbDFJU4Q==}
     engines: {node: '>=24.15.0'}
-
-  '@vite-hub/runtime@https://pkg.pr.new/vite-hub/vitehub/@vite-hub/runtime@6b1390a3c71ac640d03c606ff9373ac8beaf4c67':
-    resolution: {integrity: sha512-Ylqjo3IUzftcBpi4ZZYShLozD247qnHdYM5He/ZkZNwNiQ0ECeQBZjyp2ybx2p7rfPn7CsGfQo1gpP+MeB8cdQ==, tarball: https://pkg.pr.new/vite-hub/vitehub/@vite-hub/runtime@6b1390a3c71ac640d03c606ff9373ac8beaf4c67}
-    version: 0.0.0-preview-6b1390a
-    engines: {node: '>=22.18.0'}
 
   '@vite-hub/sandbox@0.7.0':
     resolution: {integrity: sha512-JBzGf5iItQ0U8S3R7P2aZzcOsgDAXloqjMyzAEehnaeLUToOSC9YFCJCLgnTLzxUptifhKrZFHip0oNmQWY4yg==}
@@ -3887,15 +3891,20 @@ packages:
       vite:
         optional: true
 
-  '@vite-hub/schedule@https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a':
-    resolution: {integrity: sha512-u5l69QfS6n3hdo47vb5e+/4jfF+X9vYLEd+PSByVyluS/c+S7mHhRTYCEE4G7/GglYnhxSLwVWmSpjkxH5long==, tarball: https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a}
-    version: 0.0.0-preview-6b1390a
-    engines: {node: '>=22.18.0'}
+  '@vite-hub/schedule@0.16.0':
+    resolution: {integrity: sha512-xl5oUAPAvr0cqJV6rVJB/QjYh42uyX+TOMIUAGsaM1Fp6wSo0LdN3q6UW37ezxaa56Y5tHUp1U65LG/QRusA9A==}
+    engines: {node: '>=24.15.0'}
     peerDependencies:
-      '@vite-hub/kv': 0.1.0 || 0.0.0-preview-6b1390a
+      '@vite-hub/kv': 0.16.0
+      '@vite-hub/workflow': 0.16.0
+      nitro: 3.0.261102-rc || ^3.0.261103-rc || ^3.0.261211-rc
       vite: '>=8.0.0'
     peerDependenciesMeta:
       '@vite-hub/kv':
+        optional: true
+      '@vite-hub/workflow':
+        optional: true
+      nitro:
         optional: true
       vite:
         optional: true
@@ -5747,6 +5756,10 @@ packages:
   cron-schedule@6.0.0:
     resolution: {integrity: sha512-BoZaseYGXOo5j5HUwTaegIog3JJbuH4BbrY9A1ArLjXpy+RWb3mV28F/9Gv1dDA7E2L8kngWva4NWisnLTyfgQ==}
     engines: {node: '>=20'}
+
+  cron-schedule@8.0.1:
+    resolution: {integrity: sha512-tbizs7j3wAtDEGq/xmC65UHGCktdJBiJkrPcCIxX8JPIUg3stl4WuqxwKS0BYFVoTAsDzsH+MgzAjW48YxRu2g==}
+    engines: {node: '>=22'}
 
   croner@11.0.1:
     resolution: {integrity: sha512-/fmHcoczPy5cMcmJ6ex7J7LAwb545V1dNmRrdDGP3hwStg/06IYP56YgBySCSdWGDz2PJYQyDukaR8b8R5o2HA==}
@@ -8474,6 +8487,10 @@ packages:
     resolution: {integrity: sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA==}
     engines: {node: '>=20.18.1'}
 
+  undici@8.13.1:
+    resolution: {integrity: sha512-Kt7EaPjh0s93lJH/PmW3d5rhkcpUa6fS3jqZ7+YGxNd9L7Xy/i827xe4C2uhhq+pJebM4tQOl5AgHmW11G5Skg==}
+    engines: {node: '>=22.19.0'}
+
   undici@8.14.0:
     resolution: {integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==}
     engines: {node: '>=22.19.0'}
@@ -8715,6 +8732,14 @@ packages:
 
   valibot@1.5.0:
     resolution: {integrity: sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
     peerDependencies:
       typescript: '>=5'
     peerDependenciesMeta:
@@ -9664,12 +9689,12 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
 
-  '@better-auth/drizzle-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))':
+  '@better-auth/drizzle-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
 
   '@better-auth/kysely-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)':
     dependencies:
@@ -10554,7 +10579,7 @@ snapshots:
 
   '@nuxt/devalue@2.0.2': {}
 
-  '@nuxt/devtools-kit@4.3.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/devtools-kit@4.3.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       nostics: 1.4.0
@@ -10562,7 +10587,7 @@ snapshots:
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       nitro: 3.0.261103-rc
-      nitropack: 2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      nitropack: 2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   '@nuxt/devtools-onboard@4.3.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
     dependencies:
@@ -10577,7 +10602,7 @@ snapshots:
       pkg-types: 2.4.0
     optional: true
 
-  '@nuxt/fonts@1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.33)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/fonts@1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.33)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       defu: 6.1.7
@@ -10594,7 +10619,7 @@ snapshots:
       ufo: 1.6.4
       unifont: 1.0.3
       unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
     optionalDependencies:
       lightningcss: 1.33.0
     transitivePeerDependencies:
@@ -10642,7 +10667,7 @@ snapshots:
       - vite
       - webpack
 
-  '@nuxt/fonts@1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.34)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/fonts@1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.34)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       defu: 6.1.7
@@ -10659,7 +10684,7 @@ snapshots:
       ufo: 1.6.4
       unifont: 1.0.3
       unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
     optionalDependencies:
       lightningcss: 1.33.0
     transitivePeerDependencies:
@@ -10707,13 +10732,13 @@ snapshots:
       - vite
       - webpack
 
-  '@nuxt/icon@2.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
+  '@nuxt/icon@2.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@iconify/collections': 1.0.773
       '@iconify/types': 2.0.0
       '@iconify/utils': 3.1.7
       '@iconify/vue': 5.0.5(vue@3.5.47(typescript@7.0.2))
-      '@nuxt/devtools-kit': 4.3.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@nuxt/devtools-kit': 4.3.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       consola: 3.4.2
       fnv1a-64: 0.1.2
@@ -10843,7 +10868,7 @@ snapshots:
       - unplugin
     optional: true
 
-  '@nuxt/nitro-server@4.7.1(3350a733c2f416ea49541486efd03d84)':
+  '@nuxt/nitro-server@4.7.1(565c8617ee703caca803a112c9d4cade)':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3))
       '@unhead/vue': 3.5.5(@oxc-project/types@0.160.0)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vue@3.5.47(typescript@7.0.2))
@@ -10863,7 +10888,7 @@ snapshots:
       my-bad: 1.3.1(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))
       nitropack: 2.14.0(@libsql/client@0.18.0)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)
       nostics: 1.4.0
-      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
       ohash: 2.0.12
       pathe: 2.0.3
       radix3: 1.1.2
@@ -10873,7 +10898,7 @@ snapshots:
       ufo: 1.6.4
       unctx: 3.0.1(magic-string@1.4.5)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3))
       unimport: 7.0.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
       vue: 3.5.47(typescript@7.0.2)
       vue-bundle-renderer: 2.5.0
       vue-devtools-stub: 0.1.0
@@ -10940,7 +10965,7 @@ snapshots:
       - xml2js
     optional: true
 
-  '@nuxt/nitro-server@4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(typescript@7.0.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/nitro-server@4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(typescript@7.0.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@unhead/vue': 3.5.5(@oxc-project/types@0.160.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
@@ -10958,9 +10983,9 @@ snapshots:
       klona: 2.0.6
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      nitropack: 2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      nitropack: 2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       nostics: 1.4.0
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       ohash: 2.0.12
       pathe: 2.0.3
       radix3: 1.1.2
@@ -10970,7 +10995,7 @@ snapshots:
       ufo: 1.6.4
       unctx: 3.0.1(magic-string@1.4.5)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       unimport: 7.0.3(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
       vue: 3.5.47(typescript@7.0.2)
       vue-bundle-renderer: 2.5.0
       vue-devtools-stub: 0.1.0
@@ -11036,7 +11061,7 @@ snapshots:
       - webpack
       - xml2js
 
-  '@nuxt/nitro-v3-server@4.7.1(5ffafef950b4c783db9a1fedbb6658fc)':
+  '@nuxt/nitro-v3-server@4.7.1(23966195dfac4f96f295d0d49715a956)':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3))
@@ -11056,7 +11081,7 @@ snapshots:
       mocked-exports: 0.1.1
       my-bad: 1.3.1(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))
       nostics: 1.4.0
-      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
       ofetch: 2.0.0-alpha.3
       ohash: 2.0.12
       pathe: 2.0.3
@@ -11100,7 +11125,7 @@ snapshots:
       - webpack
     optional: true
 
-  '@nuxt/nitro-v3-server@4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rollup@4.69.3)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/nitro-v3-server@4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rollup@4.69.3)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
@@ -11120,7 +11145,7 @@ snapshots:
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       nostics: 1.4.0
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       ofetch: 2.0.0-alpha.3
       ohash: 2.0.12
       pathe: 2.0.3
@@ -11189,14 +11214,14 @@ snapshots:
       std-env: 4.3.0
     optional: true
 
-  '@nuxt/ui@4.13.1(c4d7c9583031f973e1f85b0600d83276)':
+  '@nuxt/ui@4.13.1(66a3fc4906de7839f4c962db086c5344)':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@iconify/vue': 5.0.5(vue@3.5.47(typescript@7.0.2))
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
-      '@nuxt/fonts': 1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.34)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      '@nuxt/icon': 2.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@nuxt/fonts': 1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.34)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@nuxt/icon': 2.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(nitro@3.0.261103-rc)(nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@nuxt/schema': 4.7.1
       '@nuxtjs/color-mode': 4.1.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
@@ -11259,7 +11284,7 @@ snapshots:
       vue-component-type-helpers: 3.3.14
     optionalDependencies:
       ai: 7.0.188(zod@4.6.7)
-      valibot: 1.5.0(typescript@7.0.2)
+      valibot: 1.6.0(typescript@7.0.2)
       vue-router: 5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       zod: 4.6.7
     transitivePeerDependencies:
@@ -11327,85 +11352,7 @@ snapshots:
       - vue
       - webpack
 
-  '@nuxt/vite-builder@4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@types/node@26.6.6)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(optionator@0.9.4)(oxc-parser@0.155.0)(oxlint@1.93.0(oxlint-tsgolint@7.0.2006)(vite-plus@1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)))(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(vue@3.5.47(typescript@7.0.2))(yaml@2.9.1)':
-    dependencies:
-      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
-      '@vitejs/plugin-vue': 6.1.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vitejs/plugin-vue-jsx': 5.1.7(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      autoprefixer: 10.7.1(postcss@8.5.34)
-      clickable-path: 0.1.1
-      consola: 3.4.2
-      cssnano: 9.9.0(postcss@8.5.34)
-      defu: 6.1.7
-      escape-string-regexp: 5.0.0
-      exsolve: 1.2.0
-      generic-names: 4.0.0
-      get-port-please: 3.2.0
-      js-tokens: 10.0.2
-      knitwork: 1.3.0
-      mocked-exports: 0.1.1
-      my-bad: 1.3.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
-      pathe: 2.0.3
-      pkg-types: 2.4.0
-      postcss: 8.5.34
-      rolldown-string: 0.3.1(rolldown@1.3.4)
-      seroval: 1.8.5
-      std-env: 4.3.0
-      tinyglobby: 0.2.17
-      ufo: 1.6.4
-      unenv: 2.0.0-rc.25
-      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-      vite-node: 6.0.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-      vite-plugin-checker: 1.1.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(optionator@0.9.4)(oxlint@1.93.0(oxlint-tsgolint@7.0.2006)(vite-plus@1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)))(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      vue: 3.5.47(typescript@7.0.2)
-      vue-bundle-renderer: 2.5.0
-    optionalDependencies:
-      '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))
-      rolldown: 1.3.4
-      rollup-plugin-visualizer: 7.3.0(rolldown@1.3.4)(rollup@4.69.3)
-    transitivePeerDependencies:
-      - '@biomejs/biome'
-      - '@farmfe/core'
-      - '@nuxt/schema'
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - '@sveltejs/sv-utils'
-      - '@types/node'
-      - '@vitejs/devtools'
-      - bun-types-no-globals
-      - confbox
-      - dotenv
-      - esbuild
-      - eslint
-      - giget
-      - jiti
-      - less
-      - magic-string
-      - meow
-      - mlly
-      - optionator
-      - oxc-parser
-      - oxlint
-      - rollup
-      - sass
-      - sass-embedded
-      - stylelint
-      - stylus
-      - sugarss
-      - supports-color
-      - sv
-      - svelte-check
-      - terser
-      - tsx
-      - typescript
-      - unloader
-      - vue-tsc
-      - webpack
-      - yaml
-
-  '@nuxt/vite-builder@4.7.1(c985c255fd0f39e411cd8040358df857)':
+  '@nuxt/vite-builder@4.7.1(5827d4d8dfdbc8b5e7eb4dd93da81b05)':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3))
       '@vitejs/plugin-vue': 6.1.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
@@ -11423,7 +11370,7 @@ snapshots:
       knitwork: 1.3.0
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
       pathe: 2.0.3
       pkg-types: 2.4.0
       postcss: 8.5.34
@@ -11484,14 +11431,92 @@ snapshots:
       - yaml
     optional: true
 
-  '@nuxt/vite-server@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/vite-builder@4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@types/node@26.6.6)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(optionator@0.9.4)(oxc-parser@0.155.0)(oxlint@1.93.0(oxlint-tsgolint@7.0.2006)(vite-plus@1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)))(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(vue@3.5.47(typescript@7.0.2))(yaml@2.9.1)':
+    dependencies:
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+      '@vitejs/plugin-vue': 6.1.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vitejs/plugin-vue-jsx': 5.1.7(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      autoprefixer: 10.7.1(postcss@8.5.34)
+      clickable-path: 0.1.1
+      consola: 3.4.2
+      cssnano: 9.9.0(postcss@8.5.34)
+      defu: 6.1.7
+      escape-string-regexp: 5.0.0
+      exsolve: 1.2.0
+      generic-names: 4.0.0
+      get-port-please: 3.2.0
+      js-tokens: 10.0.2
+      knitwork: 1.3.0
+      mocked-exports: 0.1.1
+      my-bad: 1.3.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
+      pathe: 2.0.3
+      pkg-types: 2.4.0
+      postcss: 8.5.34
+      rolldown-string: 0.3.1(rolldown@1.3.4)
+      seroval: 1.8.5
+      std-env: 4.3.0
+      tinyglobby: 0.2.17
+      ufo: 1.6.4
+      unenv: 2.0.0-rc.25
+      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-node: 6.0.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-checker: 1.1.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(optionator@0.9.4)(oxlint@1.93.0(oxlint-tsgolint@7.0.2006)(vite-plus@1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)))(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vue: 3.5.47(typescript@7.0.2)
+      vue-bundle-renderer: 2.5.0
+    optionalDependencies:
+      '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))
+      rolldown: 1.3.4
+      rollup-plugin-visualizer: 7.3.0(rolldown@1.3.4)(rollup@4.69.3)
+    transitivePeerDependencies:
+      - '@biomejs/biome'
+      - '@farmfe/core'
+      - '@nuxt/schema'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - '@sveltejs/sv-utils'
+      - '@types/node'
+      - '@vitejs/devtools'
+      - bun-types-no-globals
+      - confbox
+      - dotenv
+      - esbuild
+      - eslint
+      - giget
+      - jiti
+      - less
+      - magic-string
+      - meow
+      - mlly
+      - optionator
+      - oxc-parser
+      - oxlint
+      - rollup
+      - sass
+      - sass-embedded
+      - stylelint
+      - stylus
+      - sugarss
+      - supports-color
+      - sv
+      - svelte-check
+      - terser
+      - tsx
+      - typescript
+      - unloader
+      - vue-tsc
+      - webpack
+      - yaml
+
+  '@nuxt/vite-server@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       defu: 6.1.7
       exsolve: 1.2.0
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       pathe: 2.0.3
       rou3: 0.9.2
       srvx: 1.0.8
@@ -11510,14 +11535,14 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@nuxt/vite-server@4.7.1(e101ffbcfe325b7bd38b58c24a19cdef)':
+  '@nuxt/vite-server@4.7.1(d3d49bef69e99ffc47b505efbedc96c7)':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3))
       defu: 6.1.7
       exsolve: 1.2.0
       mocked-exports: 0.1.1
       my-bad: 1.3.1(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))
-      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
       pathe: 2.0.3
       rou3: 0.9.2
       srvx: 1.0.8
@@ -12807,14 +12832,14 @@ snapshots:
 
   '@ui-sdk/core@0.1.0-beta.20': {}
 
-  '@ui-sdk/vue@0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(vue@3.5.47(typescript@7.0.2))':
+  '@ui-sdk/vue@0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@ui-sdk/core': 0.1.0-beta.20
       vue: 3.5.47(typescript@7.0.2)
     optionalDependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@nuxt/schema': 4.7.1
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
 
   '@ungap/structured-clone@1.4.0': {}
 
@@ -12912,6 +12937,14 @@ snapshots:
     dependencies:
       valibot: 1.5.0(typescript@7.0.2)
 
+  '@valibot/to-json-schema@1.8.0(valibot@1.6.0(typescript@7.0.2))':
+    dependencies:
+      valibot: 1.6.0(typescript@7.0.2)
+
+  '@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@7.0.2))':
+    dependencies:
+      valibot: 1.6.0(typescript@7.0.2)
+
   '@vercel/cli-config@0.4.0':
     dependencies:
       xdg-app-paths: 5.1.0
@@ -12948,18 +12981,18 @@ snapshots:
       '@vercel/cli-exec': 1.0.1
       jose: 5.10.0
 
-  '@vite-hub/auth@0.7.0(98ffdf5569a3aa4e3250f2af73fbcce8)':
+  '@vite-hub/auth@0.7.0(3cb9af534fe1c97c93da477fb64bbbc1)':
     dependencies:
       '@noble/hashes': 2.4.0
       '@types/json-schema': 7.0.15
       '@types/mdast': 4.0.4
       '@types/node': 24.19.4
-      '@vite-hub/env': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@vite-hub/env': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
       '@vite-hub/web-container': 0.7.0(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      better-auth: 1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2))
+      better-auth: 1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2))
       better-auth-rou3: rou3@0.9.2
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       h3: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
       nitro: 3.0.261103-rc
       nostics: 1.4.0
@@ -12969,7 +13002,7 @@ snapshots:
       valibot: 1.5.0(typescript@7.0.2)
       vue-router: 5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
     optionalDependencies:
-      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.47(typescript@7.0.2)
     transitivePeerDependencies:
@@ -13052,7 +13085,7 @@ snapshots:
       - vue
       - webpack
 
-  '@vite-hub/cli@0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@vite-hub/cli@0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@babel/parser': 8.1.5
       '@dotenvx/primitives': 4.4.0
@@ -13068,27 +13101,27 @@ snapshots:
       yaml: 2.9.1
     optionalDependencies:
       '@vite-hub/forge': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - crossws
       - ocache
       - typescript
 
-  '@vite-hub/cms@0.7.0(4814d25330ee741ebb349f9f513d611f)':
+  '@vite-hub/cms@0.7.0(c0890ec1a5e342feed85c7bf457152ff)':
     dependencies:
       '@comark/html': 0.9.2(katex@0.19.1)(shiki@4.6.0)
-      '@vite-hub/content': 0.7.0(a1cf4db2d107e2f2381820e1868c6713)
-      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/content': 0.7.0(66a70fc601e70181704ab3e5b151f508)
+      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       comark: 0.9.2(katex@0.19.1)(shiki@4.6.0)
       comark-ui: 0.12.2(@comark/html@0.9.2(katex@0.19.1)(shiki@4.6.0))(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/extension-image@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))(@tiptap/extension-list@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/extension-table@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@tiptap/starter-kit@3.35.1)(@tiptap/vue-3@3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(vue@3.5.47(typescript@7.0.2)))(comark@0.9.2(katex@0.19.1)(shiki@4.6.0))(katex@0.19.1)(markdown-it@15.0.3)(shiki@4.6.0)(vue@3.5.47(typescript@7.0.2))
       nostics: 1.4.0
     optionalDependencies:
       '@vite-hub/blob': 0.7.0(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(sharp@0.35.5(@types/node@26.6.6))(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/comments': 0.7.0(ff9fd189a5fa852e4b3fac32b914acc0)
-      better-auth: 1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/comments': 0.7.0(2d456efb106f46b0b766d92d8765f411)
+      better-auth: 1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2))
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@aws-sdk/client-s3'
@@ -13123,18 +13156,18 @@ snapshots:
       - valibot
       - vue
 
-  '@vite-hub/comments@0.7.0(ff9fd189a5fa852e4b3fac32b914acc0)':
+  '@vite-hub/comments@0.7.0(2d456efb106f46b0b766d92d8765f411)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
-      '@vite-hub/auth': 0.7.0(98ffdf5569a3aa4e3250f2af73fbcce8)
-      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/auth': 0.7.0(3cb9af534fe1c97c93da477fb64bbbc1)
+      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@vite-hub/forge': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      '@vite-hub/realtime': 0.7.0(92cb547029068501cced5a568ba5b6a1)
+      '@vite-hub/realtime': 0.7.0(d9c38fd5dfcd201fc2d002d3bfae7ad3)
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
       birpc: 4.2.0
       confbox: 0.3.2
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       h3: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
       nitro: 3.0.261103-rc
       nostics: 1.4.0
@@ -13216,20 +13249,20 @@ snapshots:
       - webpack
       - yjs
 
-  '@vite-hub/content@0.7.0(a1cf4db2d107e2f2381820e1868c6713)':
+  '@vite-hub/content@0.7.0(66a70fc601e70181704ab3e5b151f508)':
     dependencies:
       '@comark/html': 0.9.2(katex@0.19.1)(shiki@4.6.0)
       '@mdream/js': 2.2.0
       '@sqlite.org/sqlite-wasm': 3.54.1-build1
       '@standard-schema/spec': 1.1.0
-      '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
+      '@valibot/to-json-schema': 1.8.0(valibot@1.6.0(typescript@7.0.2))
       '@vite-hub/blob': 0.7.0(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(sharp@0.35.5(@types/node@26.6.6))(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@vite-hub/forge': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       birpc: 4.2.0
       comark: 0.9.2(katex@0.19.1)(shiki@4.6.0)
-      comark-content: 0.5.1(katex@0.19.1)(shiki@4.6.0)(unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))))
+      comark-content: 0.5.1(katex@0.19.1)(shiki@4.6.0)(unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))))
       comark-ui: 0.12.2(@comark/html@0.9.2(katex@0.19.1)(shiki@4.6.0))(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/extension-image@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))(@tiptap/extension-list@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/extension-table@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@tiptap/starter-kit@3.35.1)(@tiptap/vue-3@3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(vue@3.5.47(typescript@7.0.2)))(comark@0.9.2(katex@0.19.1)(shiki@4.6.0))(katex@0.19.1)(markdown-it@15.0.3)(shiki@4.6.0)(vue@3.5.47(typescript@7.0.2))
       diff: 9.0.0
       nostics: 1.4.0
@@ -13242,10 +13275,10 @@ snapshots:
       '@tiptap/extension-table': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
       '@tiptap/pm': 3.35.1
       '@tiptap/starter-kit': 3.35.1
-      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/realtime': 0.7.0(92cb547029068501cced5a568ba5b6a1)
-      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/realtime': 0.7.0(d9c38fd5dfcd201fc2d002d3bfae7ad3)
+      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@aws-sdk/client-s3'
@@ -13271,19 +13304,19 @@ snapshots:
       - valibot
       - vue
 
-  '@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
+  '@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@libsql/client': 0.18.0
       '@sqlite.org/sqlite-wasm': 3.54.1-build1
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
       '@vite-hub/web-container': 0.7.0(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       get-tsconfig: 4.14.3
       jiti: 2.7.0
       nostics: 1.4.0
       pathe: 2.0.3
     optionalDependencies:
-      drizzle-kit: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)
+      drizzle-kit: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)
       postgres: 3.4.10
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
@@ -13294,36 +13327,36 @@ snapshots:
       - utf-8-validate
       - vue
 
-  '@vite-hub/docs@0.7.0(04990da1bd58297af5b05caa06c7aed2)':
+  '@vite-hub/docs@0.7.0(0f42c639cc6aff32ec3f0adb91850175)':
     dependencies:
       '@comark/html': 0.9.2(katex@0.19.1)(shiki@4.6.0)
       '@comark/vue': 0.9.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(katex@0.19.1)(shiki@4.6.0)(vue@3.5.47(typescript@7.0.2))
-      '@nuxt/fonts': 1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.33)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@nuxt/fonts': 1.2.2(@babel/parser@7.29.17)(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.155.0)(postcss@8.5.33)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
-      '@nuxt/ui': 4.13.1(c4d7c9583031f973e1f85b0600d83276)
+      '@nuxt/ui': 4.13.1(66a3fc4906de7839f4c962db086c5344)
       '@takumi-rs/core': 2.22.1(csstype@3.2.4)
       '@ui-sdk/core': 0.1.0-beta.20
-      '@ui-sdk/vue': 0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/content': 0.7.0(a1cf4db2d107e2f2381820e1868c6713)
-      '@vite-hub/kit': 0.7.0(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(vue@3.5.47(typescript@7.0.2))
+      '@ui-sdk/vue': 0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/content': 0.7.0(66a70fc601e70181704ab3e5b151f508)
+      '@vite-hub/kit': 0.7.0(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(vue@3.5.47(typescript@7.0.2))
       '@vite-hub/rate-limit': 0.7.0(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/ui': 0.7.0(a69275c6de2ded9fce3b319fbb19f314)
+      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/ui': 0.7.0(a7332fffd5a16ab8217c97354eb2fdf7)
       '@vite-hub/web-container': 0.7.0(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@vueuse/core': 15.1.0(vue@3.5.47(typescript@7.0.2))
       comark: 0.9.2(katex@0.19.1)(shiki@4.6.0)
-      comark-content: 0.5.1(katex@0.19.1)(shiki@4.6.0)(unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))))
+      comark-content: 0.5.1(katex@0.19.1)(shiki@4.6.0)(unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))))
       comark-ui: 0.12.2(@comark/html@0.9.2(katex@0.19.1)(shiki@4.6.0))(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/extension-image@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))(@tiptap/extension-list@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/extension-table@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@tiptap/starter-kit@3.35.1)(@tiptap/vue-3@3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(vue@3.5.47(typescript@7.0.2)))(comark@0.9.2(katex@0.19.1)(shiki@4.6.0))(katex@0.19.1)(markdown-it@15.0.3)(shiki@4.6.0)(vue@3.5.47(typescript@7.0.2))
       comark-zoom: 0.14.5(@comark/html@0.9.2(katex@0.19.1)(shiki@4.6.0))(comark@0.9.2(katex@0.19.1)(shiki@4.6.0))(vue@3.5.47(typescript@7.0.2))
       defu: 6.1.7
       nostics: 1.4.0
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       nuxt-agent-discovery: 0.8.3(@nuxt/schema@4.7.1)(comark@0.9.2(katex@0.19.1)(shiki@4.6.0))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
-      nuxt-link-checker: 6.0.5(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
-      nuxt-og-image: 7.3.1(6dd76aeacbc7154ddcc3fcc0855963b9)
-      nuxt-schema-org: 7.1.3(@nuxt/schema@4.7.1)(@unhead/vue@3.5.5(@oxc-project/types@0.160.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unhead@3.5.5(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(valibot@1.5.0(typescript@7.0.2))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
-      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxt-link-checker: 6.0.5(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxt-og-image: 7.3.1(7df804c4c3cc4f5ad743b0664e4f8e7a)
+      nuxt-schema-org: 7.1.3(@nuxt/schema@4.7.1)(@unhead/vue@3.5.5(@oxc-project/types@0.160.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unhead@3.5.5(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(valibot@1.6.0(typescript@7.0.2))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
       postcss: 8.5.33
       rou3: 1.0.0
       shiki: 4.6.0
@@ -13473,7 +13506,7 @@ snapshots:
       - webpack
       - yjs
 
-  '@vite-hub/env@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@vite-hub/env@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@env-spec/parser': 0.6.3
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
@@ -13483,7 +13516,7 @@ snapshots:
       nostics: 1.4.0
       valibot: 1.5.0(typescript@7.0.2)
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - crossws
@@ -13499,17 +13532,17 @@ snapshots:
       - ocache
       - typescript
 
-  '@vite-hub/kit@0.7.0(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(vue@3.5.47(typescript@7.0.2))':
+  '@vite-hub/kit@0.7.0(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@ui-sdk/core': 0.1.0-beta.20
-      '@ui-sdk/vue': 0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(vue@3.5.47(typescript@7.0.2))
+      '@ui-sdk/vue': 0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(vue@3.5.47(typescript@7.0.2))
       vue: 3.5.47(typescript@7.0.2)
     optionalDependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@nuxt/schema': 4.7.1
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
 
-  '@vite-hub/kv@0.7.0(@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@vite-hub/kv@0.7.0(@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
@@ -13522,7 +13555,7 @@ snapshots:
       unstorage: 2.0.0-beta.0
       valibot: 1.5.0(typescript@7.0.2)
     optionalDependencies:
-      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - crossws
@@ -13560,7 +13593,7 @@ snapshots:
       - ocache
       - typescript
 
-  '@vite-hub/realtime@0.7.0(92cb547029068501cced5a568ba5b6a1)':
+  '@vite-hub/realtime@0.7.0(d9c38fd5dfcd201fc2d002d3bfae7ad3)':
     dependencies:
       '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
       '@tiptap/extension-blockquote': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
@@ -13574,10 +13607,10 @@ snapshots:
       '@tiptap/starter-kit': 3.35.1
       '@tiptap/y-tiptap': 3.3.1(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.0)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@types/json-schema': 7.0.15
-      '@vite-hub/auth': 0.7.0(98ffdf5569a3aa4e3250f2af73fbcce8)
+      '@vite-hub/auth': 0.7.0(3cb9af534fe1c97c93da477fb64bbbc1)
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       h3: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
       ioredis: 6.1.1(supports-color@10.2.2)
       lib0: 0.2.120
@@ -13660,20 +13693,21 @@ snapshots:
       - vitest
       - webpack
 
-  '@vite-hub/runtime@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)':
+  '@vite-hub/runtime@0.16.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)':
     dependencies:
       '@standard-schema/spec': 1.1.0
-      '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
+      '@valibot/to-json-schema': 1.8.1(valibot@1.6.0(typescript@7.0.2))
       h3: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
       nostics: 1.4.0
       standard-context: 0.0.4
-      valibot: 1.5.0(typescript@7.0.2)
+      undici: 8.13.1
+      valibot: 1.6.0(typescript@7.0.2)
     transitivePeerDependencies:
       - crossws
       - ocache
       - typescript
 
-  '@vite-hub/runtime@https://pkg.pr.new/vite-hub/vitehub/@vite-hub/runtime@6b1390a3c71ac640d03c606ff9373ac8beaf4c67(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)':
+  '@vite-hub/runtime@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
@@ -13716,22 +13750,24 @@ snapshots:
       - unloader
       - webpack
 
-  '@vite-hub/schedule@https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)':
+  '@vite-hub/schedule@0.16.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)':
     dependencies:
-      '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
-      '@vite-hub/runtime': https://pkg.pr.new/vite-hub/vitehub/@vite-hub/runtime@6b1390a3c71ac640d03c606ff9373ac8beaf4c67(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      cron-schedule: 6.0.0
-      esbuild: 0.28.2
+      '@standard-schema/spec': 1.1.0
+      '@valibot/to-json-schema': 1.8.1(valibot@1.6.0(typescript@7.0.2))
+      '@vite-hub/runtime': 0.16.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
+      cron-schedule: 8.0.1
+      magic-string: 1.4.5
       nostics: 1.4.0
-      valibot: 1.5.0(typescript@7.0.2)
+      valibot: 1.6.0(typescript@7.0.2)
     optionalDependencies:
+      nitro: 3.0.261103-rc
       vite: '@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)'
     transitivePeerDependencies:
       - crossws
       - ocache
       - typescript
 
-  '@vite-hub/source@0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
+  '@vite-hub/source@0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
@@ -13740,7 +13776,7 @@ snapshots:
       ocache: 0.3.2
     optionalDependencies:
       '@vite-hub/forge': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       nitro: 3.0.261103-rc
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.47(typescript@7.0.2)
@@ -13748,7 +13784,7 @@ snapshots:
       - crossws
       - typescript
 
-  '@vite-hub/ui@0.7.0(a69275c6de2ded9fce3b319fbb19f314)':
+  '@vite-hub/ui@0.7.0(a7332fffd5a16ab8217c97354eb2fdf7)':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1
@@ -13769,8 +13805,8 @@ snapshots:
       '@shikijs/themes': 4.6.0
       '@types/node': 24.19.4
       '@ui-sdk/core': 0.1.0-beta.20
-      '@ui-sdk/vue': 0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/comments': 0.7.0(ff9fd189a5fa852e4b3fac32b914acc0)
+      '@ui-sdk/vue': 0.1.0-beta.20(@nuxt/kit@4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.20)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/comments': 0.7.0(2d456efb106f46b0b766d92d8765f411)
       '@vite-hub/web-container': 0.7.0(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@xterm/addon-fit': 0.11.0
       '@xterm/xterm': 6.0.0
@@ -13885,16 +13921,16 @@ snapshots:
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.47(typescript@7.0.2)
 
-  '@vite-hub/workspace@0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
+  '@vite-hub/workspace@0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       '@vercel/nft': 1.11.18(rollup@4.69.3)(supports-color@10.2.2)
       '@vite-hub/blob': 0.7.0(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(sharp@0.35.5(@types/node@26.6.6))(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@vite-hub/markdown-template': 0.7.0(katex@0.19.1)(shiki@4.6.0)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
       '@vite-hub/sandbox': 0.7.0(acorn@8.19.0)(crossws@0.4.17(srvx@1.0.8))(esbuild@0.28.2)(ocache@0.3.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       ai: 7.0.188(zod@4.6.7)
       birpc: 4.2.0
       defu: 6.1.7
@@ -13908,7 +13944,7 @@ snapshots:
       yaml: 2.9.1
     optionalDependencies:
       '@vite-hub/forge': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@aws-sdk/client-s3'
@@ -14496,10 +14532,10 @@ snapshots:
 
   baseline-browser-mapping@2.11.41: {}
 
-  better-auth@1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2)):
+  better-auth@1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2)):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
+      '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))
       '@better-auth/kysely-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)
       '@better-auth/memory-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
       '@better-auth/mongo-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -14516,8 +14552,8 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      drizzle-kit: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-kit: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       vitest: 5.1.0(@types/node@26.6.6)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       vue: 3.5.47(typescript@7.0.2)
     transitivePeerDependencies:
@@ -14806,7 +14842,7 @@ snapshots:
     optionalDependencies:
       '@comark/html': 0.9.2(katex@0.19.1)(shiki@4.6.0)
 
-  comark-content@0.5.1(katex@0.19.1)(shiki@4.6.0)(unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))):
+  comark-content@0.5.1(katex@0.19.1)(shiki@4.6.0)(unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))):
     dependencies:
       comark: 0.9.2(katex@0.19.1)(shiki@4.6.0)
       hookable: 6.1.2
@@ -14815,7 +14851,7 @@ snapshots:
       slugify: 1.6.9
       ufo: 1.6.4
     optionalDependencies:
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
     transitivePeerDependencies:
       - beautiful-mermaid
       - katex
@@ -15193,6 +15229,8 @@ snapshots:
 
   cron-schedule@6.0.0: {}
 
+  cron-schedule@8.0.1: {}
+
   croner@11.0.1: {}
 
   cross-spawn@7.1.2:
@@ -15320,10 +15358,10 @@ snapshots:
 
   d3-timer@3.0.2: {}
 
-  db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)):
+  db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)):
     optionalDependencies:
       '@libsql/client': 0.18.0
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
 
   debug@4.4.3(supports-color@10.2.2):
     dependencies:
@@ -15430,16 +15468,16 @@ snapshots:
 
   dotenv@17.4.2: {}
 
-  drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0):
+  drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       oxc-parser: 0.155.0
 
-  drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7):
+  drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7):
     optionalDependencies:
       '@libsql/client': 0.18.0
       postgres: 3.4.10
-      valibot: 1.5.0(typescript@7.0.2)
+      valibot: 1.6.0(typescript@7.0.2)
       zod: 4.6.7
 
   dunder-proto@1.0.1:
@@ -16830,7 +16868,7 @@ snapshots:
       cookie-es: 3.1.1
       croner: 11.0.1
       crossws: 0.3.5
-      db0: 0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
+      db0: 0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))
       defu: 6.1.7
       destr: 2.0.5
       dot-prop: 10.2.0
@@ -16875,7 +16913,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       unimport: 7.0.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)
       unplugin-utils: 0.3.2
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
       untyped: 2.0.0
       unwasm: 0.5.3
       youch: 4.1.1
@@ -16924,7 +16962,7 @@ snapshots:
       - webpack
     optional: true
 
-  nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+  nitropack@2.14.0(@libsql/client@0.18.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.4.2
       '@rollup/plugin-alias': 6.0.1(rollup@4.69.3)
@@ -16945,7 +16983,7 @@ snapshots:
       cookie-es: 3.1.1
       croner: 11.0.1
       crossws: 0.3.5
-      db0: 0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
+      db0: 0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))
       defu: 6.1.7
       destr: 2.0.5
       dot-prop: 10.2.0
@@ -16990,7 +17028,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       unimport: 7.0.3(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unplugin-utils: 0.3.2
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
       untyped: 2.0.0
       unwasm: 0.5.3
       youch: 4.1.1
@@ -17091,7 +17129,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  nuxt-link-checker@6.0.5(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
+  nuxt-link-checker@6.0.5(@nuxt/schema@4.7.1)(aws4fetch@1.0.20)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
     dependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@vueuse/core': 15.1.0(vue@3.5.47(typescript@7.0.2))
@@ -17100,16 +17138,16 @@ snapshots:
       diff: 9.0.0
       fuse.js: 7.5.0
       magic-string: 1.4.5
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
-      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
-      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
+      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
       ofetch: 1.5.1
       pathe: 2.0.3
       radix3: 1.1.2
       site-config-stack: 5.1.1(vue@3.5.47(typescript@7.0.2))
       ufo: 1.6.4
       ultrahtml: 1.7.0
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -17142,7 +17180,7 @@ snapshots:
       - vue
       - zod
 
-  nuxt-og-image@7.3.1(6dd76aeacbc7154ddcc3fcc0855963b9):
+  nuxt-og-image@7.3.1(7df804c4c3cc4f5ad743b0664e4f8e7a):
     dependencies:
       '@clack/prompts': 1.9.0
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
@@ -17158,9 +17196,9 @@ snapshots:
       magic-string: 1.4.5
       magicast: 0.5.5
       mocked-exports: 0.1.1
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
-      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
-      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
+      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
       nypm: 0.6.12
       object-identity: 0.2.3
       ofetch: 1.5.1
@@ -17175,14 +17213,14 @@ snapshots:
       ufo: 1.6.4
       ultrahtml: 1.7.0
       unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))
+      unstorage: 1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))
     optionalDependencies:
       '@takumi-rs/core': 2.22.1(csstype@3.2.4)
       fontless: 1.4.0(devframe@1.4.0(cac@7.1.1)(ocache@0.3.2)(srvx@1.0.8))(esbuild@0.28.2)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.34)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       sharp: 0.35.5(@types/node@26.6.6)
       tailwindcss: 4.3.5
       unifont: 1.0.3
-      valibot: 1.5.0(typescript@7.0.2)
+      valibot: 1.6.0(typescript@7.0.2)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@farmfe/core'
@@ -17204,19 +17242,19 @@ snapshots:
       - vue
       - webpack
 
-  nuxt-schema-org@7.1.3(@nuxt/schema@4.7.1)(@unhead/vue@3.5.5(@oxc-project/types@0.160.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unhead@3.5.5(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(valibot@1.5.0(typescript@7.0.2))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
+  nuxt-schema-org@7.1.3(@nuxt/schema@4.7.1)(@unhead/vue@3.5.5(@oxc-project/types@0.160.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unhead@3.5.5(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(valibot@1.6.0(typescript@7.0.2))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
     dependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@unhead/vue': 3.5.5(@oxc-project/types@0.160.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       defu: 6.1.7
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
-      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
-      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
+      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
       ufo: 1.6.4
       unhead: 3.5.5(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       vue: 3.5.47(typescript@7.0.2)
     optionalDependencies:
-      valibot: 1.5.0(typescript@7.0.2)
+      valibot: 1.6.0(typescript@7.0.2)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@nuxt/schema'
@@ -17248,15 +17286,15 @@ snapshots:
       - unplugin
       - vue
 
-  nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
+  nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
     dependencies:
       '@nuxt/devalue': 2.0.2
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       consola: 3.4.2
       defu: 6.1.7
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       nuxt-site-config-kit: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))
-      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxtseo-shared: 6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
       site-config-stack: 5.1.1(vue@3.5.47(typescript@7.0.2))
       ufo: 1.6.4
       vue: 3.5.47(typescript@7.0.2)
@@ -17273,7 +17311,7 @@ snapshots:
       - unplugin
       - zod
 
-  nuxt@4.7.1(4f9116b523ee74c00aa948179006c674):
+  nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e):
     dependencies:
       '@dxup/nuxt': 0.5.11(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@jridgewell/trace-mapping': 0.3.31
@@ -17281,12 +17319,12 @@ snapshots:
       '@nuxt/devalue': 2.0.2
       '@nuxt/devtools-onboard': 4.3.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
-      '@nuxt/nitro-server': 4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(typescript@7.0.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      '@nuxt/nitro-v3-server': 4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rollup@4.69.3)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@nuxt/nitro-server': 4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(typescript@7.0.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@nuxt/nitro-v3-server': 4.7.1(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(acorn@8.19.0)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rollup@4.69.3)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@nuxt/schema': 4.7.1
       '@nuxt/telemetry': 2.9.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
-      '@nuxt/vite-builder': 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@types/node@26.6.6)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(optionator@0.9.4)(oxc-parser@0.155.0)(oxlint@1.93.0(oxlint-tsgolint@7.0.2006)(vite-plus@1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)))(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(vue@3.5.47(typescript@7.0.2))(yaml@2.9.1)
-      '@nuxt/vite-server': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@nuxt/vite-builder': 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@nuxt/schema@4.7.1)(@types/node@26.6.6)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(optionator@0.9.4)(oxc-parser@0.155.0)(oxlint@1.93.0(oxlint-tsgolint@7.0.2006)(vite-plus@1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)))(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(vue@3.5.47(typescript@7.0.2))(yaml@2.9.1)
+      '@nuxt/vite-server': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@unhead/vue': 3.5.5(@oxc-project/types@0.160.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@vue/shared': 3.5.47
       chokidar: 6.0.0
@@ -17428,7 +17466,7 @@ snapshots:
       - xml2js
       - yaml
 
-  nuxt@4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1):
+  nuxt@4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1):
     dependencies:
       '@dxup/nuxt': 0.5.11(@nuxt/schema@4.7.1)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)
       '@jridgewell/trace-mapping': 0.3.31
@@ -17436,12 +17474,12 @@ snapshots:
       '@nuxt/devalue': 2.0.2
       '@nuxt/devtools-onboard': 4.3.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3))
-      '@nuxt/nitro-server': 4.7.1(3350a733c2f416ea49541486efd03d84)
-      '@nuxt/nitro-v3-server': 4.7.1(5ffafef950b4c783db9a1fedbb6658fc)
+      '@nuxt/nitro-server': 4.7.1(565c8617ee703caca803a112c9d4cade)
+      '@nuxt/nitro-v3-server': 4.7.1(23966195dfac4f96f295d0d49715a956)
       '@nuxt/schema': 4.7.1
       '@nuxt/telemetry': 2.9.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)))
-      '@nuxt/vite-builder': 4.7.1(c985c255fd0f39e411cd8040358df857)
-      '@nuxt/vite-server': 4.7.1(e101ffbcfe325b7bd38b58c24a19cdef)
+      '@nuxt/vite-builder': 4.7.1(5827d4d8dfdbc8b5e7eb4dd93da81b05)
+      '@nuxt/vite-server': 4.7.1(d3d49bef69e99ffc47b505efbedc96c7)
       '@unhead/vue': 3.5.5(@oxc-project/types@0.160.0)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vue@3.5.47(typescript@7.0.2))
       '@vue/shared': 3.5.47
       chokidar: 6.0.0
@@ -17584,20 +17622,20 @@ snapshots:
       - yaml
     optional: true
 
-  nuxtseo-shared@6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
+  nuxtseo-shared@6.0.6(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7))(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7):
     dependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@nuxt/schema': 4.7.1
       consola: 3.4.2
       defu: 6.1.7
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
       ofetch: 1.5.1
       radix3: 1.1.2
       std-env: 4.3.0
       ufo: 1.6.4
       vue: 3.5.47(typescript@7.0.2)
     optionalDependencies:
-      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
+      nuxt-site-config: 5.1.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue@3.5.47(typescript@7.0.2))(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
       - confbox
@@ -18669,6 +18707,8 @@ snapshots:
 
   undici@7.30.2: {}
 
+  undici@8.13.1: {}
+
   undici@8.14.0: {}
 
   unenv@2.0.0-rc.24:
@@ -19077,7 +19117,7 @@ snapshots:
       escape-string-regexp: 5.0.0
       ufo: 1.6.4
 
-  unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))):
+  unstorage@1.17.6(aws4fetch@1.0.20)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -19089,7 +19129,7 @@ snapshots:
       ufo: 1.6.4
     optionalDependencies:
       aws4fetch: 1.0.20
-      db0: 0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
+      db0: 0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))
 
   unstorage@2.0.0-beta.0: {}
 
@@ -19127,6 +19167,10 @@ snapshots:
   util-deprecate@1.0.2: {}
 
   valibot@1.5.0(typescript@7.0.2):
+    optionalDependencies:
+      typescript: 7.0.2
+
+  valibot@1.6.0(typescript@7.0.2):
     optionalDependencies:
       typescript: 7.0.2
 
@@ -19391,66 +19435,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite-doctor@0.3.3(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@loadsheet/mcp': 0.1.7
-      '@shadcn/lint': 0.2.5(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.74.0
-      '@typescript-eslint/visitor-keys': 8.74.0
-      '@vue/compiler-sfc': 3.5.47
-      c12: 4.0.0-rc.4(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)
-      cac: 7.1.1
-      consola: 3.4.2
-      defu: 6.1.7
-      eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
-      eslint-plugin-vue: 10.13.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.5.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
-      ignore: 7.0.17
-      magic-string: 1.4.5
-      mdast-util-from-markdown: 2.1.0(supports-color@10.2.2)
-      mime: 4.1.2
-      nostics: 1.4.0
-      oxc-parser: 0.160.0
-      path-to-regexp: 6.3.0
-      pathe: 2.0.3
-      picomatch: 4.0.7
-      postcss: 8.5.33
-      postcss-selector-parser: 7.2.1
-      radix3: 1.1.2
-      readerly: 0.1.1
-      semver: 7.8.6
-      std-env: 4.3.0
-      tinyglobby: 0.2.17
-      typescript: 6.0.3
-      unimport: 7.0.3(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      unimport-nitro-v6: unimport@6.4.0(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      unimport-nitro-v65: unimport@6.5.0(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      vue-eslint-parser: 10.5.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
-      yaml: 2.9.1
-    optionalDependencies:
-      nuxt: 4.7.1(4f9116b523ee74c00aa948179006c674)
-      vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - '@stylistic/eslint-plugin'
-      - '@typescript/native'
-      - acorn
-      - bun-types-no-globals
-      - dotenv
-      - esbuild
-      - giget
-      - jiti
-      - magicast
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-      - webpack
-
-  vite-doctor@0.3.3(e7b8468c47df5e2990b69924d1784784):
+  vite-doctor@0.3.3(49404f7968752e94e4a7f34c6b883100):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@loadsheet/mcp': 0.1.7
@@ -19488,7 +19473,7 @@ snapshots:
       vue-eslint-parser: 10.5.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
       yaml: 2.9.1
     optionalDependencies:
-      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@libsql/client@0.18.0)(@oxc-project/types@0.160.0)(@types/node@26.6.6)(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(aws4fetch@1.0.20)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4(@libsql/client@0.18.0)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(optionator@0.9.4)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup-plugin-visualizer@7.3.0(rolldown@1.3.4)(rollup@4.69.3))(rollup@4.69.3)(srvx@1.0.8)(supports-color@10.2.2)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
       vite: '@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
@@ -19509,17 +19494,76 @@ snapshots:
       - unloader
       - webpack
 
-  vite-hub@0.7.0(cbd5e9ab24f1884e63d8cb4a557a43fe):
+  vite-doctor@0.3.3(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@loadsheet/mcp': 0.1.7
+      '@shadcn/lint': 0.2.5(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/visitor-keys': 8.74.0
+      '@vue/compiler-sfc': 3.5.47
+      c12: 4.0.0-rc.4(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)
+      cac: 7.1.1
+      consola: 3.4.2
+      defu: 6.1.7
+      eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
+      eslint-plugin-vue: 10.13.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.5.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+      ignore: 7.0.17
+      magic-string: 1.4.5
+      mdast-util-from-markdown: 2.1.0(supports-color@10.2.2)
+      mime: 4.1.2
+      nostics: 1.4.0
+      oxc-parser: 0.160.0
+      path-to-regexp: 6.3.0
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      postcss: 8.5.33
+      postcss-selector-parser: 7.2.1
+      radix3: 1.1.2
+      readerly: 0.1.1
+      semver: 7.8.6
+      std-env: 4.3.0
+      tinyglobby: 0.2.17
+      typescript: 6.0.3
+      unimport: 7.0.3(acorn@8.19.0)(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      unimport-nitro-v6: unimport@6.4.0(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      unimport-nitro-v65: unimport@6.5.0(esbuild@0.28.2)(oxc-parser@0.160.0)(rolldown@1.3.4)(rollup@4.69.3)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vue-eslint-parser: 10.5.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      yaml: 2.9.1
+    optionalDependencies:
+      nuxt: 4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e)
+      vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - '@stylistic/eslint-plugin'
+      - '@typescript/native'
+      - acorn
+      - bun-types-no-globals
+      - dotenv
+      - esbuild
+      - giget
+      - jiti
+      - magicast
+      - rolldown
+      - rollup
+      - supports-color
+      - unloader
+      - webpack
+
+  vite-hub@0.7.0(f59633d5bca686d49212da1905c343b5):
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@types/json-schema': 7.0.15
       '@types/node': 24.19.4
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       '@vite-hub/bundle': 0.7.0(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.3)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/cli': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      '@vite-hub/env': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@vite-hub/cli': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@vite-hub/env': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vite-hub/runtime': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/source': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(crossws@0.4.17(srvx@1.0.8))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(nitro@3.0.261103-rc)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       birpc: 4.2.0
       confbox: 0.3.2
       h3: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
@@ -19534,28 +19578,28 @@ snapshots:
     optionalDependencies:
       '@ai-sdk/provider': 4.0.40
       '@libsql/client': 0.18.0
-      '@vite-hub/auth': 0.7.0(98ffdf5569a3aa4e3250f2af73fbcce8)
+      '@vite-hub/auth': 0.7.0(3cb9af534fe1c97c93da477fb64bbbc1)
       '@vite-hub/blob': 0.7.0(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(sharp@0.35.5(@types/node@26.6.6))(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/cms': 0.7.0(4814d25330ee741ebb349f9f513d611f)
-      '@vite-hub/comments': 0.7.0(ff9fd189a5fa852e4b3fac32b914acc0)
-      '@vite-hub/content': 0.7.0(a1cf4db2d107e2f2381820e1868c6713)
-      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/docs': 0.7.0(04990da1bd58297af5b05caa06c7aed2)
+      '@vite-hub/cms': 0.7.0(c0890ec1a5e342feed85c7bf457152ff)
+      '@vite-hub/comments': 0.7.0(2d456efb106f46b0b766d92d8765f411)
+      '@vite-hub/content': 0.7.0(66a70fc601e70181704ab3e5b151f508)
+      '@vite-hub/database': 0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/docs': 0.7.0(0f42c639cc6aff32ec3f0adb91850175)
       '@vite-hub/forge': 0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      '@vite-hub/kv': 0.7.0(@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@vite-hub/kv': 0.7.0(@vite-hub/database@0.7.0(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(ocache@0.3.2)(postgres@3.4.10)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2)))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vite-hub/markdown-template': 0.7.0(katex@0.19.1)(shiki@4.6.0)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vite-hub/rate-limit': 0.7.0(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      '@vite-hub/realtime': 0.7.0(92cb547029068501cced5a568ba5b6a1)
-      '@vite-hub/schedule': https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2)
-      '@vite-hub/ui': 0.7.0(a69275c6de2ded9fce3b319fbb19f314)
+      '@vite-hub/realtime': 0.7.0(d9c38fd5dfcd201fc2d002d3bfae7ad3)
+      '@vite-hub/schedule': 0.16.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1))(crossws@0.4.17(srvx@1.0.8))(nitro@3.0.261103-rc)(ocache@0.3.2)(typescript@7.0.2)
+      '@vite-hub/ui': 0.7.0(a7332fffd5a16ab8217c97354eb2fdf7)
       '@vite-hub/web-container': 0.7.0(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+      '@vite-hub/workspace': 0.7.0(@vite-hub/forge@0.7.0(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)(typescript@7.0.2))(acorn@8.19.0)(ai@7.0.188(zod@4.6.7))(crossws@0.4.17(srvx@1.0.8))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(esbuild@0.28.2)(katex@0.19.1)(nitro@3.0.261103-rc)(ocache@0.3.2)(oxc-parser@0.155.0)(postgres@3.4.10)(rolldown@1.3.4)(rollup@4.69.3)(sharp@0.35.5(@types/node@26.6.6))(shiki@4.6.0)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       '@vueuse/core': 15.1.0(vue@3.5.47(typescript@7.0.2))
       ai: 7.0.188(zod@4.6.7)
-      better-auth: 1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2))
-      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      better-auth: 1.7.29(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(oxc-parser@0.155.0))(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))(vitest@5.1.0)(vue@3.5.47(typescript@7.0.2))
+      drizzle-orm: 1.0.0-rc.6(@libsql/client@0.18.0)(postgres@3.4.10)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7)
       vite: 8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-      vite-doctor: 0.3.3(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(4f9116b523ee74c00aa948179006c674))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vite-doctor: 0.3.3(acorn@8.19.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.5)(nuxt@4.7.1(24a3ffd7ffcc06e87a3f38ad25652e4e))(rolldown@1.3.4)(rollup@4.69.3)(supports-color@10.2.2)(vite@8.4.1(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       vue: 3.5.47(typescript@7.0.2)
     transitivePeerDependencies:
       - '@farmfe/core'
