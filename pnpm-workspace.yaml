@@ -16,7 +16,7 @@ minimumReleaseAgeExclude:
   # glosslint checks the words of the docs (lint:words).
   - glosslint@0.2.3
   # words-with-agents publishes whohosts.
-  - whohosts@0.1.1
+  - whohosts@0.1.2
 # The @vite-hub/schedule preview depends on the @vite-hub/runtime preview by pkg.pr.new URL, an "exotic"
 # subdependency. Drop this once @vite-hub/schedule/os is published to npm.
 blockExoticSubdeps: false

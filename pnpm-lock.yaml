@@ -215,8 +215,8 @@ importers:
         specifier: ^1.4.0
         version: 1.6.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(yaml@2.9.1)
       whohosts:
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: ^0.1.2
+        version: 0.1.2
 
   docs:
     dependencies:
@@ -9277,8 +9277,8 @@ packages:
     engines: {node: '>= 8'}
     hasBin: true
 
-  whohosts@0.1.1:
-    resolution: {integrity: sha512-1wKl7wPzOv+htri0INy5HKi6VElaQzmpQUWRiwrmJjTOod7yAHaDFqB0V2MIxc2oJg2z9RD+VVBE/6N7RSUleQ==}
+  whohosts@0.1.2:
+    resolution: {integrity: sha512-3kP+cJZhCvOxj4L+uYjcRXPxRH30X+7XPzSw3YqBx2wnTidTYrRPS36V1sqKvpNpQ10nAXokHFmsoTWC2rqxaw==}
     engines: {node: '>=22.12.0'}
 
   why-is-node-running@3.2.1:
@@ -19867,7 +19867,7 @@ snapshots:
     dependencies:
       isexe: 2.0.0
 
-  whohosts@0.1.1: {}
+  whohosts@0.1.2: {}
 
   why-is-node-running@3.2.1: {}
 
