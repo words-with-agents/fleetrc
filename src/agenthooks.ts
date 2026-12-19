@@ -8,7 +8,6 @@
 // shell (code.claude.com/docs/en/hooks, "Exec form and shell form").
 import { existsSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
 import {
   editJsonText,
   isRecord,
@@ -20,7 +19,8 @@ import {
   tildify,
 } from "skillrc/io";
 import { HOOK_AGENTS, type HookAgent } from "./hook.ts";
-import { AGENT_KINDS } from "./kinds.ts";
+import { hookFile as agentHookFile } from "whohosts/hooks";
+import { AGENT_KINDS, currentPlace } from "./kinds.ts";
 import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstall.ts";
 import { places } from "./paths.ts";
 import { messageOf } from "./error-message.ts";
@@ -37,8 +37,11 @@ export const AGENT_NAMES: Record<HookAgent, string> = {
 const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
 
 /** The file that holds the agent's hooks. */
-const hookFile = (agent: HookAgent) =>
-  join(agentHome(agent), agent === "claude-code" ? "settings.json" : "hooks.json");
+const hookFile = (agent: HookAgent) => {
+  const found = agentHookFile(agent, currentPlace());
+  if (found.style === "files") throw new Error(`${agent} keeps its hooks in a folder.`);
+  return found.file;
+};
 
 /** A hook entry in an event's matcher group: shell form, or with `args`, exec form. */
 interface HookHandler {

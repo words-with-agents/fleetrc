@@ -1,7 +1,7 @@
 import { lstatSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { agentLocations, isAgentId } from "@loadsheet/harnesses/locations";
+import { agentLocations, isAgentId } from "whohosts/paths";
 import {
   type AgentInfo,
   type AgentTarget,

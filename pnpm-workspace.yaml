@@ -6,10 +6,6 @@ packages:
 minimumReleaseAgeExclude:
   - skills@1.9.0
   - nostics@1.4.0
-  # @loadsheet/harnesses 0.2.0 and its @loadsheet dependencies came out on 2026-12-03. Drop them once a day old.
-  - "@loadsheet/harnesses@0.2.0"
-  - "@loadsheet/kit@0.2.0"
-  - "@loadsheet/schema@0.2.0"
   - fleethosts@0.1.0
   - skillrc@0.1.0
   # The docs site (docs/) runs on ViteHub 0.7.0, released on 2026-12-02.
@@ -19,6 +15,8 @@ minimumReleaseAgeExclude:
   - vite-doctor@0.3.1
   # glosslint checks the words of the docs (lint:words).
   - glosslint@0.2.3
+  # words-with-agents publishes whohosts.
+  - whohosts@0.1.2
 # The @vite-hub/schedule preview depends on the @vite-hub/runtime preview by pkg.pr.new URL, an "exotic"
 # subdependency. Drop this once @vite-hub/schedule/os is published to npm.
 blockExoticSubdeps: false

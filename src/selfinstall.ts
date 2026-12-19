@@ -18,7 +18,7 @@ import {
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cwdAgentOverrides } from "@loadsheet/harnesses/locations";
+import { cwdAgentOverrides } from "whohosts/paths";
 import { hashDir, isErrno, lstat, removeLink, sameTree, sha256, tildify, xdgDir } from "skillrc/io";
 import { AGENT_XDG_CONFIG_HOME, currentPlace, openCodeXdgOverride } from "./kinds.ts";
 import { paths, places } from "./paths.ts";
