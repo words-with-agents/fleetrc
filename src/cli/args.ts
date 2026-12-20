@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { readConfig } from "../manifest/config.ts";
+import { version } from "../version.ts";
 import { cliName } from "../name.ts";
 import { messageOf } from "../error-message.ts";
 
@@ -180,7 +180,7 @@ const optionLine = (name: Option) => {
   return `  ${`${short}--${name}${arg}`.padEnd(18)} ${text}`;
 };
 
-export const usageText = () =>
+const usageText = () =>
   [
     `Usage: ${cliName()} [command] [options]`,
     "",
@@ -201,7 +201,7 @@ export const usageText = () =>
     `\`${cliName()} <command> --help\` shows a command's options.`,
   ].join("\n");
 
-export function commandHelp(name: string): string {
+function commandHelp(name: string): string {
   // doctor-disable-next-line typescript/boundaries/no-inherited-key-lookup -- the caller has already rejected any name that is not a command
   const entry = COMMANDS[name]!;
   return [
@@ -216,7 +216,7 @@ export function commandHelp(name: string): string {
 /** Commands that only read, where a dry run would be the same as the real thing. */
 export const READ_ONLY = new Set(["status", "list", "agents", "doctor", "diff"]);
 
-/** The arguments after the program name, as `cli` got them. */
+/** The arguments after the program name, as `run` got them. */
 export let argv: readonly string[] = [];
 
 /** --json on the command line, read before (or without) parsing it. */
@@ -247,13 +247,12 @@ const parse = (args: string[]) =>
 
 // The command line `cli` runs, parsed.
 export let values: ReturnType<typeof parse>["values"];
-export let positionals: string[];
 export let command: string;
 export let rest: string[];
 export let dryRun: boolean;
 export let json: boolean;
 
-/** Parses the command line `cli` runs into the bindings above; one it can't parse is a usage error. */
+/** Returns help or version text when the command needs no further work. */
 export function readCommandLine(args: readonly string[]) {
   argv = args;
   let parsed;
@@ -266,10 +265,15 @@ export function readCommandLine(args: readonly string[]) {
       .replace(/(\.) .*/, "$1");
     usageError(`${said} See \`${cliName()} --help\`.`);
   }
-  ({ values, positionals } = parsed);
-  [command = "sync", ...rest] = positionals;
+  values = parsed.values;
+  [command = "sync", ...rest] = parsed.positionals;
   dryRun = values["dry-run"] ?? false;
   json = values.json ?? false;
+  if (values.version) return version;
+  if (values.help) {
+    if (parsed.positionals.length === 0) return usageText();
+    if (Object.hasOwn(COMMANDS, command)) return commandHelp(command);
+  }
 }
 
 /** Human lines: on stdout, or on stderr under --json, so stdout holds only the JSON document. */
@@ -286,16 +290,4 @@ export function usage(message: string): never {
 export function one(name: string): string {
   if (rest.length !== 1) usage(`${command} takes one ${name}`);
   return rest[0]!;
-}
-
-/** --copy and --no-copy for this run, else the choice config.json remembers. */
-export function copyMode(): boolean {
-  if (values.copy && values["no-copy"]) usageError("--copy and --no-copy contradict each other");
-  if (values.copy) return true;
-  if (values["no-copy"]) return false;
-  try {
-    return readConfig()?.copy ?? false;
-  } catch {
-    return false;
-  }
 }

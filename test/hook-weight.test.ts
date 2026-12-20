@@ -19,21 +19,22 @@ const staticImports = (file: string) =>
     ),
   ].map((match) => resolve(dirname(file), (match[1] ?? match[2])!));
 
-/** Every built file a hook run loads before it decides to sync. */
-function hookFiles(): string[] {
+/** The bin, index.mjs and the chunk it imports for this path. */
+function loadedFiles(entry: string): string[] {
   const seen = new Set<string>();
   const visit = (file: string) => {
     if (seen.has(file)) return;
     seen.add(file);
     for (const next of staticImports(file)) visit(next);
   };
-  // cli.mjs imports index.mjs with import(), which imports hook.ts with import() for `hook`.
   visit(cli);
   visit(join(dist, "index.mjs"));
   const index = readFileSync(join(dist, "index.mjs"), "utf8");
-  const hook = /import\("\.\/(hook-[^"]+\.mjs)"\)/.exec(index)?.[1];
-  expect(hook, "index.mjs imports the hook's chunk").toBeDefined();
-  visit(join(dist, hook!));
+  const chunk = [...index.matchAll(/import\("\.\/([^"]+\.mjs)"\)/g)]
+    .map((match) => match[1]!)
+    .find((file) => file.startsWith(`${entry}-`));
+  expect(chunk, `index.mjs imports the ${entry} chunk`).toBeDefined();
+  visit(join(dist, chunk!));
   return [...seen];
 }
 
@@ -70,15 +71,29 @@ const SYNC_ONLY = [
   "detectAgents",
 ];
 
-describe("a session hook", () => {
-  it("loads the hook and what it needs to decide, not the sync", () => {
+describe("lightweight CLI paths", () => {
+  it.each([
+    { entry: "hook", source: "src/hook.ts", allowed: HOOK_MODULES },
+    {
+      entry: "args",
+      source: "src/cli/args.ts",
+      allowed: [
+        "src/entry.ts",
+        "src/index.ts",
+        "src/name.ts",
+        "src/cli/args.ts",
+        "src/version.ts",
+        "src/error-message.ts",
+      ],
+    },
+  ])("loads $entry without the sync engine", ({ entry, source, allowed }) => {
     expect(existsSync(cli), "build first").toBe(true);
-    const text = hookFiles()
+    const text = loadedFiles(entry)
       .map((file) => readFileSync(file, "utf8"))
       .join("\n");
     const modules = [...text.matchAll(/^\/\/(?:#region)? (src\/\S+\.ts)$/gm)].map((m) => m[1]!);
-    expect(modules).toContain("src/hook.ts");
-    expect(modules.filter((module) => !HOOK_MODULES.includes(module))).toEqual([]);
+    expect(modules).toContain(source);
+    expect(modules.filter((module) => !allowed.includes(module))).toEqual([]);
     const declared = SYNC_ONLY.filter((name) =>
       new RegExp(`\\b(?:function\\*?|class|const|let|var)\\s+${name}(?:\\$\\d+)?\\b`).test(text),
     );

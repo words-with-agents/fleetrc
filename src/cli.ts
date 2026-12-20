@@ -22,24 +22,19 @@ import { commandOnPath, launcherNode, launcherPath, selfInstall } from "./selfin
 import { manifestSpec } from "./run-sync.ts";
 import { cliName } from "./name.ts";
 import { TimerError } from "./timer.ts";
-import { version } from "./version.ts";
 import {
   COMMANDS,
   type Option,
   READ_ONLY,
   command,
-  commandHelp,
   dryRun,
   emit,
   json,
   one,
-  positionals,
-  readCommandLine,
   rest,
   say,
   usage,
   usageError,
-  usageText,
   values,
 } from "./cli/args.ts";
 import { checkFleetArgs, fleetCommand } from "./cli/fleet.ts";
@@ -123,24 +118,12 @@ async function merge() {
 }
 
 async function main(): Promise<number> {
-  if (values.version) {
-    console.log(version);
-    return 0;
-  }
-  if (positionals.length === 0 && values.help) {
-    console.log(usageText());
-    return 0;
-  }
   const entry = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
   if (!entry) {
     const near = closest(command, Object.keys(COMMANDS));
     usageError(
       `unknown command "${command}"${near ? `; did you mean "${near}"?` : "."} \`${cliName()} --help\` lists the commands`,
     );
-  }
-  if (values.help) {
-    console.log(commandHelp(command));
-    return 0;
   }
   // The hooks the agents run take no options.
   const allowed =
@@ -277,15 +260,7 @@ export function gitProblem(error: GitError): string {
   return `git ${verb ?? ""} failed: ${said.at(-1) ?? `exit ${error.result.code}`}`;
 }
 
-/**
- * Runs the command line `args` (the arguments after the program name) and sets process.exitCode;
- * a command line it can't run exits with code 2.
- */
-export async function cli(args: readonly string[]): Promise<void> {
-  readCommandLine(args);
-
-  process.env.DO_NOT_TRACK ??= "1";
-
+export async function cli(): Promise<void> {
   await main().then(
     (code) => {
       process.exitCode = code;

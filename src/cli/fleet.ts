@@ -12,18 +12,8 @@ import { manifestToEdit, type ManifestTarget } from "../forks.ts";
 import { manifestSpec } from "../run-sync.ts";
 import { cliName } from "../name.ts";
 import { version } from "../version.ts";
-import {
-  argv,
-  copyMode,
-  dryRun,
-  emit,
-  json,
-  rest,
-  say,
-  usage,
-  usageError,
-  values,
-} from "./args.ts";
+import { argv, dryRun, emit, json, rest, say, usage, usageError, values } from "./args.ts";
+import { copyMode } from "./sync.ts";
 
 /** Rejects a fleet action or flag that can't run, before main moves the old install for it. */
 export function checkFleetArgs(action: string | undefined) {
