@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "@vite-hub/schedule": "https://pkg.pr.new/vite-hub/vitehub/@vite-hub/schedule@6b1390a",
+    "@vite-hub/schedule": "0.16.0",
     "cron-schedule": "^6.0.0",
     "fastest-levenshtein": "1.0.16",
     "fleethosts": "^0.1.0",
