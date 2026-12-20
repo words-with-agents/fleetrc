@@ -32,7 +32,12 @@ export interface HostResult {
 }
 
 export function summarize(raw: unknown): HostResult["lastRun"] {
-  if (!isRecord(raw) || typeof raw.finishedAt !== "string") return undefined;
+  if (
+    !isRecord(raw) ||
+    typeof raw.finishedAt !== "string" ||
+    Number.isNaN(Date.parse(raw.finishedAt))
+  )
+    return undefined;
   // A report has skills.total; the cached summary has the number itself.
   const skills =
     typeof raw.skills === "number"
@@ -184,7 +189,7 @@ function heldSource(run: NonNullable<HostResult["lastRun"]>, source: string): bo
 export function markBehind(results: HostResult[], now = Date.now()) {
   const runs = results
     .flatMap((result) => (result.lastRun ? [result.lastRun] : []))
-    .sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1));
+    .sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt));
   const reference = new Map<string, string>();
   for (const run of runs)
     for (const [source, commit] of Object.entries(run.sources)) {
