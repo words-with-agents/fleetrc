@@ -31,13 +31,18 @@ export interface HostResult {
   behind: string[];
 }
 
+function isCompletionTime(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const timestamp =
+    /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/i;
+  if (!timestamp.test(value) || Number.isNaN(Date.parse(value))) return false;
+  // Date.parse rolls February 30 into March. Check the calendar day before applying the offset.
+  const day = value.slice(0, 10);
+  return new Date(day).toISOString().startsWith(day);
+}
+
 export function summarize(raw: unknown): HostResult["lastRun"] {
-  if (
-    !isRecord(raw) ||
-    typeof raw.finishedAt !== "string" ||
-    Number.isNaN(Date.parse(raw.finishedAt))
-  )
-    return undefined;
+  if (!isRecord(raw) || !isCompletionTime(raw.finishedAt)) return undefined;
   // A report has skills.total; the cached summary has the number itself.
   const skills =
     typeof raw.skills === "number"
