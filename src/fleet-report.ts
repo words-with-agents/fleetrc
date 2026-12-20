@@ -31,8 +31,18 @@ export interface HostResult {
   behind: string[];
 }
 
+function isCompletionTime(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const timestamp =
+    /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/i;
+  if (!timestamp.test(value) || Number.isNaN(Date.parse(value))) return false;
+  // Date.parse rolls February 30 into March. Check the calendar day before applying the offset.
+  const day = value.slice(0, 10);
+  return new Date(day).toISOString().startsWith(day);
+}
+
 export function summarize(raw: unknown): HostResult["lastRun"] {
-  if (!isRecord(raw) || typeof raw.finishedAt !== "string") return undefined;
+  if (!isRecord(raw) || !isCompletionTime(raw.finishedAt)) return undefined;
   // A report has skills.total; the cached summary has the number itself.
   const skills =
     typeof raw.skills === "number"
@@ -184,7 +194,7 @@ function heldSource(run: NonNullable<HostResult["lastRun"]>, source: string): bo
 export function markBehind(results: HostResult[], now = Date.now()) {
   const runs = results
     .flatMap((result) => (result.lastRun ? [result.lastRun] : []))
-    .sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1));
+    .sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt));
   const reference = new Map<string, string>();
   for (const run of runs)
     for (const [source, commit] of Object.entries(run.sources)) {

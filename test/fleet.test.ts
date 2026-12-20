@@ -2206,6 +2206,46 @@ describe("markBehind", () => {
     },
   });
 
+  it("compares completion times across UTC offsets", () => {
+    const current = host("air", "2026-11-21T13:58:00Z", "8de87ca0");
+    const old = host("vps", "2026-11-21T14:50:00+01:00", "69147e30");
+    markBehind([current, old], now);
+    expect(current.behind).toEqual([]);
+    expect(old.behind).toEqual(["mine at 69147e3"]);
+  });
+
+  it.each(["not-a-date", "0", "2026-02-30T12:00:00Z", "2026-01-01T12:00:00"])(
+    "keeps the last good run when a host sends %s",
+    async (invalid) => {
+      vi.stubEnv("XDG_STATE_HOME", machine().root);
+      vi.stubEnv("FLEETRC_SSH", "ssh");
+      const reply = (finishedAt: string) => ({
+        code: 0,
+        stderr: "",
+        timedOut: false,
+        truncated: false,
+        stdout: JSON.stringify({ finishedAt, ok: true }),
+      });
+      const finishedAt = new Date().toISOString();
+      const exec = vi
+        .spyOn(execution, "exec")
+        .mockResolvedValueOnce(reply(finishedAt))
+        .mockResolvedValueOnce(reply(invalid));
+      try {
+        await fleet(["air"], "status", "1.2.3");
+        const live = await fleet(["air"], "status", "1.2.3");
+        const cached = await fleet([{ host: "air", offline: true }], "status", "1.2.3");
+        expect(live).toMatchObject([
+          { error: expect.stringContaining("not a fleetrc report"), lastRun: { finishedAt } },
+        ]);
+        expect(cached).toMatchObject([{ lastRun: { finishedAt } }]);
+      } finally {
+        exec.mockRestore();
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+
   it("measures hosts against the newest host that took the source, not one holding it", () => {
     const current = host("air", "2026-11-21T13:58:00Z", "8de87ca0");
     const holding = host("mbp", "2026-11-21T13:59:00Z", "700ccfb0", ["mine"]);

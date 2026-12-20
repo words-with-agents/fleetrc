@@ -138,8 +138,8 @@ async function runOnHost(
 }
 
 /** Why an init that printed its report and exited `code` did not set the host up. */
-function initFailure(report: unknown, code: number | null, stderr: string): string {
-  const why = summarize(report)?.ok === false ? ["its first sync had errors"] : [];
+function initFailure(report: CachedRun["run"], code: number | null, stderr: string): string {
+  const why = report.ok ? [] : ["its first sync had errors"];
   if (why.length === 0) {
     const said = stderr.trim().split("\n").slice(-2).join(" ");
     if (said) why.push(said);
@@ -155,7 +155,7 @@ function parseReport(
   stdout: string,
   init = false,
   requireTimer = false,
-): { report: unknown; timerError?: string } | { error: string } | undefined {
+): { report: CachedRun["run"]; timerError?: string } | { error: string } | undefined {
   const text = stdout.trim();
   const start = text.indexOf("{");
   if (start < 0) return undefined;
@@ -167,7 +167,8 @@ function parseReport(
   }
   if (init && isRecord(raw)) {
     if (raw.ok === false && typeof raw.error === "string") return { error: raw.error };
-    if (!summarize(raw.sync)) return undefined;
+    const report = summarize(raw.sync);
+    if (!report) return undefined;
     const timer = isRecord(raw.timer) ? raw.timer : undefined;
     const timerError =
       typeof timer?.error === "string"
@@ -175,9 +176,10 @@ function parseReport(
         : requireTimer && !timer
           ? "fleetrc init did not report installing the requested timer"
           : undefined;
-    return { report: raw.sync, timerError };
+    return { report, timerError };
   }
-  return summarize(raw) ? { report: raw } : undefined;
+  const report = summarize(raw);
+  return report ? { report } : undefined;
 }
 
 /** What `fleet` runs every host with. */
@@ -282,7 +284,7 @@ async function fleetHost(
       behind: [],
     };
   }
-  const run = "report" in answer ? summarize(answer.report) : undefined;
+  const run = answer.report;
   if (run && !dryRun) cacheRun(cache, run, { host, cacheKey, endpoint, verifiedRefresh });
   const before = lastRun?.program.version;
   // What the host runs once the upgrade went in, told before its sync, which may still fail.
@@ -322,11 +324,11 @@ async function fleetHost(
   return {
     host,
     ...from,
-    reachable: answer.reached ?? false,
+    reachable: answer.reached,
     checked: answer.checked ?? true,
     lastRun,
     ...upgrade,
-    error: answer.error ?? "no report",
+    error: answer.error,
     behind: [],
   };
 }
