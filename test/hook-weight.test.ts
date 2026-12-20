@@ -39,14 +39,7 @@ function loadedFiles(entry: string): string[] {
 }
 
 /** fleetrc's own modules a hook run may load, by the region comments the bundler writes. */
-const HOOK_MODULES = [
-  "src/entry.ts",
-  "src/index.ts",
-  "src/name.ts",
-  "src/hook.ts",
-  "src/paths.ts",
-  "src/kinds.ts",
-];
+const HOOK_MODULES = ["src/entry.ts", "src/index.ts", "src/name.ts", "src/hook.ts", "src/paths.ts"];
 
 /**
  * Functions of the core that fetch or edit what a sync does: git, npm, tar, agent configs, ssh, the

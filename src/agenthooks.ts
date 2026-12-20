@@ -34,7 +34,7 @@ export const AGENT_NAMES: Record<HookAgent, string> = {
 };
 
 /** The agent's config folder, whose presence means the agent is installed here. */
-const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
+export const agentHome = (agent: HookAgent): string => AGENT_KINDS[agent]!.home();
 
 /** The file that holds the agent's hooks. */
 const hookFile = (agent: HookAgent) => {

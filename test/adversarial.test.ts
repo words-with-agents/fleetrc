@@ -12,6 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
+import { hostname } from "node:os";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -1068,7 +1069,12 @@ describe("who holds the sync lock", () => {
       const now = Date.now();
       writeFileSync(
         join(m.stateDir, "sync.lock"),
-        JSON.stringify({ pid: other.pid, started: now - 60_000, at: now - 30_000 }),
+        JSON.stringify({
+          pid: other.pid,
+          host: hostname(),
+          started: now - 60_000,
+          at: now - 30_000,
+        }),
       );
       const report = await m.json("sync");
       expect(report.warnings.join("\n")).toContain(`pid ${other.pid} is now another program`);
@@ -1085,7 +1091,7 @@ describe("who holds the sync lock", () => {
     const started = Math.floor(performance.timeOrigin);
     writeFileSync(
       join(m.stateDir, "sync.lock"),
-      JSON.stringify({ pid: process.pid, started, at: Date.now() }),
+      JSON.stringify({ pid: process.pid, host: hostname(), started, at: Date.now() }),
     );
     const run = await m.run("sync");
     expect(run.code).toBe(1);
