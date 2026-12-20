@@ -1,9 +1,22 @@
 import { type Report } from "skillrc/sync";
 import { LockHeldError } from "skillrc/io";
-import { updateConfig } from "../manifest/config.ts";
+import { readConfig, updateConfig } from "../manifest/config.ts";
 import { formatReport } from "../report-format.ts";
 import { syncManifest, type SyncOptions } from "../run-sync.ts";
-import { copyMode, dryRun, emit, json, values } from "./args.ts";
+import { dryRun, emit, json, usageError, values } from "./args.ts";
+
+/** --copy and --no-copy for this run, else the choice config.json remembers. */
+export function copyMode(): boolean {
+  if (values.copy && values["no-copy"]) usageError("--copy and --no-copy contradict each other");
+  if (values.copy) return true;
+  if (values["no-copy"]) return false;
+  try {
+    return readConfig()?.copy ?? false;
+  } catch {
+    // An unreadable config has no saved preference to apply.
+    return false;
+  }
+}
 
 /** The sync report as the timer's log gets it: the first line starts with the time of the run. */
 export function reportText(report: Report): string {

@@ -22,8 +22,8 @@ import {
   timerEnv,
 } from "../selfinstall.ts";
 import { cliName } from "../name.ts";
-import { copyMode, dryRun, emit, json, rest, say, usage, values } from "./args.ts";
-import { reportText, syncReport } from "./sync.ts";
+import { dryRun, emit, json, rest, say, usage, values } from "./args.ts";
+import { copyMode, reportText, syncReport } from "./sync.ts";
 import { followLauncherNode, installTimer, pendingInitTimer } from "./timer.ts";
 
 const isHookAgent = (agent: string | undefined): agent is HookAgent =>

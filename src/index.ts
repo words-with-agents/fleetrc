@@ -61,10 +61,21 @@ export async function run(argv: readonly string[], name: string): Promise<void> 
   // What programs built on fleetrc run: list.ts reads state.json alone. An error it meets (a
   // state.json it may not read) goes to the CLI, which says it in one line.
   if (command === "list" && action === "--json" && argv.length === 2)
-    return import("./list.ts")
-      .then((list) => list.printSkillList())
-      .catch(() => import("./cli.ts").then(({ cli }) => cli(argv)));
+    return import("./list.ts").then((list) => list.printSkillList()).catch(() => runCli(argv));
   if ((command === "--version" || command === "-v") && argv.length === 1)
     return import("./version.ts").then(({ version }) => console.log(version));
-  return import("./cli.ts").then(({ cli }) => cli(argv));
+  return runCli(argv);
+}
+
+async function runCli(argv: readonly string[]) {
+  const { readCommandLine } = await import("./cli/args.ts");
+  const text = readCommandLine(argv);
+  process.env.DO_NOT_TRACK ??= "1";
+  if (text !== undefined) {
+    console.log(text);
+    process.exitCode = 0;
+    return;
+  }
+  const { cli } = await import("./cli.ts");
+  await cli();
 }
