@@ -152,6 +152,17 @@ describe("hook run", () => {
     expect(started(m)).toHaveLength(2);
   });
 
+  it("syncs once after the clock moves back inside the 15-minute window", async () => {
+    const { m } = await hooked();
+    const stamp = join(m.stateDir, "hook-attempt");
+    writeFileSync(stamp, String(Date.now() + 5 * 60_000));
+    await hook(m, "codex");
+    expect(started(m)).toHaveLength(1);
+    expect(Number(read(stamp))).toBeLessThanOrEqual(Date.now());
+    await hook(m, "claude-code");
+    expect(started(m)).toHaveLength(1);
+  });
+
   it("starts no sync while one holds the lock", async () => {
     const { m } = await hooked();
     // This test's process stands in for a running sync.
@@ -660,6 +671,18 @@ describe("init, status and doctor with the hooks or the timer", () => {
 
     writeFileSync(join(m.stateDir, "hook-ran-codex"), String(Date.now() - 25 * 60 * 60_000));
     expect((await m.run("doctor")).stdout).toMatch(/^warn sync trigger: .*Codex/m);
+  });
+
+  it("warns about a future hook run until a session updates the mark", async () => {
+    const { m } = await hooked({ scheduler: "empty" });
+    const mark = join(m.stateDir, "hook-ran-codex");
+    const future = new Date(Date.now() + 5 * 60_000);
+    writeFileSync(mark, String(future.getTime()));
+    utimesSync(mark, future, future);
+    expect((await m.run("doctor")).stdout).toMatch(/warn session hooks: .*Codex.*future/);
+    await hook(m, "codex");
+    expect(Number(read(mark))).toBeLessThanOrEqual(Date.now());
+    expect((await m.run("doctor")).stdout).toMatch(/Codex's ran within the last day/);
   });
 
   it("init installs the hooks and no timer; status and doctor report the hooks", async () => {

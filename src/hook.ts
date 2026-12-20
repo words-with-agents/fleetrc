@@ -31,6 +31,11 @@ function staleAfterMs(): number {
 /** The timer's log, which syncs started by a hook append to as well. */
 const syncLog = () => join(paths.logs(), "fleetrc-sync.log");
 
+function recent(at: number, windowMs: number): boolean {
+  const age = Date.now() - at;
+  return age >= 0 && age < windowMs;
+}
+
 /**
  * Whether the last attempt is recent. The stamp holds the time of the attempt, not of a finished
  * sync: a sync that fails (offline, a manifest that does not fetch) is tried again only once it is
@@ -43,7 +48,7 @@ function attemptedRecently(): boolean {
   } catch {
     return false;
   }
-  return Number.isFinite(at) && Math.abs(Date.now() - at) < staleAfterMs();
+  return recent(at, staleAfterMs());
 }
 
 /**
@@ -123,7 +128,7 @@ function startSync(why: string, self: typeof import("./selfinstall.ts")) {
 function markRan(agent: HookAgent) {
   const file = paths.hookRan(agent);
   try {
-    if (Date.now() - statSync(file).mtimeMs < 60 * 60_000) return;
+    if (recent(statSync(file).mtimeMs, 60 * 60_000)) return;
   } catch {
     // No mark yet, or one that does not read: write it.
   }

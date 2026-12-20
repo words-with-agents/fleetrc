@@ -227,8 +227,15 @@ function hookRunsCheck(
   };
   const lines = hooks.map(({ agent }) => {
     const at = ran(agent);
-    const fresh = Number.isFinite(at) && Date.now() - at < 24 * 60 * 60_000;
+    const age = Date.now() - at;
     const name = AGENT_NAMES[agent];
+    if (age < 0)
+      return {
+        fresh: false,
+        slow: false,
+        text: `${name}'s last run is in the future. Check the clock and open a session.`,
+      };
+    const fresh = age < 24 * 60 * 60_000;
     if (fresh) {
       const times = describeDurations(readHookDurations(agent));
       return {
