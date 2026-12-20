@@ -20,10 +20,15 @@ export function formatReport(report: Report): string {
   if (report.skills.added.length) lines.push(`  + added: ${list(report.skills.added)}`);
   if (report.skills.updated.length) lines.push(`  ~ updated: ${list(report.skills.updated)}`);
   if (report.skills.removed.length) lines.push(`  - removed: ${list(report.skills.removed)}`);
-  const itemAt = (path: string) => report.files.links.find((link) => link.path === path);
-  for (const path of report.files.added) {
-    const link = itemAt(path);
-    lines.push(`  + ${tildify(path)}${link ? ` (${link.item} from ${link.source})` : ""}`);
+  if (report.files.added.length) {
+    const links = new Map<string, Report["files"]["links"][number]>();
+    for (const link of report.files.links) {
+      if (!links.has(link.path)) links.set(link.path, link);
+    }
+    for (const path of report.files.added) {
+      const link = links.get(path);
+      lines.push(`  + ${tildify(path)}${link ? ` (${link.item} from ${link.source})` : ""}`);
+    }
   }
   if (report.files.updated.length) lines.push(`  ~ updated: ${list(report.files.updated)}`);
   for (const path of report.files.removed) lines.push(`  - ${tildify(path)}`);
@@ -61,9 +66,13 @@ export function formatReport(report: Report): string {
       `  held ${held.source}: ${held.reason}${held.files.length ? `: ${list(held.files)}` : ""}`,
     );
   const review = new Map<string, string[]>();
+  const upstreamEdits = new Set<string>();
   for (const pending of report.pending) {
+    if (pending.reason === "edited") upstreamEdits.add(pending.skill);
     if (pending.reason !== "review") continue;
-    review.set(pending.source, [...(review.get(pending.source) ?? []), pending.skill]);
+    const skills = review.get(pending.source);
+    if (skills) skills.push(pending.skill);
+    else review.set(pending.source, [pending.skill]);
   }
   for (const [source, skills] of review)
     lines.push(
@@ -75,9 +84,7 @@ export function formatReport(report: Report): string {
         `  fork ${pending.skill}: ${pending.source} changed it since you forked it (${list(pending.files)}); see \`fleetrc diff ${pending.skill}\`, merge with \`fleetrc merge ${pending.skill}\``,
       );
   for (const edited of report.edited) {
-    const behind = report.pending.some(
-      (pending) => pending.skill === edited.skill && pending.reason === "edited",
-    );
+    const behind = upstreamEdits.has(edited.skill);
     lines.push(
       `  edited ${edited.skill} (${edited.source}): ${list(edited.files)}${behind ? "; upstream changed too, see `fleetrc diff " + edited.skill + "` or `fleetrc merge " + edited.skill + "`" : ""}`,
     );
