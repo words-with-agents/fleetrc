@@ -48,6 +48,25 @@ async function init(m: Machine, manifest: string, ...args: string[]) {
   return run;
 }
 
+/** A hook script that passes while `pass` exists, else says it started and waits for `release`. */
+function slowHook(m: Machine, name: "hang" | "slow") {
+  const pass = join(m.root, "hook.pass");
+  const started = join(m.root, "hook.started");
+  const release = join(m.root, "hook.release");
+  const script = join(m.root, `${name}.mjs`);
+  writeFileSync(
+    script,
+    [
+      `import { existsSync, writeFileSync } from "node:fs";`,
+      `if (existsSync(${JSON.stringify(pass)})) process.exit(0);`,
+      `writeFileSync(${JSON.stringify(started)}, "");`,
+      `setInterval(() => existsSync(${JSON.stringify(release)}) && process.exit(0), 100);`,
+    ].join("\n"),
+  );
+  writeFileSync(pass, "");
+  return { pass, started, release, run: `"${process.execPath}" "${script}"` };
+}
+
 describe("a sync stopped before it saved state.json", () => {
   async function reviewableFork() {
     const m = machine();
@@ -259,27 +278,12 @@ describe("a sync stopped before it saved state.json", () => {
     async () => {
       const m = machine();
       const vendor = remote(m, "vendor", skills("skills/", "tool"));
-      const pass = join(m.root, "hook.pass");
-      const started = join(m.root, "hook.started");
-      const release = join(m.root, "hook.release");
-      const script = join(m.root, "hang.mjs");
-      // Passes while `pass` exists; otherwise says it started and waits for `release`, so it ends
-      // only when the sync's time limit stops it: after the store took the update, before
-      // state.json records it.
-      writeFileSync(
-        script,
-        [
-          `import { existsSync, writeFileSync } from "node:fs";`,
-          `if (existsSync(${JSON.stringify(pass)})) process.exit(0);`,
-          `writeFileSync(${JSON.stringify(started)}, "");`,
-          `setInterval(() => existsSync(${JSON.stringify(release)}) && process.exit(0), 100);`,
-        ].join("\n"),
-      );
-      writeFileSync(pass, "");
+      // Stop after the store took the update, before state.json records it.
+      const { pass, started, release, run } = slowHook(m, "hang");
       const manifest = m.manifest({
         agents: ["claude-code"],
         sources: [{ id: "vendor", git: vendor.url }],
-        hooks: [{ name: "hang", run: `"${process.execPath}" "${script}"`, on: ["vendor:**"] }],
+        hooks: [{ name: "hang", run, on: ["vendor:**"] }],
       });
       const copy = m.at(".claude", "skills", "tool", "SKILL.md");
       const state = () =>
@@ -329,25 +333,6 @@ describe("a sync stopped before it saved state.json", () => {
 });
 
 describe("merge while a sync runs", () => {
-  /** A hook script that passes while `pass` exists, else says it started and waits for `release`. */
-  function slowHook(m: Machine) {
-    const pass = join(m.root, "hook.pass");
-    const started = join(m.root, "hook.started");
-    const release = join(m.root, "hook.release");
-    const script = join(m.root, "slow.mjs");
-    writeFileSync(
-      script,
-      [
-        `import { existsSync, writeFileSync } from "node:fs";`,
-        `if (existsSync(${JSON.stringify(pass)})) process.exit(0);`,
-        `writeFileSync(${JSON.stringify(started)}, "");`,
-        `setInterval(() => existsSync(${JSON.stringify(release)}) && process.exit(0), 100);`,
-      ].join("\n"),
-    );
-    writeFileSync(pass, "");
-    return { pass, started, release, run: `"${process.execPath}" "${script}"` };
-  }
-
   async function waitFor(file: string) {
     const deadline = Date.now() + 60_000;
     while (!existsSync(file) && Date.now() < deadline)
@@ -360,7 +345,7 @@ describe("merge while a sync runs", () => {
     async () => {
       const m = machine();
       const vendor = remote(m, "vendor", skills("skills/", "tool", "other"));
-      const hook = slowHook(m);
+      const hook = slowHook(m, "slow");
       const manifest = m.manifest({
         agents: ["claude-code"],
         sources: [{ id: "vendor", git: vendor.url }],
