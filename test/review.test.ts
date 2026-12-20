@@ -14,7 +14,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -263,7 +263,8 @@ describe("CX3. fork, adopt and init write only inside the personal clone", () =>
 
 describe("CX4. stale lock takeover admits one sync", () => {
   /** Lock texts for fake syncs; pid 1 left the stale lock and is gone. */
-  const holder = (pid: number) => JSON.stringify({ pid, started: 1, at: Date.now() });
+  const holder = (pid: number) =>
+    JSON.stringify({ pid, host: hostname(), started: 1, at: Date.now() });
   const staleBecause = (lock: NonNullable<ReturnType<typeof readLock>>["holder"]) =>
     lock.pid === 1 ? "its sync is gone" : undefined;
   let dir: string;

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { delimiter, dirname, join, sep } from "node:path";
-import { AGENT_NAMES, describeTrigger, installedHooks } from "./agenthooks.ts";
+import { AGENT_NAMES, agentHome, describeTrigger, installedHooks } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexDeprecatedDir } from "./agents.ts";
 import { type HookAgent, readHookDurations } from "./hook.ts";
 import { conflictLines, loadState, type Source, type State, teamGitProblem } from "skillrc/sync";
@@ -22,7 +22,7 @@ import { claudePluginName } from "skillrc/definitions";
 import { configHasTimer, readConfig, updateConfig } from "./manifest/config.ts";
 import { loadManifest } from "./manifest/load.ts";
 import { manifestName } from "./manifest/locate.ts";
-import { claudeHome, paths, places } from "./paths.ts";
+import { paths, places } from "./paths.ts";
 import { cliName } from "./name.ts";
 import { installedBuild, installedCli, launcherNode, launcherPath } from "./selfinstall.ts";
 import { manifestSpec } from "./run-sync.ts";
@@ -525,7 +525,7 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
  * `fleetrc@skills-dir`. Undefined when there is no plugin folder.
  */
 async function claudePluginCheck(): Promise<Check | undefined> {
-  const dir = join(claudeHome(), "skills", claudePluginName(places()));
+  const dir = join(agentHome("claude-code"), "skills", claudePluginName(places()));
   if (!existsSync(join(dir, ".claude-plugin", "plugin.json"))) return undefined;
   const name = "Claude Code hooks";
   const plugin = `${claudePluginName(places())}@skills-dir`;
@@ -578,7 +578,7 @@ function grokTwiceCheck(state: State): Check | undefined {
     .filter(([id]) => id.startsWith("agentHooks/grok/"))
     .map(([, record]) => record.file);
   if (files.length === 0) return undefined;
-  const settings = join(claudeHome(), "settings.json");
+  const settings = join(agentHome("claude-code"), "settings.json");
   let claude: Map<string, Set<string>>;
   try {
     const raw = readJsonOrNothing(settings);

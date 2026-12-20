@@ -22,7 +22,7 @@ import {
 } from "skillrc/io";
 import { isTag, tagProblem } from "fleethosts";
 import { cronProblem, timeZoneProblem } from "../timer.ts";
-import { HOOK_DEF_AGENTS } from "skillrc/definitions";
+import { HOOK_AGENTS } from "whohosts/hooks";
 import { agentsWith, defaultAgents } from "../kinds.ts";
 import type { Bin } from "../bins.ts";
 
@@ -209,11 +209,11 @@ function fileSpecs(file: string, at: string, raw: Record<string, unknown>): File
         fail(file, `${at}.agentHooks`, "must be a path, or an object of paths by agent id");
       const specs = dict<string>();
       for (const [agent, path] of Object.entries(hooks)) {
-        if (!HOOK_DEF_AGENTS.some((known) => known === agent))
+        if (!HOOK_AGENTS.some((known) => known === agent))
           fail(
             file,
             `${at}.agentHooks.${agent}`,
-            `names an agent fleetrc syncs no hooks for; hooks go to ${HOOK_DEF_AGENTS.join(", ")}`,
+            `names an agent fleetrc syncs no hooks for; hooks go to ${HOOK_AGENTS.join(", ")}`,
           );
         specs[agent] = skillsGlob(file, `${at}.agentHooks.${agent}`, path)!;
       }

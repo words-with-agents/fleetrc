@@ -11,6 +11,7 @@ import { collisions, refusals } from "skillrc/io";
 import {
   clone,
   isWindows,
+  linkOf,
   type Machine,
   machine,
   names,
@@ -374,6 +375,22 @@ describe("names macOS and Windows fold together", () => {
     const again = await m.json("sync");
     expect(allWarnings(again)).toEqual([]);
     expect(again.skills.updated).toEqual([]);
+  });
+
+  it("keeps a manual link when a source changes the case of a skill name", async () => {
+    const { m, rename } = await caseRename();
+    rmSync(m.at(".claude/skills/alpha"), { recursive: true });
+    const other = join(m.root, "other");
+    mkdirSync(other);
+    const path = m.at(".claude/skills/Alpha");
+    symlinkSync(other, path, isWindows ? "junction" : "dir");
+
+    rename();
+    const report = await m.json("sync");
+    expect(linkOf(path)).toBe(other);
+    expect(
+      report.targets.find((target) => target.dir.endsWith(join(".claude", "skills")))!.foreign,
+    ).toEqual(["Alpha"]);
   });
 
   it("R3-4. an edited skill renamed upstream only in case keeps its edit under the new name", async () => {

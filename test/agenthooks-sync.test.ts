@@ -76,7 +76,7 @@ const AGENTS: Agent[] = [
     file: ".gemini/settings.json",
     define: (command) => hookFile(command, "BeforeTool"),
     marked: (command) =>
-      `${JSON.stringify({ hooks: { BeforeTool: [{ fleetrc: "defs", hooks: [{ type: "command", command }] }] } }, null, 2)}\n`,
+      `${JSON.stringify({ hooks: { BeforeTool: [{ fleetrc: "defs", fleetrcSlot: 0, hooks: [{ type: "command", command }] }] } }, null, 2)}\n`,
     emptied: { hooks: {} },
   },
   {
@@ -86,7 +86,7 @@ const AGENTS: Agent[] = [
     file: ".cursor/hooks.json",
     define: (command) => cursorFile(command),
     marked: (command) =>
-      `${JSON.stringify({ version: 1, hooks: { preToolUse: [{ fleetrc: "defs", command }] } }, null, 2)}\n`,
+      `${JSON.stringify({ version: 1, hooks: { preToolUse: [{ fleetrc: "defs", fleetrcSlot: 0, command }] } }, null, 2)}\n`,
     emptied: { version: 1, hooks: {} },
   },
 ];
