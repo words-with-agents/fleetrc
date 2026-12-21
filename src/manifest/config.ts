@@ -1,9 +1,7 @@
 import { realpathSync } from "node:fs";
-import { isRecord, readJson, writeJson } from "skillrc/io";
-import { recordHosts } from "fleethosts";
+import { isRecord, type Places, readJson, writeJson } from "skillrc/io";
 import { paths, places } from "../paths.ts";
-import { locateManifest, remoteManifest, sameManifestHere } from "./locate.ts";
-import { ManifestError } from "./parse.ts";
+import { ManifestError } from "../errors.ts";
 
 /** This machine's settings, in config.json. The manifest is shared; these are not. */
 export interface Config {
@@ -47,6 +45,7 @@ export async function recordConfiguredFleet(
     return;
   }
   if (configured === undefined) return;
+  const { locateManifest, remoteManifest, sameManifestHere } = await import("./locate.ts");
   if (
     spec === configured ||
     (!offline && (await sameManifestHere(spec, configured, { signal }))) ||
@@ -58,6 +57,7 @@ export async function recordConfiguredFleet(
         .catch(() => false)))
   ) {
     signal?.throwIfAborted();
+    const { recordHosts } = await import("fleethosts");
     recordHosts(places(), fleet);
   }
 }
@@ -87,4 +87,16 @@ export function writeConfig(change: Partial<Config> & { manifest: string }) {
 export function updateConfig(change: Partial<Omit<Config, "manifest">>) {
   const config = readConfig();
   if (config) writeJson(paths.config(), { ...config, ...change });
+}
+
+/** The manifest spec a command reads: `override`, or the one config.json names. */
+export function manifestSpec(
+  where: Places,
+  override?: string,
+  command: string = where.program,
+): string {
+  if (override) return override;
+  const config = readConfig();
+  if (!config) throw new ManifestError(`no manifest yet: run \`${command} init <manifest>\` first`);
+  return config.manifest;
 }

@@ -1,15 +1,12 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
-import { type Report } from "skillrc/sync";
-import { isErrno, isRecord, readJsonOrNothing, UserError, tildify } from "skillrc/io";
+import { isErrno, UserError, tildify } from "skillrc/io";
 import { GitError } from "fleethosts/exec";
-import { updateConfig } from "../manifest/config.ts";
-import { loadManifest } from "../manifest/load.ts";
+import { manifestSpec, updateConfig } from "../manifest/config.ts";
 import { type Manifest } from "../manifest/parse.ts";
 import { paths, places } from "../paths.ts";
 import { installedCli, selfInstall, stableNode } from "../selfinstall.ts";
-import { manifestSpec } from "../run-sync.ts";
 import { cliName } from "../name.ts";
 import {
   foreignTimer,
@@ -22,7 +19,6 @@ import {
   recordTimer,
   removeTimer,
   sameAsInstalled,
-  scheduleDrift,
   systemdMissing,
   TIMER_NAME,
   TimerError,
@@ -33,7 +29,7 @@ import {
   timerStatus,
 } from "../timer.ts";
 import { messageOf } from "../error-message.ts";
-import { gitProblem } from "../cli.ts";
+import { gitProblem } from "../git-problem.ts";
 import { dryRun, emit, json, rest, say, usage, usageError, values } from "./args.ts";
 
 /**
@@ -42,6 +38,7 @@ import { dryRun, emit, json, rest, say, usage, usageError, values } from "./args
  * folder. Without the network, the copy from the last sync is used, and `notes` says so.
  */
 async function currentTimerSettings(notes: string[]): Promise<Manifest["timer"]> {
+  const { loadManifest } = await import("../manifest/load.ts");
   const spec = manifestSpec(places(), values.manifest, cliName());
   const scratch = dryRun ? mkdtempSync(join(tmpdir(), "fleetrc-timer-")) : undefined;
   try {
@@ -127,6 +124,7 @@ export async function followLauncherNode(node: string): Promise<string[]> {
   if (!timer || timer.node === node) return [];
   let settings: Manifest["timer"];
   try {
+    const { loadManifest } = await import("../manifest/load.ts");
     settings = (
       await loadManifest(manifestSpec(places(), values.manifest, cliName()), { offline: true })
     ).root.timer;
@@ -202,38 +200,5 @@ export async function timer(action: string | undefined) {
     }
     default:
       return usage("timer takes install, remove or status");
-  }
-}
-
-const isStringList = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === "string");
-
-/** A last-run file in the report format version 1, which this fleetrc's syncs write. */
-const isLastRun = (value: unknown): value is Report =>
-  isRecord(value) &&
-  value.version === 1 &&
-  typeof value.finishedAt === "string" &&
-  typeof value.ok === "boolean" &&
-  isRecord(value.files) &&
-  isStringList(value.warnings) &&
-  isStringList(value.errors) &&
-  Array.isArray(value.targets) &&
-  value.targets.every((target: unknown) => isRecord(target) && isStringList(target.warnings));
-
-export function lastRun(): Report | undefined {
-  const report = readJsonOrNothing(paths.lastRun());
-  return isLastRun(report) ? report : undefined;
-}
-
-/** The installed timer's schedule, when the manifest now names another; see `scheduleDrift`. */
-export async function timerScheduleDrift(): Promise<string | undefined> {
-  try {
-    const loaded = await loadManifest(manifestSpec(places(), values.manifest, cliName()), {
-      offline: true,
-    });
-    return scheduleDrift(loaded.root.timer);
-  } catch {
-    // A manifest that does not load is doctor's to report.
-    return undefined;
   }
 }

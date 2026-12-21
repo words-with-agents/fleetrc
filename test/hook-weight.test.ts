@@ -79,6 +79,20 @@ describe("lightweight CLI paths", () => {
         "src/error-message.ts",
       ],
     },
+    {
+      entry: "cli",
+      source: "src/cli.ts",
+      allowed: [
+        "src/entry.ts",
+        "src/index.ts",
+        "src/name.ts",
+        "src/cli.ts",
+        "src/cli/args.ts",
+        "src/version.ts",
+        "src/error-message.ts",
+        "src/errors.ts",
+      ],
+    },
   ])("loads $entry without the sync engine", ({ entry, source, allowed }) => {
     expect(existsSync(cli), "build first").toBe(true);
     const text = loadedFiles(entry)
