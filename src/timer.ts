@@ -14,6 +14,7 @@ import { exec } from "fleethosts/exec";
 import { paths, stateDir } from "./paths.ts";
 import { findOnPath, launcherPath, timerEnv } from "./selfinstall.ts";
 import { messageOf } from "./error-message.ts";
+import { ExpectedTimerError } from "./errors.ts";
 import { shQuote } from "./sh.ts";
 
 export const TIMER_NAME = "fleetrc-sync";
@@ -246,14 +247,13 @@ function explain(error: ScheduleError): string {
   return `${bug}: ${error.code}: ${error.message}`;
 }
 
-export class TimerError extends Error {
-  /** The machine has no systemd user manager, so it can't have a timer at all. */
-  readonly noSystemd: boolean;
+export class TimerError extends ExpectedTimerError {
   constructor(error: ScheduleError) {
-    super(explain(error));
-    this.noSystemd =
+    super(
+      explain(error),
       osScheduleErrors.SCHEDULE_OS_COMMAND_FAILED.is(error) &&
-      meansNoSystemd(error.data.command, error.data.exitCode, error.data.output);
+        meansNoSystemd(error.data.command, error.data.exitCode, error.data.output),
+    );
   }
 }
 
@@ -320,28 +320,6 @@ export function sameAsInstalled(spec: TimerSpec): boolean | undefined {
   const held = record.files.filter((file) => typeof file === "string" && !file.endsWith(".log"));
   if (!held.every((file) => existsSync(file))) return false;
   return JSON.stringify(record.spec) === JSON.stringify(spec);
-}
-
-/** The schedule of the timer fleetrc installed last, from its record. */
-function installedSchedule(): { cron: string; timeZone: string } | undefined {
-  const raw = readJsonOrNothing(recordFile());
-  if (!isRecord(raw) || !isRecord(raw.spec)) return undefined;
-  const { cron, timeZone } = raw.spec;
-  return typeof cron === "string" && typeof timeZone === "string" ? { cron, timeZone } : undefined;
-}
-
-/**
- * What to say when the manifest's `timer` differs from the schedule the installed timer runs on, or
- * undefined when they agree or no timer was installed.
- */
-export function scheduleDrift(timer: { cron: string; timeZone?: string }): string | undefined {
-  const installed = installedSchedule();
-  const want = { cron: timer.cron, timeZone: timer.timeZone ?? "local" };
-  if (!installed || (installed.cron === want.cron && installed.timeZone === want.timeZone))
-    return undefined;
-  const zone = (spec: { timeZone: string }) =>
-    spec.timeZone === "local" ? "" : ` (${spec.timeZone})`;
-  return `the manifest's timer is now "${want.cron}"${zone(want)}, but the installed timer runs on "${installed.cron}"${zone(installed)}; run \`fleetrc timer install\` to apply it`;
 }
 
 /** The files the OS scheduler reads the timer's command from, where fleetrc's timer would be. */

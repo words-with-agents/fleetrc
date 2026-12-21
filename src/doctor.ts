@@ -30,7 +30,6 @@ import {
   formatTimerStatus,
   machineTimeZone,
   missingTimer,
-  scheduleDrift,
   systemdMissing,
   TimerError,
   type TimerStatus,
@@ -39,7 +38,7 @@ import {
 } from "./timer.ts";
 import { messageOf } from "./error-message.ts";
 import { binProblems } from "./bins.ts";
-import { lastRun } from "./cli/timer.ts";
+import { lastRun, scheduleDrift } from "./schedule-state.ts";
 import { reportWarnings } from "./report-format.ts";
 
 export interface Check {

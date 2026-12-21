@@ -25,6 +25,9 @@ import { cronProblem, timeZoneProblem } from "../timer.ts";
 import { HOOK_AGENTS } from "whohosts/hooks";
 import { agentsWith, defaultAgents } from "../kinds.ts";
 import type { Bin } from "../bins.ts";
+import { ManifestError } from "../errors.ts";
+
+export { ManifestError };
 
 /** A manifest `extends` names, and what the extending manifest leaves out of it. */
 interface Extends {
@@ -41,8 +44,6 @@ export interface Manifest extends PlanRoot {
   timer: { cron: string; timeZone?: string };
   bins: Bin[];
 }
-
-export class ManifestError extends Error {}
 
 export class ManifestBoundaryError extends ManifestError {}
 

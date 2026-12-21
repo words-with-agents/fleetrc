@@ -1,132 +1,109 @@
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { describeTrigger, installedHooks } from "../agenthooks.ts";
-import { agentRows } from "../agents.ts";
-import { conflictLines, forkLines, loadState } from "skillrc/sync";
+import {
+  adoptSkill,
+  diffEntry,
+  diffPending,
+  diffSkill,
+  forkSkill,
+  isMcpEntryId,
+  loadState,
+  mergeSkill,
+  withSyncLock,
+} from "skillrc/sync";
 import { findName, isRecord, nameKey, UserError, tildify } from "skillrc/io";
-import { skillList } from "../list.ts";
-import { readConfig } from "../manifest/config.ts";
 import { editManifest, loadManifest } from "../manifest/load.ts";
 import { webPage } from "../manifest/locate.ts";
 import { defaultSourceId } from "../manifest/parse.ts";
 import { places } from "../paths.ts";
-import { formatReport } from "../report-format.ts";
-import { manifestToEdit, type ManifestTarget } from "../forks.ts";
-import { staleSessions } from "../sessions.ts";
+import { manifestForkEdits, manifestToEdit, type ManifestTarget } from "../forks.ts";
+import { AGENT_KINDS } from "../kinds.ts";
 import { manifestSpec } from "../run-sync.ts";
 import { cliName } from "../name.ts";
-import { formatTimerStatus, missingTimer, TimerError } from "../timer.ts";
-import { dryRun, emit, json, one, say, values } from "./args.ts";
+import { dryRun, emit, json, one, rest, say, usage, values } from "./args.ts";
 import { reportText, syncReport } from "./sync.ts";
-import { lastRun, readTimer, timerScheduleDrift } from "./timer.ts";
 
-export async function status() {
-  const report = lastRun();
-  const state = loadState(places());
-  const stale = await staleSessions(state);
-  const config = readConfig();
-  const hooks = installedHooks();
-  // The OS is asked only on a machine that has the timer.
-  const withTimer = config?.timer === true;
-  const timerState = withTimer ? await readTimer() : undefined;
-  const drift = await timerScheduleDrift();
-  if (json) {
-    emit({
-      manifest: config?.manifest,
-      lastRun: report,
-      lastChange: state.lastChange,
-      files: Object.keys(state.links ?? {}).length,
-      entries: Object.keys(state.entries ?? {}).length,
-      forks: state.forks ?? {},
-      staleSessions: stale,
-      trigger: {
-        hooks: hooks.map((hook) => hook.agent),
-        timer: withTimer,
-      },
-      timer:
-        timerState === undefined
-          ? { installed: false }
-          : timerState instanceof TimerError
-            ? { error: timerState.message }
-            : timerState,
-      ...(drift ? { timerSchedule: drift } : {}),
-    });
+/**
+ * Runs a command that changes state.json, the store or the manifest under the sync lock, so it
+ * never runs while a sync does; a dry run changes nothing and takes no lock.
+ */
+export const locked = (command: string, work: () => Promise<number>) =>
+  dryRun ? work() : withSyncLock(places(), command, work);
+
+export async function adopt() {
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const path = resolve(one("path"));
+  const result = await adoptSkill(places(), await loadManifest(spec, { offline: true }), path, {
+    dryRun,
+  });
+  if (dryRun) {
+    say(`would move ${result.name} to ${tildify(result.to)}`);
+    if (json) emit({ ...result, dryRun });
     return 0;
   }
-  say(
-    `manifest: ${config?.manifest ?? `none; run \`${cliName()} init <manifest>\``}${config?.tailscale ? " (from the tailnet policy)" : ""}`,
-  );
-  if (!report) say("no sync has run on this machine yet");
-  else
-    say(`last run: ${report.finishedAt}${report.ok ? "" : " (with errors)"}`, formatReport(report));
-  const loaded = config?.manifest
-    ? await loadManifest(config.manifest, { offline: true }).catch(() => undefined)
-    : undefined;
-  for (const line of [...forkLines(places(), state, loaded), ...conflictLines(places(), state)])
-    say(line);
-  say(`syncs start from: ${describeTrigger(hooks, withTimer)}`);
-  if (timerState !== undefined)
-    say(
-      `timer: ${
-        timerState instanceof TimerError
-          ? timerState.noSystemd
-            ? timerState.message.split("\n")[0]
-            : `unknown (${timerState.message.split("\n")[0]})`
-          : timerState.installed
-            ? formatTimerStatus(timerState)
-            : await missingTimer(timerState)
-      }`,
-    );
-  if (drift) say(`timer: ${drift}`);
-  for (const proc of stale)
-    say(
-      `restart: ${proc.agent} (pid ${proc.pid}) started ${proc.startedAt.toISOString()}, before the last skill change at ${state.lastChange}`,
-    );
-  return 0;
+  say(`moved ${result.name} to ${tildify(result.to)}; commit it there`);
+  return syncAfter({ ...result, dryRun });
 }
 
-export function list() {
-  const listed = skillList();
-  if (json) emit(listed);
-  else {
-    for (const skill of listed.skills) say(`${skill.name}  ${skill.source}  ${tildify(skill.dir)}`);
-    for (const file of listed.files) say(`${file.item}  ${file.source}  ${tildify(file.path)}`);
-    for (const entry of listed.entries)
-      say(`${entry.id}  ${entry.source ?? entry.sources?.join(",") ?? ""}  ${tildify(entry.file)}`);
-  }
-  return 0;
-}
-
-export async function agents() {
-  let chosen;
-  // Without a manifest the list still shows the ids and what is installed; a manifest named with
-  // --manifest or in config.json that does not load is an error.
-  const spec = values.manifest ?? readConfig()?.manifest;
-  if (spec) chosen = (await loadManifest(spec, { offline: true })).root.agents;
-  const rows = await agentRows(chosen);
-  if (json) {
-    emit(rows);
+export async function fork() {
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const typed = one("skill");
+  const loaded = await loadManifest(spec, { offline: true });
+  const result = await forkSkill(places(), loaded, typed, {
+    dryRun,
+    editForks: manifestForkEdits(places(), loaded, spec),
+  });
+  const where = tildify(result.manifest.file);
+  const push = result.manifest.push ? `, then commit and push ${where}` : "";
+  const details = { ...result, dryRun };
+  if (dryRun) {
+    say(
+      `would copy ${tildify(result.from)} to ${tildify(result.to)}, record the fork in ${where}, and remove fleetrc's copy`,
+    );
+    if (json) emit(details);
     return 0;
   }
-  const width = Math.max(...rows.map((row) => row.id.length));
-  say(
-    ...rows.map(
-      (row) =>
-        [
-          row.id.padEnd(width),
-          row.detected ? "installed" : "         ",
-          row.linkedInto
-            ? `linked into ${tildify(row.linkedInto)}`
-            : row.dir
-              ? tildify(row.dir)
-              : "(no global skills folder)",
-        ].join("  ") +
-        (row.kinds && Object.keys(row.kinds).length > 0
-          ? `\n${" ".repeat(width + 2)}${Object.entries(row.kinds)
-              .map(([kind, path]) => `${kind} ${tildify(path)}`)
-              .join(", ")}`
-          : ""),
-    ),
+  say(`forked into ${tildify(result.to)}; commit it there${push}`);
+  if (result.manifest.push) {
+    if (json) emit(details);
+    return 0;
+  }
+  return syncAfter(details);
+}
+
+export async function merge() {
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const typed = one("skill");
+  const loaded = await loadManifest(spec, { offline: true });
+  const result = await mergeSkill(places(), loaded, typed, {
+    dryRun,
+    editForks: manifestForkEdits(places(), loaded, spec),
+  });
+  const would = dryRun ? "would merge" : "merged";
+  if (result.merged.length) say(`${would}: ${result.merged.join(", ")}`);
+  if (result.conflicts.length)
+    say(
+      `${dryRun ? "would conflict" : "conflicts"}: ${result.conflicts.join(", ")} in ${tildify(result.into)}${dryRun ? "" : "; resolve the markers by hand"}`,
+    );
+  if (!result.merged.length && !result.conflicts.length)
+    say(result.resolved ? "merged; nothing left to do" : "nothing to merge");
+  if (result.manifest?.push && !dryRun)
+    say(`recorded the new base in ${tildify(result.manifest.file)}; commit and push it`);
+  if (json) emit({ ...result, dryRun });
+  return result.conflicts.length && !dryRun ? 1 : 0;
+}
+
+export async function diff() {
+  if (rest.length > 1) usage("diff takes at most one skill");
+  const spec = manifestSpec(places(), values.manifest, cliName());
+  const loaded = () => loadManifest(spec, { offline: true });
+  const out = !rest[0]
+    ? await diffPending(places(), await loaded())
+    : isMcpEntryId(rest[0])
+      ? await diffEntry(places(), AGENT_KINDS, loaded, rest[0])
+      : await diffSkill(places(), await loaded(), rest[0]);
+  process.stdout.write(
+    out || (rest[0] ? "no differences\n" : "no updates are waiting for review\n"),
   );
   return 0;
 }
@@ -203,7 +180,7 @@ async function changeManifest(
 }
 
 /** Syncs after a change: the report is printed, or under --json goes into the command's document. */
-export async function syncAfter(result: Record<string, unknown>) {
+async function syncAfter(result: Record<string, unknown>) {
   const report = await syncReport();
   if (json) emit({ ...result, sync: report });
   else console.log(reportText(report));

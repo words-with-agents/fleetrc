@@ -4,10 +4,11 @@ import type { Places } from "skillrc/io";
 import { agentTargets, formerTargets, skillReplacementDirs } from "./agents.ts";
 import { AGENT_KINDS } from "./kinds.ts";
 import { binProblems } from "./bins.ts";
-import { readConfig, recordConfiguredFleet, writeConfig } from "./manifest/config.ts";
+import { manifestSpec, readConfig, recordConfiguredFleet, writeConfig } from "./manifest/config.ts";
+export { manifestSpec };
 import { loadManifest, stagePolicyManifest } from "./manifest/load.ts";
 import { type LoadedManifest, manifestName, tailnetManifestSpec } from "./manifest/locate.ts";
-import { ManifestError } from "./manifest/parse.ts";
+import { ManifestError } from "./errors.ts";
 import { cliName } from "./name.ts";
 import { places } from "./paths.ts";
 import {
@@ -17,7 +18,7 @@ import {
   type SyncHost,
   type SyncOptions as EngineOptions,
 } from "skillrc/sync";
-import { scheduleDrift } from "./timer.ts";
+import { scheduleDrift } from "./schedule-state.ts";
 import { version } from "./version.ts";
 
 export interface SyncOptions extends EngineOptions {
@@ -44,18 +45,6 @@ function timerDrift(timer: { cron: string; timeZone?: string }, state: State): s
   if (state.timerNotice === key) return undefined;
   state.timerNotice = key;
   return drift;
-}
-
-/** The manifest spec a command reads: `override`, or the one config.json names. */
-export function manifestSpec(
-  places: Places,
-  override?: string,
-  command: string = places.program,
-): string {
-  if (override) return override;
-  const config = readConfig();
-  if (!config) throw new ManifestError(`no manifest yet: run \`${command} init <manifest>\` first`);
-  return config.manifest;
 }
 
 /**
