@@ -32,6 +32,17 @@ import {
 const linkKind = isWindows ? "junction" : "dir";
 const liveCacheConfigKey = "includeIf.gitdir/i:**/.local/state/fleetrc/cache/git/*.git.path";
 
+function toolLock(
+  version: 1 | 2,
+  source: string,
+  fields?: { sourceType?: "local" | "git"; ref?: string; commit?: string },
+) {
+  return JSON.stringify({
+    version,
+    skills: { tool: { source, ...fields, skillPath: "skills/tool/SKILL.md" } },
+  });
+}
+
 /** Every path under `dir` with what it is, so a dry run can be shown to change nothing. */
 function snapshot(dir: string): string[] {
   const out: string[] = [];
@@ -544,12 +555,7 @@ describe("init", () => {
     }
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: {
-          tool: { source: folder, sourceType: "local", skillPath: "skills/tool/SKILL.md" },
-        },
-      }),
+      "skills-lock.json": toolLock(2, folder, { sourceType: "local" }),
     });
     const work = clone(m, personal, "code/skills");
     const manifest = m.manifest({
@@ -581,16 +587,7 @@ describe("init", () => {
       } else from = upstream[kind];
       const personal = remote(m, "personal", {
         ...skills("skills/", "tool"),
-        "skills-lock.json": JSON.stringify({
-          version: 2,
-          skills: {
-            tool: {
-              source: from,
-              sourceType: "local",
-              skillPath: "skills/tool/SKILL.md",
-            },
-          },
-        }),
+        "skills-lock.json": toolLock(2, from, { sourceType: "local" }),
       });
       const work = clone(m, personal, "code/skills");
       const manifest = m.manifest({
@@ -619,17 +616,7 @@ describe("init", () => {
     const upstream = remote(m, "upstream", skills("skills/", "tool"));
     const personal = remote(m, "personal", {
       "skills/tool/SKILL.md": skillMd("tool", "personal edits"),
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: {
-          tool: {
-            source: upstream.url,
-            sourceType: "git",
-            ref: "main",
-            skillPath: "skills/tool/SKILL.md",
-          },
-        },
-      }),
+      "skills-lock.json": toolLock(2, upstream.url, { sourceType: "git", ref: "main" }),
     });
     const work = clone(m, personal, "code/skills");
     const manifest = m.manifest({
@@ -658,17 +645,7 @@ describe("init", () => {
     const edited = skillMd("tool", "Local edit");
     const personal = remote(m, "personal", {
       "skills/tool/SKILL.md": edited,
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: {
-          tool: {
-            source: upstream.url,
-            sourceType: "git",
-            ref: base,
-            skillPath: "skills/tool/SKILL.md",
-          },
-        },
-      }),
+      "skills-lock.json": toolLock(2, upstream.url, { sourceType: "git", ref: base }),
     });
     const work = clone(m, personal, "code/skills");
     const manifest = m.manifest({
@@ -699,12 +676,7 @@ describe("init", () => {
     writeFiles(partial, { ".git/refs/heads/main": `${upstream.head()}\n` });
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: {
-          tool: { source: partial, sourceType: "local", skillPath: "skills/tool/SKILL.md" },
-        },
-      }),
+      "skills-lock.json": toolLock(2, partial, { sourceType: "local" }),
     });
     const work = clone(m, personal, "code/skills");
     const manifest = m.manifest({
@@ -910,16 +882,9 @@ describe("init", () => {
       scenario === "commit" ? base : scenario === "full ref" ? `refs/heads/${branch}` : branch;
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: {
-          tool: {
-            source: upstream.url,
-            ref,
-            ...(scenario === "moving branch with lock commit" ? { commit: base } : {}),
-            skillPath: "skills/tool/SKILL.md",
-          },
-        },
+      "skills-lock.json": toolLock(2, upstream.url, {
+        ref,
+        ...(scenario === "moving branch with lock commit" ? { commit: base } : {}),
       }),
     });
     const work = clone(m, personal, "code/skills");
@@ -982,10 +947,7 @@ describe("init", () => {
     upstream.commit({ "skills/tool/SKILL.md": skillMd("tool", "main only") });
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: { tool: { source: upstream.url, ref, skillPath: "skills/tool/SKILL.md" } },
-      }),
+      "skills-lock.json": toolLock(2, upstream.url, { ref }),
     });
     if (throughBridge) addBridge(personal);
     const work = clone(m, personal, "code/skills");
@@ -1059,10 +1021,7 @@ describe("init", () => {
       const upstream = remote(m, "upstream", files);
       const personal = remote(m, "personal", {
         ...files,
-        "skills-lock.json": JSON.stringify({
-          version: 1,
-          skills: { tool: { source: upstream.url, skillPath: "skills/tool/SKILL.md" } },
-        }),
+        "skills-lock.json": toolLock(1, upstream.url),
       });
       const work = clone(m, personal, "code/skills");
       const replacement = m.at("code/upstream");
@@ -1110,10 +1069,7 @@ describe("init", () => {
     const upstream = remote(m, "upstream", skills("skills/", "tool"));
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 1,
-        skills: { tool: { source: upstream.url, skillPath: "skills/tool/SKILL.md" } },
-      }),
+      "skills-lock.json": toolLock(1, upstream.url),
     });
     const work = clone(m, personal, "code/skills");
     const manifest = m.manifest({
@@ -1160,16 +1116,7 @@ describe("init", () => {
       m.git(upstream.work, "push", "--quiet", lagging, `${previewTip}:refs/heads/main`);
       const personal = remote(m, "personal", {
         ...skills("skills/", "tool"),
-        "skills-lock.json": JSON.stringify({
-          version: 1,
-          skills: {
-            tool: {
-              source: lagging,
-              skillPath: "skills/tool/SKILL.md",
-              ...(removal ? { commit: previewTip } : {}),
-            },
-          },
-        }),
+        "skills-lock.json": toolLock(1, lagging, removal ? { commit: previewTip } : {}),
       });
       const work = clone(m, personal, "code/skills");
       const manifest = m.manifest({
@@ -1232,10 +1179,7 @@ describe("init", () => {
     const upstream = remote(m, "upstream", skills("skills/", "tool"));
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 1,
-        skills: { tool: { source: upstream.url, skillPath: "skills/tool/SKILL.md" } },
-      }),
+      "skills-lock.json": toolLock(1, upstream.url),
     });
     const work = clone(m, personal, "code/skills");
     const commands = m.at("commands-source");
@@ -1283,12 +1227,7 @@ describe("init", () => {
     const base = upstream.head();
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: {
-          tool: { source: upstream.url, skillPath: "skills/tool/SKILL.md", commit: base },
-        },
-      }),
+      "skills-lock.json": toolLock(2, upstream.url, { commit: base }),
     });
     const work = clone(m, personal, "code/skills");
     const stale = why === "in a stale working clone";
@@ -1347,12 +1286,7 @@ describe("init", () => {
 
     const personal = remote(m, "personal", {
       ...skills("skills/", "tool"),
-      "skills-lock.json": JSON.stringify({
-        version: 2,
-        skills: {
-          tool: { source: upstream.url, skillPath: "skills/tool/SKILL.md", commit: base },
-        },
-      }),
+      "skills-lock.json": toolLock(2, upstream.url, { commit: base }),
     });
     const work = clone(m, personal, "code/skills");
     const manifest = m.manifest({
@@ -1427,10 +1361,7 @@ describe("init", () => {
     const upstream = remote(m, "upstream", files);
     const personal = remote(m, "personal", {
       ...files,
-      "skills-lock.json": JSON.stringify({
-        version: 1,
-        skills: { tool: { source: upstream.url, skillPath: "skills/tool/SKILL.md" } },
-      }),
+      "skills-lock.json": toolLock(1, upstream.url),
     });
     const work = clone(m, personal, "code/skills");
     chmodSync(join(work, "skills/tool/helper.sh"), 0o755);
@@ -1454,10 +1385,7 @@ describe("init", () => {
     const m = machine({ scheduler: "empty" });
     const upstream = remote(m, "upstream", skills("skills/", "tool"));
     const personal = remote(m, "personal", {
-      "skills-lock.json": JSON.stringify({
-        version: 1,
-        skills: { tool: { source: upstream.url, skillPath: "skills/tool/SKILL.md" } },
-      }),
+      "skills-lock.json": toolLock(1, upstream.url),
     });
     const work = clone(m, personal, "code/skills");
     const outside = m.at("outside");
