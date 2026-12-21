@@ -298,21 +298,24 @@ function lastSyncCheck(): Check {
  * fleetrc's timer anyway (installed before config.json recorded it), and records it if that
  * timer runs this install's copy. `timer: false`, the user's choice, stays.
  */
-async function adoptTimer(): Promise<void> {
+async function adoptTimer(): Promise<TimerStatus | undefined> {
   try {
-    if (readConfig()?.timer !== undefined) return;
-    if ((await timerStatus()).installed && timerNode()) updateConfig({ timer: true });
+    if (readConfig()?.timer !== undefined) return undefined;
+    const status = await timerStatus();
+    if (status.installed && timerNode()) updateConfig({ timer: true });
+    return status;
   } catch {
     // No scheduler, or a config.json that does not read: the checks below say so.
+    return undefined;
   }
 }
 
 /** Whether the OS scheduler has the timer, and how its last run ended. */
-async function timerCheck(): Promise<Check & { noSystemd?: boolean }> {
+async function timerCheck(preloaded?: TimerStatus): Promise<Check & { noSystemd?: boolean }> {
   const name = "timer";
   let status: TimerStatus;
   try {
-    status = await timerStatus();
+    status = preloaded ?? (await timerStatus());
   } catch (error) {
     if (!(error instanceof TimerError)) throw error;
     return {
@@ -366,25 +369,26 @@ async function launchdCheck(): Promise<Check | undefined> {
  */
 export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   const checks: Check[] = [];
-  checks.push(await nodeCheck());
-  const gitVersion = await git(["--version"], { allowFail: true });
+  const gitVersionPromise = git(["--version"], { allowFail: true });
+  const [node, adopted] = await Promise.all([nodeCheck(), adoptTimer()]);
+  checks.push(node);
+  const gitVersion = await gitVersionPromise;
   checks.push({
     name: "git",
     ok: gitVersion.code === 0,
     detail: gitVersion.code === 0 ? gitVersion.stdout.trim() : "git is not on PATH",
   });
-  await adoptTimer();
   const timer = configHasTimer();
   const hooks = installedHooks();
   const runs = hookRunsCheck(hooks);
   checks.push(triggerCheck(hooks, timer, runs?.fresh ?? false));
   if (runs) checks.push(runs.check);
   if (timer) {
-    const { noSystemd, ...check } = await timerCheck();
+    const { noSystemd, ...check } = await timerCheck(adopted);
     checks.push(check);
     // Linger and launchd's PATH only matter to a timer.
     if (!noSystemd && !systemdMissing())
-      for (const check of [await lingerCheck(), await launchdCheck()])
+      for (const check of await Promise.all([lingerCheck(), launchdCheck()]))
         if (check) checks.push(check);
   }
 
@@ -426,31 +430,36 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   }
   // Without git, the git check above already says so once.
   const reachable = gitVersion.code === 0 ? loaded.sources : [];
-  await Promise.all(
-    reachable.map(async (source) => {
-      const remote = remoteOf(source);
-      if (!remote) return;
-      const team = source.via !== undefined;
-      const cwd = team ? tmpdir() : undefined;
-      const problem = team ? await teamGitProblem(remote, cwd) : undefined;
-      if (problem) {
-        checks.push({ name: `git auth ${source.id}`, ok: false, detail: problem });
-        return;
-      }
-      const config = team ? NO_GIT_REDIRECTS : [];
-      const run = await git([...config, "ls-remote", "--exit-code", "--", remote, "HEAD"], {
-        cwd,
-        allowFail: true,
-        timeoutMs: 30_000,
-      });
-      checks.push({
-        name: `git auth ${source.id}`,
-        ok: run.code === 0,
-        detail:
-          run.code === 0 ? remote : `${remote}: ${(run.stderr || "no HEAD").trim().split("\n")[0]}`,
-      });
-    }),
-  );
+  const [gitAuthChecks, targets, plugin, mcpResults] = await Promise.all([
+    Promise.all(
+      reachable.map(async (source): Promise<Check | undefined> => {
+        const remote = remoteOf(source);
+        if (!remote) return undefined;
+        const team = source.via !== undefined;
+        const cwd = team ? tmpdir() : undefined;
+        const problem = team ? await teamGitProblem(remote, cwd) : undefined;
+        if (problem) return { name: `git auth ${source.id}`, ok: false, detail: problem };
+        const config = team ? NO_GIT_REDIRECTS : [];
+        const run = await git([...config, "ls-remote", "--exit-code", "--", remote, "HEAD"], {
+          cwd,
+          allowFail: true,
+          timeoutMs: 30_000,
+        });
+        return {
+          name: `git auth ${source.id}`,
+          ok: run.code === 0,
+          detail:
+            run.code === 0
+              ? remote
+              : `${remote}: ${(run.stderr || "no HEAD").trim().split("\n")[0]}`,
+        };
+      }),
+    ),
+    agentTargets(loaded.root.agents),
+    claudePluginCheck(),
+    mcp ? import("./doctor-mcp.ts").then(({ mcpChecks }) => mcpChecks()) : Promise.resolve([]),
+  ]);
+  for (const check of gitAuthChecks) if (check) checks.push(check);
 
   // Codex reads both of its folders, so one name in both shows twice.
   const codexDirs = [join(homedir(), ".agents", "skills"), codexDeprecatedDir()];
@@ -467,7 +476,6 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
         : `Codex reads ${both.join(", ")} from both ${codexDirs.map(tildify).join(" and ")}; \`fleetrc init\` empties the second`,
   });
   // Agent folders should agree on where each name points.
-  const targets = await agentTargets(loaded.root.agents);
   const pointsTo = new Map<string, Set<string>>();
   // A folder that links to another agent folder is merged into it by `agentTargets`; any other
   // link is skipped by sync, so that agent shows none of the skills.
@@ -497,7 +505,6 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   const state = loadState(places());
   const fileLinks = fileLinksCheck(state);
   if (fileLinks) checks.push(fileLinks);
-  const plugin = await claudePluginCheck();
   if (plugin) checks.push(plugin);
   const twice = grokTwiceCheck(state);
   if (twice) checks.push(twice);
@@ -516,7 +523,7 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
         ? `${targets.length} agent folders show the same skills`
         : problems.join("; "),
   });
-  if (mcp) checks.push(...(await (await import("./doctor-mcp.ts")).mcpChecks()));
+  checks.push(...mcpResults);
   return checks;
 }
 

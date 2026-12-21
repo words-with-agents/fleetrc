@@ -27,16 +27,31 @@ interface Remote {
   sseAgents: string[];
 }
 
-function endpointIn(file: string, path: string[], agent: string) {
+function configRoot(
+  file: string,
+  cache: Map<string, Record<string, unknown> | undefined>,
+): Record<string, unknown> | undefined {
+  if (cache.has(file)) return cache.get(file);
   let root: Record<string, unknown> | undefined;
   if (extname(file) === ".toml") {
     try {
       root = parseToml(readFileSync(file, "utf8"));
     } catch {
       // An unreadable or invalid agent config has no endpoint we can probe.
-      return undefined;
+      root = undefined;
     }
   } else root = readConfigFile(file).root;
+  cache.set(file, root);
+  return root;
+}
+
+function endpointIn(
+  file: string,
+  path: string[],
+  agent: string,
+  cache: Map<string, Record<string, unknown> | undefined>,
+) {
+  const root = configRoot(file, cache);
   const entry = valueAt(root, path);
   if (!isRecord(entry)) return undefined;
   const url = entry.httpUrl ?? entry.url;
@@ -47,13 +62,14 @@ function endpointIn(file: string, path: string[], agent: string) {
 /** The remote servers in `mcp/*` entries, one per server and URL. A local server has no url. */
 function remotes(): Remote[] {
   const found = new Map<string, Remote>();
+  const configs = new Map<string, Record<string, unknown> | undefined>();
   for (const { id, file, key } of skillList().entries) {
     const [kind, agent, ...name] = id.split("/");
     if (kind !== "mcp" || !agent || name.length === 0) continue;
     const server = name.join("/");
     // Split the table path without splitting dots in the server name itself.
     const table = key.slice(0, key.length - server.length - 1).split(".");
-    const endpoint = endpointIn(file, [...table, server], agent);
+    const endpoint = endpointIn(file, [...table, server], agent, configs);
     if (!endpoint) continue;
     const { url, sse } = endpoint;
     const endpointKey = JSON.stringify([server, url]);
