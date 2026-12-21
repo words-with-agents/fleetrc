@@ -563,6 +563,21 @@ describe("docs and help", () => {
     expect(wrong.stderr).toContain("status does not take --id");
   });
 
+  it("D4b. a command that takes no arguments rejects one instead of ignoring it", async () => {
+    const m = machine();
+    for (const command of ["status", "list", "agents", "doctor", "self-install"]) {
+      const extra = await m.run(command, "desk");
+      expect(extra.code, command).toBe(2);
+      oneLine(extra);
+      expect(extra.stderr).toContain(`${command} takes no arguments`);
+      expect(extra.stdout).toBe("");
+    }
+    expect((await m.run("status", "desk")).stderr).toContain("fleetrc fleet status <host>");
+    const json = await m.run("list", "pdf", "--json");
+    expect(json.code).toBe(2);
+    expect(JSON.parse(json.stdout)).toMatchObject({ ok: false });
+  });
+
   it("MAC10. doctor only asks the scheduler whether a timer exists, on a machine without the timer", async () => {
     const m = machine({ scheduler: "empty" });
     const manifest = m.manifest({ agents: ["claude-code"], sources: [] });

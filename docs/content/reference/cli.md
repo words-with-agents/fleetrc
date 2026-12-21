@@ -70,7 +70,7 @@ Errors print `fleetrc: <message>` on stderr (`FLEETRC_DEBUG` adds a stack). Unde
 | --- | --- |
 | `0` | Command succeeded. |
 | `1` | Runtime failure: sync errors, `doctor` `FAIL`, merge conflicts, missing timer, host failure, bad manifest, or unreadable repo. |
-| `2` | Invalid command line: unknown command/flag, missing argument, unsupported `--dry-run`, or contradicting flags. |
+| `2` | Invalid command line: unknown command/flag, missing or extra argument, unsupported `--dry-run`, or contradicting flags. |
 
 ## JSON output
 
