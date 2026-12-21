@@ -22,6 +22,8 @@ import {
 const copiesLog = process.env.FLEETRC_DEBUG_COPIES;
 if (copiesLog) process.on("exit", () => appendFileSync(copiesLog, `${copiedFiles()}\n`));
 
+const NO_ARGUMENTS = new Set(["status", "list", "agents", "doctor", "self-install"]);
+
 async function main(): Promise<number> {
   const entry = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
   if (!entry) {
@@ -44,6 +46,13 @@ async function main(): Promise<number> {
             ? `${command} changes nothing, so it has no --dry-run`
             : `${command} has no --dry-run`,
       );
+  // Each reads or installs for this machine only, so a stray word such as a host name would look obeyed.
+  if (NO_ARGUMENTS.has(command) && rest.length > 0)
+    usage(
+      command === "status"
+        ? `status takes no arguments (\`${cliName()} fleet status <host>\` reads another machine)`
+        : `${command} takes no arguments`,
+    );
   switch (command) {
     case "sync": {
       if (rest.length > 1) usage("sync takes at most one source");
