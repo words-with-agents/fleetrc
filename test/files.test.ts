@@ -1,18 +1,7 @@
 // Instruction files, subagents and commands: linked from a source into each agent's folder like
 // skills, kept as vendored copies, held when edited, and unlinked when the manifest drops them.
-import { createHash } from "node:crypto";
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  readlinkSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import {
   isLink,
@@ -24,6 +13,7 @@ import {
   remote,
   type Report as SkillReport,
   skills,
+  snapshot,
 } from "./fixture.ts";
 
 interface Report extends SkillReport {
@@ -121,26 +111,6 @@ async function vendored(kind: Kind, extra: object = {}) {
   const init = await m.json<{ sync: Report }>("init", manifest, "--no-hooks");
   expect(init.sync.ok, JSON.stringify(init.sync.errors)).toBe(true);
   return { m, vendor, manifest, write, init: init.sync };
-}
-
-/** Every file, folder and link under `root`, with contents hashed. */
-function snapshot(root: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      const key = relative(root, path);
-      if (key === "scheduler-calls.jsonl") continue;
-      const stat = lstatSync(path);
-      if (stat.isSymbolicLink()) out[key] = `link ${readlinkSync(path)}`;
-      else if (stat.isDirectory()) {
-        out[key] = "dir";
-        walk(path);
-      } else out[key] = createHash("sha256").update(readFileSync(path)).digest("hex");
-    }
-  };
-  walk(root);
-  return out;
 }
 
 const store = (m: Machine, ...parts: string[]) => join(m.stateDir, "store", ...parts);

@@ -666,6 +666,7 @@ export function snapshot(root: string): Record<string, string> {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
       const key = relative(root, path);
+      // The fake scheduler's own log of the calls it answered.
       if (key === "scheduler-calls.jsonl") continue;
       const stat = lstatSync(path);
       if (stat.isSymbolicLink()) out[key] = `link ${readlinkSync(path)}`;

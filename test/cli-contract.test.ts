@@ -2,19 +2,8 @@
 // nothing, --json that prints one document, --copy that sticks, and the commands and messages the
 // docs name (D1, D3, D4, D5, D7, D11, D12, MAC10).
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  readlinkSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import type { SkillList } from "../src/list.ts";
@@ -30,28 +19,8 @@ import {
   type RunResult,
   skillMd,
   skills,
+  snapshot,
 } from "./fixture.ts";
-
-/** Every file, folder and link under `root`, with contents hashed: what a dry run must leave as it was. */
-function snapshot(root: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      const key = relative(root, path);
-      // The fake scheduler's own log of the calls it answered.
-      if (key === "scheduler-calls.jsonl") continue;
-      const stat = lstatSync(path);
-      if (stat.isSymbolicLink()) out[key] = `link ${readlinkSync(path)}`;
-      else if (stat.isDirectory()) {
-        out[key] = "dir";
-        walk(path);
-      } else out[key] = createHash("sha256").update(readFileSync(path)).digest("hex");
-    }
-  };
-  walk(root);
-  return out;
-}
 
 /** A user mistake gets one line on stderr, and never a stack trace. */
 function oneLine(run: RunResult) {
