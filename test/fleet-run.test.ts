@@ -4,7 +4,9 @@ import { hostname } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { runOnHosts } from "fleethosts";
-import { places } from "../src/paths.ts";
+import { runOnFleet } from "../src/index.ts";
+import { writeConfig } from "../src/manifest/config.ts";
+import { paths, places } from "../src/paths.ts";
 import { isWindows, machine, type Machine } from "./fixture.ts";
 
 /**
@@ -449,5 +451,75 @@ describe.skipIf(isWindows)("fleet run", () => {
     const run = await m.run("fleet", "run", "--manifest", manifest, "--json");
     expect(run.code).toBe(2);
     expect(run.stderr).toContain("fleet run takes the command to run after --");
+  });
+});
+
+describe.skipIf(isWindows)("runOnFleet", () => {
+  function stubPlaces(m: Machine) {
+    vi.stubEnv("HOME", m.home);
+    vi.stubEnv("XDG_CONFIG_HOME", join(m.home, ".config"));
+    vi.stubEnv("XDG_STATE_HOME", join(m.home, ".local", "state"));
+  }
+
+  it("returns undefined when config.json is absent or fleet has no non-empty hosts", async () => {
+    const m = machine();
+    stubPlaces(m);
+    try {
+      expect(await runOnFleet(["echo", "hi"], { timeoutMs: 5_000 })).toBeUndefined();
+
+      const emptyManifest = m.manifest({
+        agents: ["claude-code"],
+        sources: [],
+        fleet: ["", "   "],
+      });
+      writeConfig({ manifest: emptyManifest });
+      expect(await runOnFleet(["echo", "hi"], { timeoutMs: 5_000 })).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("throws when config.json or its manifest cannot be read", async () => {
+    const m = machine();
+    stubPlaces(m);
+    try {
+      mkdirSync(join(m.home, ".config", "fleetrc"), { recursive: true });
+      writeFileSync(paths.config(), "{not-json");
+      await expect(runOnFleet(["echo", "hi"], { timeoutMs: 5_000 })).rejects.toThrow();
+
+      writeConfig({ manifest: join(m.root, "missing-manifest.json") });
+      await expect(runOnFleet(["echo", "hi"], { timeoutMs: 5_000 })).rejects.toThrow();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("runs only on remote fleet hosts, ignores blank entries, and leaves out this machine", async () => {
+    const m = machine();
+    stubPlaces(m);
+    vi.stubEnv("FLEETRC_SSH", fakeSsh(m).FLEETRC_SSH);
+    try {
+      const manifest = m.manifest({
+        agents: ["claude-code"],
+        sources: [],
+        fleet: ["", "   ", "me", "box"],
+      });
+      writeConfig({ manifest });
+
+      const results = await runOnFleet(["sh", "-c", "printf '%s' \"$FLEET_HOST\""], {
+        timeoutMs: 10_000,
+      });
+      expect(results).toEqual([
+        {
+          host: "box",
+          reachable: true,
+          exitCode: 0,
+          stdout: "box",
+          stderr: "",
+        },
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
