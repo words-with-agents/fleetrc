@@ -32,7 +32,7 @@ icon: i-lucide-terminal
 | `fleet sync [host\|tag...]` | yes | `0`, `1` | Run `sync --json` over SSH on `fleet` hosts or named targets (`1` on host or sync error). |
 | `fleet status [host\|tag...]` | no | `0`, `1` | Show each host's last run, skill count, and `behind`. Version is in `--json` only (`lastRun.program.version`). |
 | `fleet upgrade [host\|tag...]` | no | `0`, `1` | Install this version on hosts via `npx ... fleetrc self-install`, then sync (`1` on host or sync error). |
-| `fleet run [host\|tag...] -- <cmd>` | no | `0`, `1` | Run `<cmd>` on named targets, or here and across `fleet` when none are named. |
+| `fleet run [host\|tag...] -- <cmd>` | no | `0`, `1` | Run `<cmd>` only on targets matching a host name or `tag:<name>`. With no targets, run here and on all `fleet` hosts. |
 | `hook install [agent]` | yes | `0`, `1` | Install `SessionStart` hook in `claude-code`/`codex` (existing folders, or creates named one). |
 | `hook remove [agent]` | yes | `0`, `1` | Remove fleetrc's `SessionStart` hook from `claude-code`/`codex`. |
 | `hook run <agent>` | no | `0` | Entry point run by session hooks (`claude-code` or `codex`); loads hook code only. |
