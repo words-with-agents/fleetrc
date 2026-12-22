@@ -140,10 +140,21 @@ export const COMMANDS: Record<string, Command> = {
     options: ["dry-run", "json", "manifest"],
   },
   fleet: {
-    usage: "fleet sync|status|upgrade|init|add|run [host|tag:<name>...] [-- <command>...]",
-    summary: "Run on the manifest's machines over SSH, or add machines to it",
-    details:
-      "fleet sync and fleet status take host names to run on fewer machines than the manifest lists. A tag:<name> stands for every machine on your tailnet with that Tailscale tag, as `tailscale status` lists them when the command runs. fleet add with no host suggests machines and tags on your tailnet. fleet upgrade installs this version on every host with npx. fleet init <host|tag:<name>...> sets new machines up from this one: on each, it runs `npx fleetrc init` with this machine's manifest, which must be in a repository, then adds the hosts to the fleet; --copy, --no-copy, --timer, --no-hooks and --force go to each host's init, and --force also sets up a host that has another manifest. fleet run [host|tag:<name>...] -- <command> runs the command on this machine and over ssh on every host, and prints what each one wrote, line by line after its name; --json prints [{host, reachable, exitCode, stdout}] instead. Each host's stderr goes to stderr after its name.",
+    usage: "fleet sync|status|upgrade|init|add|run [targets...] [-- <command>...]",
+    summary: "Run over SSH or add hosts to the fleet",
+    details: `Choose hosts by name or tag:<name>. Tags match the current tailscale status list.
+
+  sync, status   Sync or show status over SSH. Default: all fleet hosts.
+  upgrade        Install this version with npx and sync. Default: all fleet hosts.
+  add            Add targets to the fleet. Omit targets for tailnet suggestions.
+  init           Run npx fleetrc init on the targets with this machine's repository
+                 manifest, then add them to the fleet. Targets are required.
+                 Forwards --copy, --no-copy, --timer, --no-hooks and --force.
+                 --force also sets up hosts that have another manifest.
+  run [targets...] -- <command>
+                 Run only on named targets. With none, run here and on all fleet hosts.
+                 Prefix stdout and stderr lines with the host name. With --json,
+                 stdout is [{host, reachable, exitCode, stdout, error?}].`,
     options: [
       "dry-run",
       "json",
