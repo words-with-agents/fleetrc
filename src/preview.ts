@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { Report, Source } from "skillrc/sync";
 import { sync } from "skillrc/sync";
-import { messageOf } from "./error-message.ts";
+import { errorMessage } from "skillrc/io";
 import { loadExtended } from "./manifest/load.ts";
 import { type Manifest, parseManifest } from "./manifest/parse.ts";
 import { manifestHost } from "./run-sync.ts";
@@ -32,7 +32,7 @@ export function validateManifest(
   try {
     return { ok: true, manifest: parseManifest(manifestFile(base), raw) };
   } catch (error) {
-    return { ok: false, error: messageOf(error) };
+    return { ok: false, error: errorMessage(error) };
   }
 }
 

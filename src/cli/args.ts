@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { version } from "../version.ts";
 import { cliName } from "../name.ts";
-import { messageOf } from "../error-message.ts";
+import { errorMessage } from "skillrc/io";
 
 const OPTIONS = {
   offline: { type: "boolean", help: "Use what is already fetched" },
@@ -271,7 +271,7 @@ export function readCommandLine(args: readonly string[]) {
     parsed = parse([...args]);
   } catch (error) {
     // Node's message goes on about positionals after its first sentence.
-    const said = messageOf(error)
+    const said = errorMessage(error)
       .split("\n")[0]!
       .replace(/(\.) .*/, "$1");
     usageError(`${said} See \`${cliName()} --help\`.`);

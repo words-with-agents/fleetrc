@@ -6,6 +6,7 @@ import { agentTargets, aliasOf, codexDeprecatedDir } from "./agents.ts";
 import { type HookAgent, readHookDurations } from "./hook.ts";
 import { conflictLines, loadState, type Source, type State, teamGitProblem } from "skillrc/sync";
 import {
+  errorMessage,
   gitUrl,
   isErrno,
   isRecord,
@@ -36,7 +37,6 @@ import {
   timerNode,
   timerStatus,
 } from "./timer.ts";
-import { messageOf } from "./error-message.ts";
 import { binProblems } from "./bins.ts";
 import { lastRun, scheduleDrift } from "./schedule-state.ts";
 import { reportWarnings } from "./report-format.ts";
@@ -397,7 +397,7 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
   try {
     spec = manifestSpec(places(), manifest, cliName());
   } catch (error) {
-    checks.push({ name: "manifest", ok: false, detail: messageOf(error) });
+    checks.push({ name: "manifest", ok: false, detail: errorMessage(error) });
     return checks;
   }
   const loaded = await loadManifest(spec, { offline: true }).catch((error: Error) => error);

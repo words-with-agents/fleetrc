@@ -10,6 +10,7 @@ import { existsSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import {
   editJsonText,
+  errorMessage,
   isRecord,
   JsonFileError,
   lstat,
@@ -23,7 +24,6 @@ import { hookFile as agentHookFile } from "whohosts/hooks";
 import { AGENT_KINDS, currentPlace } from "./kinds.ts";
 import { installedCli, launcherPath, linkedNode, stableNode } from "./selfinstall.ts";
 import { places } from "./paths.ts";
-import { messageOf } from "./error-message.ts";
 
 /** The events fleetrc's hook runs on. */
 const EVENTS = ["SessionStart"] as const;
@@ -287,7 +287,7 @@ function parseObject(text: string, file: string): Json {
   try {
     raw = JSON.parse(text.replace(/^﻿/, ""));
   } catch (error) {
-    throw new JsonFileError(`${file} is not valid JSON: ${messageOf(error)}`);
+    throw new JsonFileError(`${file} is not valid JSON: ${errorMessage(error)}`);
   }
   if (!isRecord(raw)) throw new JsonFileError(`${file} is not a JSON object`);
   return raw;
@@ -325,7 +325,7 @@ export function editHooksFile(
     try {
       before = snapshot === undefined ? {} : parseObject(snapshot, file);
     } catch (error) {
-      return { changed: false, error: messageOf(error) };
+      return { changed: false, error: errorMessage(error) };
     }
     const after = copy(before);
     change(after);

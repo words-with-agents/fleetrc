@@ -70,14 +70,7 @@ describe("lightweight CLI paths", () => {
     {
       entry: "args",
       source: "src/cli/args.ts",
-      allowed: [
-        "src/entry.ts",
-        "src/index.ts",
-        "src/name.ts",
-        "src/cli/args.ts",
-        "src/version.ts",
-        "src/error-message.ts",
-      ],
+      allowed: ["src/entry.ts", "src/index.ts", "src/name.ts", "src/cli/args.ts", "src/version.ts"],
     },
     {
       entry: "cli",
@@ -89,7 +82,6 @@ describe("lightweight CLI paths", () => {
         "src/cli.ts",
         "src/cli/args.ts",
         "src/version.ts",
-        "src/error-message.ts",
         "src/errors.ts",
       ],
     },

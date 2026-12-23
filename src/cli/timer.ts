@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
-import { isErrno, UserError, tildify } from "skillrc/io";
+import { errorMessage, isErrno, UserError, tildify } from "skillrc/io";
 import { GitError } from "fleethosts/exec";
 import { manifestSpec, updateConfig } from "../manifest/config.ts";
 import { type Manifest } from "../manifest/parse.ts";
@@ -28,7 +28,6 @@ import {
   timerNode,
   timerStatus,
 } from "../timer.ts";
-import { messageOf } from "../error-message.ts";
 import { gitProblem } from "../git-problem.ts";
 import { dryRun, emit, json, rest, say, usage, usageError, values } from "./args.ts";
 
@@ -130,7 +129,7 @@ export async function followLauncherNode(node: string): Promise<string[]> {
     ).root.timer;
   } catch (error) {
     return [
-      `the timer still runs ${timer.node}, and the manifest to install it again does not load (${messageOf(error).split("\n")[0]}); run \`${cliName()} timer install\``,
+      `the timer still runs ${timer.node}, and the manifest to install it again does not load (${errorMessage(error).split("\n")[0]}); run \`${cliName()} timer install\``,
     ];
   }
   const result = await installTimer(settings);

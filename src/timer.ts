@@ -9,11 +9,10 @@ import {
   uninstallOsSchedule,
 } from "@vite-hub/schedule/os";
 import { parseCronExpression } from "cron-schedule";
-import { isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "skillrc/io";
+import { errorMessage, isRecord, readJsonOrNothing, writeJson, tildify, xdgDir } from "skillrc/io";
 import { exec } from "fleethosts/exec";
 import { paths, stateDir } from "./paths.ts";
 import { findOnPath, launcherPath, timerEnv } from "./selfinstall.ts";
-import { messageOf } from "./error-message.ts";
 import { ExpectedTimerError } from "./errors.ts";
 import { shQuote } from "./sh.ts";
 
@@ -67,7 +66,7 @@ export function cronProblem(cron: string): string | undefined {
   try {
     parseCronExpression(cron);
   } catch (error) {
-    return `"${cron}" is not a valid cron: ${messageOf(error).replace(/^Failed to parse [^:]*: /, "")}`;
+    return `"${cron}" is not a valid cron: ${errorMessage(error).replace(/^Failed to parse [^:]*: /, "")}`;
   }
   return undefined;
 }

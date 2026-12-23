@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { basename, isAbsolute, join, parse, relative } from "node:path";
 import { cloneAt, confine, isFileKind, type SourceResult } from "skillrc/sync";
 import {
+  errorMessage,
   inside,
   isRecord,
   lstat,
@@ -17,7 +18,6 @@ import { writeConfig } from "../manifest/config.ts";
 import { editManifest, loadManifest } from "../manifest/load.ts";
 import { paths, places } from "../paths.ts";
 import { syncManifest } from "../run-sync.ts";
-import { messageOf } from "../error-message.ts";
 import {
   ADOPTED_ELSEWHERE,
   type InitPlan,
@@ -87,7 +87,7 @@ export async function cloneBeforeAdopt(plan: InitPlan): Promise<string[]> {
         migration.kind !== "adopt" &&
         !(migration.kind === "backup" && migration.reason.includes(ADOPTED_ELSEWHERE)),
     );
-    const said = error instanceof GitError ? error.message.split("\n")[0] : messageOf(error);
+    const said = error instanceof GitError ? error.message.split("\n")[0] : errorMessage(error);
     return [
       `could not clone ${clone.source} into ${tildify(clone.path)} (${said}), so nothing is adopted: ${stay.join(", ")} stay where they are`,
     ];
