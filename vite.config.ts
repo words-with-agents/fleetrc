@@ -68,6 +68,21 @@ function coreNotices() {
 }
 
 /**
+ * skillrc loads tar, smol-toml and jsonc-parser on first use, through a `require` it makes with
+ * `createRequire`. The bundler leaves those calls alone, and dist/ runs without node_modules.
+ * Without that line they are plain `require` calls, which it bundles.
+ */
+function bundleLazyRequires() {
+  return {
+    name: "fleetrc-lazy-requires",
+    transform(code: string, id: string) {
+      if (!/[\\/]skillrc[\\/]dist[\\/]io[\\/]/.test(id)) return;
+      return code.replace("const require = createRequire(import.meta.url);", "");
+    },
+  };
+}
+
+/**
  * A module of skillrc's or fleethosts' build, such as skillrc/dist/io/lock.mjs, or of a package
  * skillrc vendors in dist/vendor, and its path below dist. The two packages share no path.
  */
@@ -115,7 +130,7 @@ export default defineConfig({
       ],
     },
     define,
-    plugins: [coreNotices()],
+    plugins: [coreNotices(), bundleLazyRequires()],
     // jsonc-parser's `main` is a UMD build that requires its own files at runtime, which the bundle
     // leaves out; its ESM build bundles.
     alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
