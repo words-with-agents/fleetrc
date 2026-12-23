@@ -68,19 +68,19 @@
     "@vite-hub/schedule": "0.16.0",
     "cron-schedule": "^6.0.0",
     "fastest-levenshtein": "1.0.16",
-    "fleethosts": "^0.2.0",
-    "glosslint": "^0.2.3",
-    "is-mcp-ok": "^0.1.1",
+    "fleethosts": "^0.4.1",
+    "glosslint": "^0.3.2",
+    "is-mcp-ok": "^0.3.4",
     "jsonc-parser": "3.3.1",
     "knip": "^6.50.0",
     "publint": "^0.3.25",
-    "skillrc": "https://pkg.pr.new/words-with-agents/skillrc/skillrc@5b8ecc9a5ec22d20ac2f12ef550fb2ae6e344c5d",
+    "skillrc": "^0.3.0",
     "smol-toml": "1.9.1",
     "tsrs": "0.20.1-ts7.1.0-beta",
     "typescript": "^7.0.2",
     "vite-doctor": "^0.3.3",
     "vite-plus": "^1.4.0",
-    "whohosts": "^0.1.2"
+    "whohosts": "^0.1.3"
   },
   "engines": {
     "node": ">=22.12.0"
