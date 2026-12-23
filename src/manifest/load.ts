@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { type Source, teamGitProblem, teamUrlProblem, type VendoredSource } from "skillrc/sync";
 import {
   editJsonText,
+  errorMessage,
   fetchClone,
   gitUrl,
   isRecord,
@@ -16,7 +17,6 @@ import {
   tildify,
 } from "skillrc/io";
 import { places } from "../paths.ts";
-import { messageOf } from "../error-message.ts";
 import {
   type LoadedManifest,
   type LocateOptions,
@@ -102,7 +102,7 @@ function readManifestFile(
   try {
     raw = readJsonFile(file);
   } catch (error) {
-    throw new ManifestError(`${file}: ${messageOf(error)}`);
+    throw new ManifestError(`${file}: ${errorMessage(error)}`);
   }
   prepare?.(raw);
   return parseManifest(file, raw, { extended });
@@ -305,7 +305,7 @@ export async function loadExtended(
             ...(within === undefined ? {} : { team: { within } }),
           });
         } catch (error) {
-          warnings.push(`extends ${parent}: ${messageOf(error)}`);
+          warnings.push(`extends ${parent}: ${errorMessage(error)}`);
           failures.push({
             parent,
             ...(error instanceof ManifestBoundaryError ? { refusedEntry: entryKey } : {}),
@@ -325,7 +325,7 @@ export async function loadExtended(
         try {
           team = readExtendedManifest(at.file, parent, warnings);
         } catch (error) {
-          warnings.push(`extends ${parent}: ${messageOf(error)}`);
+          warnings.push(`extends ${parent}: ${errorMessage(error)}`);
           failures.push({ parent });
           unreadable.add(at.file);
           continue;

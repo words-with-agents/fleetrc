@@ -15,6 +15,7 @@ import { agentTargets, aliasOf, codexDeprecatedDir } from "../agents.ts";
 import {
   type DesiredLink,
   dict,
+  errorMessage,
   fetchClone,
   gitUrl,
   hashDir,
@@ -43,7 +44,6 @@ import { defaultSourceId, type Manifest, parseManifest } from "../manifest/parse
 import { paths, places } from "../paths.ts";
 import { claudePluginName } from "skillrc/definitions";
 import { syncManifest } from "../run-sync.ts";
-import { messageOf } from "../error-message.ts";
 
 export type Migration =
   /** The adopt source's clone, made before anything moves into it. */
@@ -193,7 +193,7 @@ async function matchingTree(
     return localTree === treeSignature(dir) ? localTree : undefined;
   } catch (error) {
     notes.push(
-      `could not compare ${entry.name} with ${entry.source} (${messageOf(error)}), so it is recorded as a fork`,
+      `could not compare ${entry.name} with ${entry.source} (${errorMessage(error)}), so it is recorded as a fork`,
     );
     return undefined;
   }
@@ -337,7 +337,7 @@ async function collectImports(
       addSource({ name: skill.name, source: skill.source });
     }
   } catch (error) {
-    imports.notes.push(`could not read the global skills lock: ${messageOf(error)}`);
+    imports.notes.push(`could not read the global skills lock: ${errorMessage(error)}`);
   }
   const ids = new Set(loaded.sources.map((source) => nameKey(source.id)));
   for (const group of grouped.values()) {
@@ -399,7 +399,7 @@ async function confirmReplacements(
         cloneSkills.set(source.id, await confirmCloneSkills(places(), source, probe, commit));
       } catch (error) {
         cloneSkills.set(source.id, new Set());
-        warnings.push(`${source.id}: could not verify the working clone: ${messageOf(error)}`);
+        warnings.push(`${source.id}: could not verify the working clone: ${errorMessage(error)}`);
       }
     }
     if (

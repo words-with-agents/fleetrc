@@ -22,18 +22,12 @@ const skillLocations = (agent: AgentInfo) =>
   isAgentId(agent.id) ? agentLocations(agent.id, currentPlace()).skills : undefined;
 
 const skillDir = (agent: AgentInfo) => {
-  const here = currentPlace();
-  if (agent.id === "opencode" && here.env.XDG_CONFIG_HOME?.trim())
-    return resolve(agentLocations("opencode", here).home, "skills");
   const dir = skillLocations(agent)?.dir ?? agent.globalSkillsDir;
   return dir ? resolve(dir) : undefined;
 };
 
 const readsSharedDir = (agent: AgentInfo, shared: string) => {
-  const locations =
-    agent.id === "opencode" && currentPlace().env.XDG_CONFIG_HOME?.trim()
-      ? undefined
-      : skillLocations(agent);
+  const locations = skillLocations(agent);
   if (locations) return locations.also?.some((dir) => resolve(dir) === shared);
   return agent.universal && !__SKILLS_OWN_GLOBAL_FOLDER__.includes(agent.id);
 };
@@ -51,7 +45,6 @@ function knownSkillsDirs(agents = getSupportedAgents()): Set<string> {
     if (isAgentId(agent.id)) {
       const defaults = agentLocations(agent.id, { home: homedir(), env: {} });
       if (defaults.skills) dirs.add(resolve(defaults.skills.dir));
-      if (agent.id === "opencode") dirs.add(resolve(defaults.home, "skills"));
     }
   }
   return dirs;

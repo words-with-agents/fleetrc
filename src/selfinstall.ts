@@ -19,10 +19,19 @@ import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cwdAgentOverrides } from "whohosts/paths";
-import { hashDir, isErrno, lstat, removeLink, sameTree, sha256, tildify, xdgDir } from "skillrc/io";
+import {
+  errorMessage,
+  hashDir,
+  isErrno,
+  lstat,
+  removeLink,
+  sameTree,
+  sha256,
+  tildify,
+  xdgDir,
+} from "skillrc/io";
 import { AGENT_XDG_CONFIG_HOME, currentPlace, openCodeXdgOverride } from "./kinds.ts";
 import { paths, places } from "./paths.ts";
-import { messageOf } from "./error-message.ts";
 
 /** The launcher the timer and `fleet` run: an absolute node path and fleetrc's own copy. */
 export const launcherPath = () =>
@@ -374,7 +383,7 @@ export function selfInstall(): { cli: string; launcher: string; node: string; no
       nodeLink = unicode;
     } catch (error) {
       notes.push(
-        `could not link ${link} to ${dirname(node)} (${messageOf(error)}), so ${unicode ? "the .cmd launcher names node's path, which cmd may read in another code page, and " : ""}Claude Code's hook runs ${node}, which a Node.js upgrade may remove`,
+        `could not link ${link} to ${dirname(node)} (${errorMessage(error)}), so ${unicode ? "the .cmd launcher names node's path, which cmd may read in another code page, and " : ""}Claude Code's hook runs ${node}, which a Node.js upgrade may remove`,
       );
     }
   }
