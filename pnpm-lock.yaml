@@ -197,8 +197,8 @@ importers:
         specifier: ^0.3.25
         version: 0.3.25
       skillrc:
-        specifier: https://pkg.pr.new/words-with-agents/skillrc/skillrc@1944173
-        version: https://pkg.pr.new/words-with-agents/skillrc/skillrc@1944173
+        specifier: ^0.3.0
+        version: 0.3.0
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
@@ -8198,9 +8198,8 @@ packages:
     peerDependencies:
       vue: ^3.5.43
 
-  skillrc@https://pkg.pr.new/words-with-agents/skillrc/skillrc@1944173:
-    resolution: {integrity: sha512-rGTD74yy6LNUYq6y4opIASh+OV9LBM0Lo9FNdJcEz/GC8e6v0cBtd2h66HJGPA9fy1RGPUazuB/tLj1wV0HZjA==, tarball: https://pkg.pr.new/words-with-agents/skillrc/skillrc@1944173}
-    version: 0.2.0
+  skillrc@0.3.0:
+    resolution: {integrity: sha512-Dmzaul0Jeav5xTU9Zlzastfj1uvqMXM/aH03KDVQJMk3gakKMOeSCdHCkwYFnvU4akVbL7DGunO16zLTIzxxqA==}
     engines: {node: '>=22.20.0'}
 
   skills@1.9.0:
@@ -18443,7 +18442,7 @@ snapshots:
       ufo: 1.6.4
       vue: 3.5.47(typescript@7.0.2)
 
-  skillrc@https://pkg.pr.new/words-with-agents/skillrc/skillrc@1944173:
+  skillrc@0.3.0:
     dependencies:
       fleethosts: 0.4.1
       jsonc-parser: 3.3.1

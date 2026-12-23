@@ -74,7 +74,7 @@
     "jsonc-parser": "3.3.1",
     "knip": "^6.50.0",
     "publint": "^0.3.25",
-    "skillrc": "https://pkg.pr.new/words-with-agents/skillrc/skillrc@1944173",
+    "skillrc": "^0.3.0",
     "smol-toml": "1.9.1",
     "tsrs": "0.20.1-ts7.1.0-beta",
     "typescript": "^7.0.2",
