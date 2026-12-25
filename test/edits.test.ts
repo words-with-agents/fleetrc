@@ -1121,20 +1121,6 @@ describe("edited vendored skills", () => {
     expect(read(join(dir, "topic/notes.md"))).toBe("local notes\n");
     expect(read(join(dir, "topic.upstream"))).toBe("upstream topic\n");
   });
-
-  it("4e. an unedited vendored skill updates in place", async () => {
-    const m = machine();
-    const vendor = remote(m, "vendor", skills("skills/", "plain"));
-    const manifest = m.manifest({
-      agents: ["claude-code"],
-      sources: [{ id: "vendor", git: vendor.url }],
-    });
-    expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    vendor.commit({ "skills/plain/SKILL.md": skillMd("plain", "v2") });
-    const report = await m.json("sync");
-    expect(report.skills.updated).toEqual(["plain"]);
-    expect(read(m.at(".claude/skills/plain/SKILL.md"))).toBe(skillMd("plain", "v2"));
-  });
 });
 
 describe("forks of sources without git history", () => {

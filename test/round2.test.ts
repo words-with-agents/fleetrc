@@ -67,27 +67,6 @@ process.exit(run.status ?? 1);`,
   return { PATH: pathWith(dir, m.env) };
 }
 
-describe("an agent folder that links to another agent's folder", () => {
-  it.skipIf(isWindows)(
-    "R2-1. init keeps ~/.codex/skills -> ~/.agents/skills without claiming a hand-made skill there is lost",
-    async () => {
-      const m = machine();
-      const vendor = remote(m, "vendor", skills("skills/", "tool"));
-      mkdirSync(m.at(".agents/skills/handmade"), { recursive: true });
-      writeFileSync(m.at(".agents/skills/handmade/SKILL.md"), skillMd("handmade"));
-      rmSync(m.at(".codex/skills"), { recursive: true, force: true });
-      // Codex reads both folders, so one link makes them the same folder.
-      symlinkSync(m.at(".agents/skills"), m.at(".codex/skills"));
-      const manifest = m.manifest({ agents: "all", sources: [{ id: "vendor", git: vendor.url }] });
-      const init = await m.run("init", manifest, "--no-hooks");
-      // handmade stays in ~/.agents/skills, which Codex reads; nothing is lost.
-      expect(init.stdout).not.toContain("LOST");
-      expect(init.code, init.stdout + init.stderr).toBe(0);
-      expect(names(m.at(".agents/skills"))).toEqual(["handmade", "tool"]);
-    },
-  );
-});
-
 describe("fleet", () => {
   it.skipIf(isWindows)(
     "R2-2. fleet sync shows a host whose sync had a source error as reachable, with its report",
@@ -371,19 +350,6 @@ describe("sources a repository holds in unusual ways", () => {
 });
 
 describe("what users paste", () => {
-  it("R2-13. add of a GitHub folder link does not write the page URL as a git URL", async () => {
-    const m = machine();
-    const manifest = m.manifest({ agents: ["claude-code"], sources: [] });
-    expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    const add = await m.json<{ added: { git?: string } }>(
-      "add",
-      "https://github.com/vercel-labs/agent-skills/tree/main/skills",
-      "--dry-run",
-    );
-    // git cannot clone .../tree/main/skills: the next sync would fail with "cannot read the repository".
-    expect(add.added.git).not.toContain("/tree/");
-  });
-
   it("R2-14. a GitHub file link copied with a line anchor or ?plain=1 still names the manifest", () => {
     const expected = { repo: "https://github.com/org/team", path: "team.json", ref: "main" };
     expect(

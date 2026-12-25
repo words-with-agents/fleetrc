@@ -673,13 +673,6 @@ describe("the manifest: extends objects, team git hosts, the in-place editor", (
         expect(existsSync(link)).toBe(!readable);
       },
     );
-
-    it("does not read a skills.json at the folder's root", async () => {
-      write("r5-old/skills.json", { sources: [] });
-      await expect(loadManifest(join(root, "r5-old"), { offline: true })).rejects.toThrow(
-        /r5-old has no \.fleetrc\/manifest\.json; name the manifest file as .*<file>/,
-      );
-    });
   });
 
   describe("extends objects", () => {

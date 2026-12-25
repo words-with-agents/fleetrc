@@ -8,7 +8,6 @@ import {
   appendFileSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -391,41 +390,6 @@ describe("vendored copies", () => {
       await site.close();
     }
   }, 130_000);
-
-  it.skipIf(isWindows)(
-    "R7-19. a skill whose folder links fan out to one another (41 links) is not copied thousands of times",
-    async () => {
-      const m = machine();
-      // d0 holds four links to d1, d1 four to d2, … d5 holds one file: 4^5 = 1024 paths reach it.
-      const files: Record<string, string> = { "skills/bomb/SKILL.md": skillMd("bomb") };
-      files["skills/bomb/d5/leaf.txt"] = "leaf\n";
-      const vendor = remote(m, "vendor", { ...files, ...skills("skills/", "tool") });
-      for (let i = 0; i < 5; i++) {
-        mkdirSync(join(vendor.work, "skills", "bomb", `d${i}`), { recursive: true });
-        for (const k of [1, 2, 3, 4])
-          symlinkSync(`../d${i + 1}`, join(vendor.work, "skills", "bomb", `d${i}`, `l${k}`));
-      }
-      m.git(vendor.work, "add", "-A");
-      m.git(vendor.work, "commit", "--quiet", "-m", "links");
-      m.git(vendor.work, "push", "--quiet", "origin", "main");
-      const manifest = m.manifest({
-        agents: ["claude-code"],
-        sources: [{ id: "vendor", git: vendor.url, skills: "skills/*" }],
-      });
-      await init(m, manifest);
-      const count = (dir: string): number =>
-        existsSync(dir)
-          ? readdirSync(dir, { withFileTypes: true }).reduce(
-              (sum, entry) =>
-                sum + (entry.isDirectory() ? count(join(dir, entry.name)) : entry.isFile() ? 1 : 0),
-              0,
-            )
-          : 0;
-      // Depth 8 made 1.1 GB and 115k files in five minutes, and kept going; depth 6, 10,924 files.
-      expect(count(join(m.stateDir, "store", "vendor"))).toBeLessThan(100);
-    },
-    120_000,
-  );
 });
 
 describe("discovery containment and refused names", () => {

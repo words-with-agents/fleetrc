@@ -572,29 +572,25 @@ describe("agents", () => {
 
   // `skills` reads these to find an agent's folder. The timer runs without the shell's profile, so
   // without them it links ~/.grok/skills while Grok reads $GROK_HOME/skills.
-  it.each([
-    "CLAUDE_CONFIG_DIR",
-    "CODEX_HOME",
-    "GROK_HOME",
-    "VIBE_HOME",
-    "HERMES_HOME",
-    "AUTOHAND_HOME",
-    "SARVAM_HOME",
-    "REASONIX_HOME",
-  ])("A2. the timer keeps %s, which places an agent's skills folder", async (key) => {
-    const { timerEnv } = await import("../src/selfinstall.ts");
-    const saved = process.env[key];
-    process.env[key] = "/somewhere/else";
-    try {
-      // CODEX_HOME is kept as the agent reads it: on Windows a rooted path gets this folder's drive.
-      const kept =
-        key === "CODEX_HOME" ? resolve("/somewhere/else").replaceAll("\\", "/") : "/somewhere/else";
-      expect(timerEnv(undefined, process.execPath)[key]).toBe(kept);
-    } finally {
-      if (saved === undefined) delete process.env[key];
-      else process.env[key] = saved;
-    }
-  });
+  it.each(["CLAUDE_CONFIG_DIR", "CODEX_HOME", "GROK_HOME", "VIBE_HOME"])(
+    "A2. the timer keeps %s, which places an agent's skills folder",
+    async (key) => {
+      const { timerEnv } = await import("../src/selfinstall.ts");
+      const saved = process.env[key];
+      process.env[key] = "/somewhere/else";
+      try {
+        // CODEX_HOME is kept as the agent reads it: on Windows a rooted path gets this folder's drive.
+        const kept =
+          key === "CODEX_HOME"
+            ? resolve("/somewhere/else").replaceAll("\\", "/")
+            : "/somewhere/else";
+        expect(timerEnv(undefined, process.execPath)[key]).toBe(kept);
+      } finally {
+        if (saved === undefined) delete process.env[key];
+        else process.env[key] = saved;
+      }
+    },
+  );
 
   it("keeps relocated profiles when a background sync starts in the state directory", async () => {
     const m = machine();

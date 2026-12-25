@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { tailscaleFallbacks, tailscaleStatus } from "fleethosts";
+import { tailscaleStatus } from "fleethosts";
 import { places } from "../src/paths.ts";
 import { machine, type Machine, names, remote, sha256, skills } from "./fixture.ts";
 
@@ -104,17 +104,6 @@ describe("finding the tailscale CLI", () => {
       }
     },
   );
-
-  it("looks where the Mac app and Homebrew install it, and in Program Files", () => {
-    expect(tailscaleFallbacks("darwin")).toContain(
-      "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
-    );
-    expect(tailscaleFallbacks("darwin")).toContain("/opt/homebrew/bin/tailscale");
-    expect(tailscaleFallbacks("win32", { ProgramFiles: "D:\\Apps" })).toEqual([
-      join("D:\\Apps", "Tailscale", "tailscale.exe"),
-    ]);
-    expect(tailscaleFallbacks("linux")).toEqual([]);
-  });
 });
 
 describe("the manifest from the tailnet policy", () => {

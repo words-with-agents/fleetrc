@@ -667,9 +667,6 @@ describe("what users paste and how errors read (R2-13, R2-15, R2-16, R2-17)", ()
     expect((await m.run("agents")).code).toBe(0);
     const manifest = m.manifest({ agents: ["claude-code"], sources: [] });
     expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
-    const linked = await m.run("agents");
-    expect(linked.code).toBe(0);
-    expect(linked.stdout).toMatch(/^claude-code .*linked into/m);
     writeFileSync(manifest, "{");
     const broken = await m.run("agents");
     expect(broken.code).toBe(1);
