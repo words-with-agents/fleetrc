@@ -70,12 +70,21 @@ jobs:
   # Vitest against the built CLI, on Linux, macOS and Windows, with Node 22 and 24 (no macOS on PRs).
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 40 || matrix.os == 'macos-latest' && 30 || 15 }}
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 20 || matrix.os == 'macos-latest' && 30 || 15 }}
     strategy:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
         node: [22, 24]
+        # The suite starts the CLI and git for almost every test, which takes about 25 minutes on Windows and 4 on Linux.
+        shard: [1, 2, 3, 4]
+        exclude:
+          - { os: ubuntu-latest, shard: 2 }
+          - { os: ubuntu-latest, shard: 3 }
+          - { os: ubuntu-latest, shard: 4 }
+          - { os: macos-latest, shard: 2 }
+          - { os: macos-latest, shard: 3 }
+          - { os: macos-latest, shard: 4 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,7 +101,7 @@ jobs:
       - name: Install fish and zsh
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fish zsh
-      - run: pnpm test
+      - run: pnpm test --shard=${{ matrix.os == 'windows-latest' && format('{0}/4', matrix.shard) || '1/1' }}
 
   # The real timer: install the packed package, let systemd, launchd or Task Scheduler run the sync
   # on a one-minute cron, check `status`, reinstall to prove nothing changes, and remove it
