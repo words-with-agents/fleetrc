@@ -195,16 +195,18 @@ async function fleetTargets(
     setup,
   });
   for (const warning of warnings) console.error(`${cliName()}: warning: ${warning}`);
-  if (dryRun)
+  if (dryRun) {
+    const members = Map.groupBy(targets, (target) => target.via);
     for (const tag of new Set(
       targets.flatMap((target) => (target.error ? [] : (target.via ?? []))),
     ))
       say(
-        `${tag} expands to ${targets
-          .filter((target) => target.via === tag)
+        `${tag} expands to ${members
+          .get(tag)!
           .map((target) => `${target.host}${target.offline ? " (offline)" : ""}`)
           .join(", ")}`,
       );
+  }
   return { targets, enrollment, self };
 }
 

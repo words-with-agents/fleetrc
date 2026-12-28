@@ -985,6 +985,32 @@ process.exit(255);`,
     expect(bad.stderr).toContain('"tag:bad_tag" is not a Tailscale tag');
   });
 
+  it("a dry run lists every machine of a tag, and leaves out a tag with no usable machine", async () => {
+    const m = machine();
+    const manifest = m.manifest({ agents: ["claude-code"], sources: [] });
+    expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
+    expect((await m.run("self-install")).code).toBe(0);
+    // An online machine without an address has no route to verify, so its target is an error.
+    const lost = { ips: [] };
+    const program = fakeTailscale(
+      m.root,
+      status([
+        peer("db.tail.ts.net", ["tag:db"], { online: false }),
+        peer("lost-web.tail.ts.net", ["tag:web"], lost),
+        peer("web.tail.ts.net", ["tag:web"], { online: false }),
+        peer("lost.tail.ts.net", ["tag:lost"], lost),
+        peer("late-web.tail.ts.net", ["tag:web"], lost),
+      ]),
+    );
+    const env = { ...sshShim(m), FLEETRC_TAILSCALE: program };
+    const entries = ["tag:lost", "tag:web", "localhost", "tag:db"];
+    const dry = await m.runWith({ env }, "fleet", "sync", ...entries, "--dry-run");
+    expect(dry.stdout.split(/\r?\n/).filter((line) => line.includes(" expands to "))).toEqual([
+      "tag:web expands to lost-web.tail.ts.net, web.tail.ts.net (offline), late-web.tail.ts.net",
+      "tag:db expands to db.tail.ts.net (offline)",
+    ]);
+  });
+
   it("fleet add records a tag, and without hosts suggests the tags it saw", async () => {
     const m = machine();
     const manifest = m.manifest({ agents: ["claude-code"], sources: [] });
