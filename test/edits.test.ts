@@ -918,6 +918,15 @@ describe("edited vendored skills", () => {
       "skills/tool/SKILL.md": lines("one", "two", "three", "four", "FIVE (theirs)"),
     });
     expect((await m.run("sync")).code).toBe(0);
+    // Fork reporting is independent of running sessions. Three Windows process queries can
+    // outlast the test, so omit the optional change time after each command that updates it.
+    function clearLastChange() {
+      const file = join(m.stateDir, "state.json");
+      const state = JSON.parse(read(file)) as { lastChange?: string };
+      delete state.lastChange;
+      writeFileSync(file, JSON.stringify(state));
+    }
+    clearLastChange();
     const status = await m.json<{ forks: { tool: { files: string[] } } }>("status");
     expect(status.forks.tool.files).toContain("SKILL.md");
     expect((await m.run("status")).stdout).toContain("tool: no recorded merge base");
@@ -930,6 +939,7 @@ describe("edited vendored skills", () => {
     expect(text).toContain("description: The tool skill\n---\none\n<<<<<<< local\nTWO (mine)\n");
     expect(text).toContain("FIVE (theirs)\n>>>>>>> upstream\n");
     expect((JSON.parse(read(manifest)) as typeof saved).forks.tool!.base).toBe(vendor.head());
+    clearLastChange();
     expect((await m.run("status")).stdout).not.toContain("no recorded merge base");
   });
 
