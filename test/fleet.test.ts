@@ -2263,6 +2263,66 @@ describe("markBehind", () => {
     },
   );
 
+  it("rewrites fleet.json only when a host sent a report", async () => {
+    const root = machine().root;
+    vi.stubEnv("XDG_STATE_HOME", root);
+    vi.stubEnv("FLEETRC_SSH", "ssh");
+    const file = join(places().state, "fleet.json");
+    const cached = (host: string) => ({ host, finishedAt: "2026-01-01T00:00:00Z", ok: true });
+    // Its one-line JSON is not what writeJson prints, so any rewrite changes the bytes.
+    const saved = JSON.stringify({ gone: cached("gone"), air: cached("air") });
+    const finishedAt = "2026-01-02T00:00:00Z";
+    const answer = { code: 0, stdout: "", stderr: "", timedOut: false, truncated: false };
+    const replies: Record<string, Awaited<ReturnType<typeof execution.exec>>> = {
+      gone: { ...answer, code: 255, stderr: "Connection reset by peer" },
+      slow: { ...answer, code: null, timedOut: true },
+      fresh: { ...answer, stdout: "fleetrc-fleet: never-synced" },
+      junk: { ...answer, stdout: "not a report" },
+      air: { ...answer, stdout: JSON.stringify({ finishedAt, ok: true }) },
+      broken: { ...answer, code: 1, stdout: JSON.stringify({ sync: { finishedAt, ok: false } }) },
+    };
+    const exec = vi
+      .spyOn(execution, "exec")
+      .mockImplementation(async (_command, args) => replies[args[args.indexOf("--") + 1]!]!);
+    const after = async (
+      hosts: Parameters<typeof fleet>[0],
+      action: Parameters<typeof fleet>[1] = "status",
+      options?: Parameters<typeof fleet>[4],
+    ) => {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, saved);
+      const results = await fleet(hosts, action, "1.2.3", 30_000, options);
+      return { results, text: readFileSync(file, "utf8") };
+    };
+    const offline = { host: "gone", offline: true };
+    try {
+      const silent = await after([offline, "gone", "slow", "fresh", "junk"]);
+      expect(silent.text).toBe(saved);
+      expect(silent.results).toMatchObject([
+        { reachable: false, lastRun: cached("gone") },
+        { reachable: false, lastRun: cached("gone") },
+        { reachable: false },
+        { reachable: true },
+        { reachable: true },
+      ]);
+      expect((await after(["air"], "sync", { dryRun: true })).text).toBe(saved);
+
+      const mixed = await after(["air", "gone"]);
+      expect(JSON.parse(mixed.text)).toMatchObject({ air: { finishedAt }, gone: cached("gone") });
+
+      const setup = { spec: "github:me/skills", flags: [], force: false, same: () => false };
+      const failed = await after(["broken"], "init", { setup });
+      expect(failed.results).toMatchObject([{ error: expect.stringContaining("exited 1") }]);
+      expect(JSON.parse(failed.text)).toMatchObject({
+        broken: { finishedAt, ok: false },
+        gone: cached("gone"),
+      });
+    } finally {
+      exec.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("measures hosts against the newest host that took the source, not one holding it", () => {
     const current = host("air", "2026-11-21T13:58:00Z", "8de87ca0");
     const holding = host("mbp", "2026-11-21T13:59:00Z", "700ccfb0", ["mine"]);
