@@ -60,10 +60,12 @@ export interface Check {
 export function timeZoneDrift(
   timeZone: string | undefined,
   platform: NodeJS.Platform = process.platform,
-  machine = machineTimeZone(),
+  machine?: string,
 ): string | undefined {
-  if (!timeZone || timeZone === "local" || platform === "linux" || timeZone === machine)
-    return undefined;
+  if (!timeZone || timeZone === "local" || platform === "linux") return undefined;
+  // Looked up only here because it adds about 7 MB to a run that otherwise uses no Intl.
+  machine ??= machineTimeZone();
+  if (timeZone === machine) return undefined;
   const scheduler = platform === "darwin" ? "launchd" : "Task Scheduler";
   return `timer.timeZone is ${timeZone}, but this machine is now in ${machine}, and ${scheduler} runs the timer in the machine's zone, so it may run at other times than the manifest says; run \`fleetrc timer install\` to install it for this zone, or remove timer.timeZone`;
 }
