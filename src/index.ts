@@ -14,10 +14,10 @@ export async function runOnFleet(
   { timeoutMs }: { timeoutMs: number },
 ): Promise<RunResult[] | undefined> {
   const { readConfig } = await import("./manifest/config.ts");
-  const { loadManifest } = await import("./manifest/load.ts");
+  const { loadRootManifest } = await import("./manifest/load.ts");
   const config = readConfig();
   if (!config) return undefined;
-  const { root } = await loadManifest(config.manifest, { offline: true, readOnly: true });
+  const root = await loadRootManifest(config.manifest, { offline: true, readOnly: true });
   // An empty entry names no host: ssh could not try it, and a Report has no name to list it under.
   const fleet = root.fleet.filter((entry) => entry.trim() !== "");
   if (fleet.length === 0) return undefined;

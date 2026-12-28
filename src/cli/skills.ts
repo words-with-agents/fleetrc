@@ -12,7 +12,7 @@ import {
   withSyncLock,
 } from "skillrc/sync";
 import { findName, isRecord, nameKey, UserError, tildify } from "skillrc/io";
-import { editManifest, loadManifest } from "../manifest/load.ts";
+import { editManifest, loadManifest, loadRootManifest } from "../manifest/load.ts";
 import { webPage } from "../manifest/locate.ts";
 import { defaultSourceId } from "../manifest/parse.ts";
 import { places } from "../paths.ts";
@@ -197,10 +197,10 @@ export async function add() {
   if (values.review) entry.update = "review";
   const source = { id: entry.id, ...entry };
   const manifest = manifestSpec(places(), values.manifest, cliName());
-  const loaded = await loadManifest(manifest, { offline: true });
+  const root = await loadRootManifest(manifest, { offline: true });
   const target = manifestToEdit(
     places(),
-    loaded,
+    root,
     manifest,
     `Add ${JSON.stringify(source)} to "sources"`,
   );
@@ -245,7 +245,7 @@ export async function remove() {
     const id = declared.id;
     const target = manifestToEdit(
       places(),
-      loaded,
+      loaded.root,
       manifest,
       `Remove the source "${id}" from "sources"`,
     );
@@ -269,7 +269,7 @@ export async function remove() {
     const parent = loaded.root.extends[via]!.manifest;
     const target = manifestToEdit(
       places(),
-      loaded,
+      loaded.root,
       manifest,
       `Add "${id}" to "excludeSources" of the "extends" entry ${JSON.stringify(parent)}`,
     );
@@ -291,7 +291,7 @@ export async function remove() {
     const parent = loaded.root.extends[via]!.manifest;
     const target = manifestToEdit(
       places(),
-      loaded,
+      loaded.root,
       manifest,
       `Add "${skill}" to "exclude" of the "extends" entry ${JSON.stringify(parent)}`,
     );
@@ -304,7 +304,7 @@ export async function remove() {
   }
   const target = manifestToEdit(
     places(),
-    loaded,
+    loaded.root,
     manifest,
     `Add "${skill}" to "exclude" of the source "${source.id}"`,
   );

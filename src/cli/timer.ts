@@ -37,18 +37,18 @@ import { dryRun, emit, json, rest, say, usage, usageError, values } from "./args
  * folder. Without the network, the copy from the last sync is used, and `notes` says so.
  */
 async function currentTimerSettings(notes: string[]): Promise<Manifest["timer"]> {
-  const { loadManifest } = await import("../manifest/load.ts");
+  const { loadRootManifest } = await import("../manifest/load.ts");
   const spec = manifestSpec(places(), values.manifest, cliName());
   const scratch = dryRun ? mkdtempSync(join(tmpdir(), "fleetrc-timer-")) : undefined;
   try {
-    return (await loadManifest(spec, scratch ? { cacheRoot: join(scratch, "manifests") } : {})).root
+    return (await loadRootManifest(spec, scratch ? { cacheRoot: join(scratch, "manifests") } : {}))
       .timer;
   } catch (error) {
     if (!(error instanceof GitError)) throw error;
     notes.push(
       `could not fetch the manifest (${gitProblem(error)}); using the copy from the last sync`,
     );
-    return (await loadManifest(spec, { offline: true })).root.timer;
+    return (await loadRootManifest(spec, { offline: true })).timer;
   } finally {
     if (scratch) rmSync(scratch, { recursive: true, force: true });
   }
@@ -123,10 +123,10 @@ export async function followLauncherNode(node: string): Promise<string[]> {
   if (!timer || timer.node === node) return [];
   let settings: Manifest["timer"];
   try {
-    const { loadManifest } = await import("../manifest/load.ts");
+    const { loadRootManifest } = await import("../manifest/load.ts");
     settings = (
-      await loadManifest(manifestSpec(places(), values.manifest, cliName()), { offline: true })
-    ).root.timer;
+      await loadRootManifest(manifestSpec(places(), values.manifest, cliName()), { offline: true })
+    ).timer;
   } catch (error) {
     return [
       `the timer still runs ${timer.node}, and the manifest to install it again does not load (${errorMessage(error).split("\n")[0]}); run \`${cliName()} timer install\``,
