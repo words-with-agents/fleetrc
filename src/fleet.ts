@@ -190,15 +190,15 @@ interface FleetRun {
   dryRun: boolean;
   setup: InitSetup | undefined;
   cache: Record<string, CachedRun>;
+  cacheUpdated: boolean;
   remoteCommand: string;
   requireTimer: boolean | undefined;
 }
 
 /** Runs the action on one host, retrying an init that found this same manifest under another spec. */
-async function fleetHost(
-  target: string | FleetTarget,
-  { action, version, timeoutMs, dryRun, setup, cache, remoteCommand, requireTimer }: FleetRun,
-): Promise<HostResult> {
+async function fleetHost(target: string | FleetTarget, invocation: FleetRun): Promise<HostResult> {
+  const { action, version, timeoutMs, dryRun, setup, cache, remoteCommand, requireTimer } =
+    invocation;
   const {
     host,
     via,
@@ -285,7 +285,10 @@ async function fleetHost(
     };
   }
   const run = answer.report;
-  if (run && !dryRun) cacheRun(cache, run, { host, cacheKey, endpoint, verifiedRefresh });
+  if (run && !dryRun) {
+    cacheRun(cache, run, { host, cacheKey, endpoint, verifiedRefresh });
+    invocation.cacheUpdated = true;
+  }
   const before = lastRun?.program.version;
   // What the host runs once the upgrade went in, told before its sync, which may still fail.
   const to = ("now" in answer ? answer.now : undefined) || run?.program.version;
@@ -345,23 +348,19 @@ export async function fleet(
   { dryRun = false, setup }: { dryRun?: boolean; setup?: InitSetup } = {},
 ): Promise<HostResult[]> {
   const cache = readCache();
-  const remoteCommand = sshRemoteCommand(action, version, dryRun, setup);
-  const requireTimer = setup?.flags.includes("--timer");
-  const results = await Promise.all(
-    hosts.map((target) =>
-      fleetHost(target, {
-        action,
-        version,
-        timeoutMs,
-        dryRun,
-        setup,
-        cache,
-        remoteCommand,
-        requireTimer,
-      }),
-    ),
-  );
-  if (!dryRun)
+  const invocation: FleetRun = {
+    action,
+    version,
+    timeoutMs,
+    dryRun,
+    setup,
+    cache,
+    cacheUpdated: false,
+    remoteCommand: sshRemoteCommand(action, version, dryRun, setup),
+    requireTimer: setup?.flags.includes("--timer"),
+  };
+  const results = await Promise.all(hosts.map((target) => fleetHost(target, invocation)));
+  if (invocation.cacheUpdated)
     writeJson(
       paths.fleet(),
       Object.fromEntries(
