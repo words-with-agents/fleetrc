@@ -132,7 +132,9 @@ interface Through {
 interface Extended {
   manifest: Manifest;
   parent: string;
-  paths: (Through & { within: string })[];
+  paths: Through[];
+  /** A key for each of `paths` and the folder it came in, since diamonds multiply the paths. */
+  seen: Set<string>;
 }
 
 /**
@@ -269,10 +271,6 @@ export async function loadExtended(
   /** Where each `extends` entry led, by manifest, index and boundary; null when it failed. */
   const located = new Map<string, { file: string; root: string } | null>();
   const unreadable = new Set<string>();
-  const sameThrough = (a: Through, b: Through) =>
-    a.via === b.via &&
-    a.exclude.join("\0") === b.exclude.join("\0") &&
-    [...a.excludeSources].join("\0") === [...b.excludeSources].join("\0");
   /**
    * `within` is the folder an extended manifest came in, which its own `extends` stays in; `path`
    * is the manifests on the way to it, so a cycle ends.
@@ -330,14 +328,20 @@ export async function loadExtended(
           unreadable.add(at.file);
           continue;
         }
-        known = { manifest: team, parent, paths: [] };
+        known = { manifest: team, parent, paths: [], seen: new Set() };
         extended.set(at.file, known);
       }
       loadedEntries.add(entryKey);
       const boundary = at.root;
-      if (known.paths.some((seen) => seen.within === boundary && sameThrough(seen, filter)))
-        continue;
-      known.paths.push({ ...filter, within: boundary });
+      const pathKey = JSON.stringify([
+        boundary,
+        filter.via,
+        filter.exclude,
+        [...filter.excludeSources],
+      ]);
+      if (known.seen.has(pathKey)) continue;
+      known.seen.add(pathKey);
+      known.paths.push(filter);
       await visit(known.manifest, filter, boundary, [...path, at.file]);
     }
   };
