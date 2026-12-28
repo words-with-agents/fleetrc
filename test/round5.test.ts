@@ -750,6 +750,54 @@ describe("the manifest: extends objects, team git hosts, the in-place editor", (
       expect(loaded.sources[0]!.exclude?.sort()).toEqual(["one", "two"]);
     });
 
+    it("keeps the exclusions of every path through nested diamonds, in the order reached", async () => {
+      const depth = 6;
+      const levels = Array.from({ length: depth }, (_, i) => i);
+      for (const i of levels) {
+        write(`r5-diamonds/${i}.json`, { extends: [`./a${i}.json`, `./b${i}.json`] });
+        for (const side of ["a", "b"])
+          write(`r5-diamonds/${side}${i}.json`, {
+            extends: [
+              {
+                manifest: `./${i + 1}.json`,
+                exclude: [`${side}${i}`],
+                excludeSources: [`${side}-${i}`],
+              },
+            ],
+          });
+      }
+      write(`r5-diamonds/${depth}.json`, {
+        sources: ["a-0", "b-0", `b-${depth - 1}`, "keep"].map((id) => ({
+          id,
+          index: `https://${id}.example.com`,
+        })),
+      });
+      const file = write("r5-diamonds/me.json", { extends: ["./0.json"] });
+      const loaded = await loadManifest(file, { offline: true });
+      expect(loaded.warnings).toEqual([]);
+      expect(loaded.sources.map((source) => source.id)).toEqual(["keep"]);
+      expect(loaded.sources[0]!.exclude).toEqual([
+        ...levels.map((i) => `a${i}`),
+        ...levels.toReversed().map((i) => `b${i}`),
+      ]);
+    });
+
+    it("follows an identical path once, however deep the repeats nest", async () => {
+      // Followed twice at each level, the last manifest would be reached 2^40 times.
+      const depth = 40;
+      for (let i = 0; i < depth; i++) {
+        const next = { manifest: `./${i + 1}.json`, exclude: ["old"], excludeSources: ["legacy"] };
+        write(`r5-repeats/${i}.json`, { extends: [next, next] });
+      }
+      write(`r5-repeats/${depth}.json`, {
+        sources: ["legacy", "keep"].map((id) => ({ id, index: `https://${id}.example.com` })),
+      });
+      const file = write("r5-repeats/me.json", { extends: ["./0.json"] });
+      const loaded = await loadManifest(file, { offline: true });
+      expect(loaded.sources.map((source) => source.id)).toEqual(["keep"]);
+      expect(loaded.sources[0]!.exclude).toEqual(["old"]);
+    });
+
     it("R8-7. a manifest that extends itself through another ends the loop", async () => {
       write("r5-loop/a.json", {
         extends: ["./b.json"],
