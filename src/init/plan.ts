@@ -13,6 +13,8 @@ import {
 } from "skillrc/sync";
 import { agentTargets, aliasOf, codexDeprecatedDir } from "../agents.ts";
 import {
+  type CachedClone,
+  cloneKey,
   type DesiredLink,
   dict,
   errorMessage,
@@ -171,22 +173,37 @@ export function treeSignature(dir: string): string {
   );
 }
 
+/**
+ * Fetches each repository and ref once, however many lock entries name it. A failed fetch is not
+ * kept, so the next entry tries again. Two URL and ref pairs can share a checkout when a URL
+ * or ref contains "#". Only reuse the last pair that successfully populated that folder.
+ */
+function upstreamClones(cacheRoot: string) {
+  const fetched = new Map<string, { url: string; at?: string; clone: CachedClone }>();
+  return async ({ source, commit, ref }: LockEntry) => {
+    const url = gitUrl(source);
+    const at = commit || ref || undefined;
+    const key = cloneKey(url, at);
+    const cached = fetched.get(key);
+    if (cached?.url === url && cached.at === at) return cached.clone;
+    fetched.delete(key);
+    const clone = await fetchClone(places(), url, at, cacheRoot);
+    fetched.set(key, { url, at, clone });
+    return clone;
+  };
+}
+
 /** The local tree signature, if it matches the lock commit, ref or default HEAD. */
 async function matchingTree(
   entry: LockEntry,
   local: string,
-  cacheRoot: string,
+  upstreamClone: ReturnType<typeof upstreamClones>,
   notes: string[],
 ): Promise<string | undefined> {
   if (entry.sourceType === "local" || entry.sourceType === "well-known") return undefined;
   try {
     if (entry.ref?.startsWith("-")) return undefined;
-    const clone = await fetchClone(
-      places(),
-      gitUrl(entry.source),
-      entry.commit || entry.ref || undefined,
-      cacheRoot,
-    );
+    const clone = await upstreamClone(entry);
     const dir = join(clone.dir, entry.skillPath ? dirname(entry.skillPath) : entry.name);
     confine(places(), clone.dir, dir, "compare it with the local copy");
     const localTree = treeSignature(local);
@@ -247,6 +264,7 @@ async function collectImports(
   const imports: Imports = { sources: [], forks: dict(), unedited: [], notes: [] };
   const candidates: LockCopy[] = [];
   const localCopies = new Set<string>();
+  const upstreamClone = upstreamClones(cacheRoot);
   const personal = personalSource(loaded.sources);
   const personalRoot = personal?.kind === "clone" ? personal.path : personal?.local;
   const lockEntries = new Map<string, LockEntry[]>();
@@ -306,7 +324,8 @@ async function collectImports(
         if (!(error instanceof UserError)) throw error;
         imports.notes.push(`${error.message}; the local copy stays in place`);
       }
-      const localTree = real && (await matchingTree(localEntry, local, cacheRoot, imports.notes));
+      const localTree =
+        real && (await matchingTree(localEntry, local, upstreamClone, imports.notes));
       if (real && localTree) {
         const ref = localEntry.ref || undefined;
         candidates.push({

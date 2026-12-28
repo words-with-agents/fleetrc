@@ -16,6 +16,7 @@ import type { Report } from "skillrc/sync";
 import {
   AGENT_DIRS,
   clone,
+  http,
   isLink,
   isWindows,
   linkOf,
@@ -1353,6 +1354,161 @@ describe("init", () => {
     expect(names(m.at(".claude/skills"))).toEqual(["conflict", "tool"]);
     expect(existsSync(join(work, "skills/conflict"))).toBe(true);
     expect(existsSync(join(work, "skills/tool"))).toBe(false);
+  });
+
+  /** Serves `upstream` through a counting redirect: git makes one request here per fetch. */
+  async function countFetches(upstream: { served: string }, failFirst = 0) {
+    const server = await http();
+    const counter = { url: `${server.url}/upstream.git`, fetches: 0 };
+    server.before = () => {
+      if (++counter.fetches > failFirst)
+        server.redirects.set(
+          "/upstream.git/info/refs",
+          `${upstream.served}/info/refs?service=git-upload-pack`,
+        );
+    };
+    return counter;
+  }
+
+  it("fetches each upstream ref once for its lock copies, however the lock spells the repository", async () => {
+    const m = machine({ scheduler: "empty" });
+    const all = ["a", "b", "c", "d", "e", "f"];
+    const upstream = remote(m, "upstream", skills("skills/", ...all));
+    m.git(upstream.work, "push", "origin", "HEAD:refs/heads/stable");
+    const onMain = (name: string) => skillMd(name, "main only");
+    upstream.commit(
+      Object.fromEntries(all.map((name) => [`skills/${name}/SKILL.md`, onMain(name)])),
+    );
+    const counter = await countFetches(upstream);
+    m.git(
+      m.root,
+      "config",
+      "--global",
+      `url.${counter.url}.insteadOf`,
+      "https://github.com/acme/tools.git",
+    );
+    const entry = (name: string, source: string, ref?: string) => ({
+      source,
+      sourceType: "github",
+      ref,
+      skillPath: `skills/${name}/SKILL.md`,
+    });
+    const personal = remote(m, "personal", {
+      ...skills("skills/", "b", "d", "e"),
+      "skills/a/SKILL.md": onMain("a"),
+      "skills/c/SKILL.md": onMain("c"),
+      "skills/f/SKILL.md": onMain("f"),
+      "skills-lock.json": JSON.stringify({
+        version: 2,
+        skills: {
+          a: entry("a", "acme/tools"),
+          b: entry("b", "acme/tools", "stable"),
+          c: entry("c", "github:acme/tools"),
+          d: entry("d", "https://github.com/acme/tools.git", "stable"),
+          // Each holds the other ref's text, so a clone that changed under its ref would match.
+          e: entry("e", "acme/tools"),
+          f: entry("f", "acme/tools", "stable"),
+        },
+      }),
+    });
+    const work = clone(m, personal, "code/skills");
+    const manifest = m.manifest({
+      agents: ["claude-code"],
+      sources: [{ id: "personal", git: personal.url, path: work, skills: "skills/*", adopt: true }],
+    });
+    await m.run("init", manifest, "--dry-run", "--offline");
+    expect(counter.fetches).toBe(0);
+
+    const plan = await m.json<LockImportPlan>("init", manifest, "--dry-run");
+    expect(Object.keys(plan.imports.forks)).toEqual(["e", "f"]);
+    expect(plan.imports.sources).toMatchObject([
+      { include: ["a", "c"] },
+      { ref: "stable", include: ["b", "d"] },
+    ]);
+    // Two to compare the copies, one per ref, then one for each source the preview syncs.
+    expect(counter.fetches).toBe(4);
+
+    const init = await m.run("init", manifest, "--no-hooks");
+    expect(init.code, init.stdout + init.stderr).toBe(0);
+    expect(names(join(work, "skills"))).toEqual(["e", "f"]);
+    expect(read(join(work, "skills/e/SKILL.md"))).toBe(skillMd("e"));
+    expect(read(join(work, "skills/f/SKILL.md"))).toBe(onMain("f"));
+    expect(names(m.at(".claude/skills"))).toEqual(all);
+  });
+
+  it("keeps an edited lock copy when two upstreams share a checkout folder", async () => {
+    const m = machine({ scheduler: "empty" });
+    const first = remote(m, "first", skills("skills/", "a", "c"));
+    const second = remote(m, "second", {
+      ...skills("skills/", "b"),
+      "skills/c/SKILL.md": skillMd("c", "my edit"),
+    });
+    m.git(first.work, "push", "origin", "HEAD:refs/heads/a/tools.git#b");
+    m.git(second.work, "push", "origin", "HEAD:refs/heads/b");
+    const alias = first.url + "#a/tools.git";
+    m.git(m.root, "config", "--global", `url.${second.url}.insteadOf`, alias);
+    const entry = (name: string, source: string, ref: string) => ({
+      source,
+      sourceType: "git",
+      ref,
+      skillPath: `skills/${name}/SKILL.md`,
+    });
+    const personal = remote(m, "personal", {
+      ...skills("skills/", "a", "b"),
+      "skills/c/SKILL.md": skillMd("c", "my edit"),
+      "skills-lock.json": JSON.stringify({
+        version: 2,
+        skills: {
+          a: entry("a", first.url, "a/tools.git#b"),
+          b: entry("b", alias, "b"),
+          c: entry("c", first.url, "a/tools.git#b"),
+        },
+      }),
+    });
+    const work = clone(m, personal, "code/skills");
+    const manifest = m.manifest({
+      agents: ["claude-code"],
+      sources: [{ id: "personal", git: personal.url, path: work, skills: "skills/*", adopt: true }],
+    });
+    const plan = await m.json<LockImportPlan>("init", manifest, "--dry-run");
+    expect(Object.keys(plan.imports.forks)).toEqual(["c"]);
+    expect(plan.imports.sources).toMatchObject([{ include: ["a"] }, { include: ["b"] }]);
+  });
+
+  it("fetches an upstream again for the next lock copy after a failed fetch", async () => {
+    const m = machine({ scheduler: "empty" });
+    const upstream = remote(m, "upstream", skills("skills/", "a", "b", "c", "d"));
+    const counter = await countFetches(upstream, 2);
+    const personal = remote(m, "personal", {
+      ...skills("skills/", "a", "b", "c", "d"),
+      "skills-lock.json": JSON.stringify({
+        version: 2,
+        skills: Object.fromEntries(
+          ["a", "b", "c", "d"].map((name) => [
+            name,
+            { source: counter.url, sourceType: "git", skillPath: `skills/${name}/SKILL.md` },
+          ]),
+        ),
+      }),
+    });
+    const work = clone(m, personal, "code/skills");
+    const manifest = m.manifest({
+      agents: ["claude-code"],
+      sources: [{ id: "personal", git: personal.url, path: work, skills: "skills/*", adopt: true }],
+    });
+    const plan = await m.json<LockImportPlan & { imports: { notes: string[] } }>(
+      "init",
+      manifest,
+      "--dry-run",
+    );
+    expect(plan.imports.notes).toEqual([
+      expect.stringContaining("could not compare a with"),
+      expect.stringContaining("could not compare b with"),
+    ]);
+    expect(Object.keys(plan.imports.forks)).toEqual(["a", "b"]);
+    expect(plan.imports.sources).toMatchObject([{ include: ["c", "d"] }]);
+    // Two that failed, one that `c` and `d` share, then one for the source the preview syncs.
+    expect(counter.fetches).toBe(4);
   });
 
   it.skipIf(isWindows)("preserves local executable-mode edits to a lock copy", async () => {
