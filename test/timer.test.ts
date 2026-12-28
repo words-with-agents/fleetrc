@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { timeZoneDrift } from "../src/doctor.ts";
 import { stableNode } from "../src/selfinstall.ts";
 import { commandArgs, systemdMissing } from "../src/timer.ts";
@@ -213,6 +213,21 @@ describe("timer", () => {
     expect(timeZoneDrift(undefined, "darwin", "UTC")).toBeUndefined();
     // systemd takes the zone itself.
     expect(timeZoneDrift("Europe/Madrid", "linux", "UTC")).toBeUndefined();
+  });
+
+  it("doctor looks up the machine's time zone only when the answer depends on it", () => {
+    const lookup = vi.spyOn(Intl, "DateTimeFormat");
+    try {
+      timeZoneDrift("Europe/Madrid", "linux");
+      timeZoneDrift("local", "darwin");
+      timeZoneDrift(undefined, "win32");
+      expect(lookup).not.toHaveBeenCalled();
+      const machine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      expect(timeZoneDrift(machine, "darwin")).toBeUndefined();
+      expect(timeZoneDrift("Not/Here", "darwin")).toContain(`now in ${machine}`);
+    } finally {
+      lookup.mockRestore();
+    }
   });
 
   it("R3-8. init --dry-run names the launcher, the hooks and, with --timer, the timer it would install", async () => {
