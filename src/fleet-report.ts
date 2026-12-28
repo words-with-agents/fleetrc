@@ -195,7 +195,7 @@ export function markBehind(results: HostResult[], now = Date.now()) {
   const runs = results
     .flatMap((result) => (result.lastRun ? [result.lastRun] : []))
     .sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt));
-  const reference = new Map<string, string>();
+  const reference = new Map<string, { commit: string; order: number }>();
   for (const run of runs)
     for (const [source, commit] of Object.entries(run.sources)) {
       if (!commit || reference.has(source) || heldSource(run, source)) continue;
@@ -206,7 +206,7 @@ export function markBehind(results: HostResult[], now = Date.now()) {
         status === "updated" ||
         status === "unchanged"
       )
-        reference.set(source, commit);
+        reference.set(source, { commit, order: reference.size });
     }
   for (const result of results) {
     const run = result.lastRun;
@@ -216,11 +216,16 @@ export function markBehind(results: HostResult[], now = Date.now()) {
     }
     if (now - new Date(run.finishedAt).getTime() > 2 * 60 * 60 * 1000)
       result.behind.push(`last run ${age(run.finishedAt, now)} ago`);
-    for (const [source, commit] of reference) {
+    // Hosts can have few sources in common, so only this host's own are looked up.
+    const stale: { order: number; message: string }[] = [];
+    for (const source of Object.keys(run.sources)) {
       const here = run.sources[source];
-      if (here && here !== commit && !heldSource(run, source))
-        result.behind.push(`${source} at ${here.slice(0, 7)}`);
+      const latest = reference.get(source);
+      if (here && latest && here !== latest.commit && !heldSource(run, source))
+        stale.push({ order: latest.order, message: `${source} at ${here.slice(0, 7)}` });
     }
+    stale.sort((a, b) => a.order - b.order);
+    for (const { message } of stale) result.behind.push(message);
     if (run.held.length) result.behind.push(`held: ${run.held.join(", ")}`);
     if (run.pending.length)
       result.behind.push(

@@ -2246,6 +2246,36 @@ describe("markBehind", () => {
     expect(holding.behind).toEqual(["held: mine"]);
     expect(old.behind).toEqual(["mine at 69147e3"]);
   });
+
+  it("lists stale sources in the order the freshest hosts report them", () => {
+    const withSources = (
+      name: string,
+      finishedAt: string,
+      sources: Record<string, string>,
+      sourceStatuses: Record<string, string> = {},
+    ) => {
+      const result = host(name, finishedAt, "");
+      Object.assign(result.lastRun!, { sources, sourceStatuses });
+      return result;
+    };
+    const old = withSources(
+      "vps",
+      "2026-11-21T13:50:00Z",
+      { only: "1111111a", d: "1111111a", c: "1111111a", b: "1111111a", a: "1111111a" },
+      { c: "held", b: "offline" },
+    );
+    const second = withSources("mbp", "2026-11-21T13:58:00Z", { d: "2222222b", b: "2222222b" });
+    const freshest = withSources(
+      "air",
+      "2026-11-21T13:59:00Z",
+      { b: "3333333c", a: "3333333c", c: "3333333c", d: "3333333c" },
+      { b: "installed", a: "updated", c: "unchanged", d: "offline" },
+    );
+    markBehind([old, second, freshest], now);
+    expect(freshest.behind).toEqual(["d at 3333333"]);
+    expect(second.behind).toEqual(["b at 2222222"]);
+    expect(old.behind).toEqual(["b at 1111111", "a at 1111111", "d at 1111111"]);
+  });
 });
 
 describe("unpublished", () => {
