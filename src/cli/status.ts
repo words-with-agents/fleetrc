@@ -2,12 +2,37 @@ import { describeTrigger, installedHooks } from "../agenthooks.ts";
 import { loadState } from "skillrc/sync";
 import { ExpectedTimerError } from "../errors.ts";
 import { readConfig } from "../manifest/config.ts";
+import type { LoadedManifest } from "../manifest/locate.ts";
+import type { Manifest } from "../manifest/parse.ts";
 import { places } from "../paths.ts";
 import { formatReport } from "../report-format.ts";
 import { installedSchedule, lastRun, scheduleDrift } from "../schedule-state.ts";
 import { staleSessions } from "../sessions.ts";
 import { cliName } from "../name.ts";
 import { emit, json, say } from "./args.ts";
+
+/**
+ * The root manifest, and with it the whole plan when there are fork lines to print: those need the
+ * extended sources, which status otherwise leaves unread. Undefined when it does not load, since
+ * status still tells the rest.
+ */
+async function readManifest(
+  spec: string,
+  printsForks: boolean,
+): Promise<{ root: Manifest; plan?: LoadedManifest } | undefined> {
+  const { loadManifest, loadRootManifest } = await import("../manifest/load.ts");
+  try {
+    if (!printsForks) {
+      const root = await loadRootManifest(spec, { offline: true });
+      if (json || Object.keys(root.forks).length === 0) return { root };
+    }
+    const plan = await loadManifest(spec, { offline: true });
+    return { root: plan.root, plan };
+  } catch {
+    // `doctor` says why the manifest does not load.
+    return undefined;
+  }
+}
 
 export async function status() {
   const report = lastRun();
@@ -19,16 +44,16 @@ export async function status() {
   const hasTimerRecord = installedSchedule() !== undefined;
   const needsManifest = config?.manifest !== undefined && (!json || hasTimerRecord);
 
-  const [stale, timerState, loaded] = await Promise.all([
+  const printsForks =
+    !json &&
+    (Object.keys(state.forks ?? {}).length > 0 || Object.keys(state.conflicts ?? {}).length > 0);
+
+  const [stale, timerState, manifest] = await Promise.all([
     staleSessions(state),
     withTimer ? import("./timer.ts").then(({ readTimer }) => readTimer()) : undefined,
-    needsManifest
-      ? import("../manifest/load.ts").then(({ loadManifest }) =>
-          loadManifest(config.manifest, { offline: true }).catch(() => undefined),
-        )
-      : undefined,
+    needsManifest ? readManifest(config.manifest, printsForks) : undefined,
   ]);
-  const drift = loaded && hasTimerRecord ? scheduleDrift(loaded.root.timer) : undefined;
+  const drift = manifest && hasTimerRecord ? scheduleDrift(manifest.root.timer) : undefined;
   if (json) {
     emit({
       manifest: config?.manifest,
@@ -58,13 +83,12 @@ export async function status() {
   if (!report) say("no sync has run on this machine yet");
   else
     say(`last run: ${report.finishedAt}${report.ok ? "" : " (with errors)"}`, formatReport(report));
-  if (
-    Object.keys(state.forks ?? {}).length > 0 ||
-    Object.keys(loaded?.root.forks ?? {}).length > 0 ||
-    Object.keys(state.conflicts ?? {}).length > 0
-  ) {
+  if (printsForks || manifest?.plan) {
     const { conflictLines, forkLines } = await import("skillrc/sync");
-    for (const line of [...forkLines(places(), state, loaded), ...conflictLines(places(), state)])
+    for (const line of [
+      ...forkLines(places(), state, manifest?.plan),
+      ...conflictLines(places(), state),
+    ])
       say(line);
   }
   say(`syncs start from: ${describeTrigger(hooks, withTimer)}`);

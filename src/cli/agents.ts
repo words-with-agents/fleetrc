@@ -9,8 +9,8 @@ export async function agents() {
   // --manifest or in config.json that does not load is an error.
   const spec = values.manifest ?? readConfig()?.manifest;
   if (spec) {
-    const { loadManifest } = await import("../manifest/load.ts");
-    chosen = (await loadManifest(spec, { offline: true })).root.agents;
+    const { loadRootManifest } = await import("../manifest/load.ts");
+    chosen = (await loadRootManifest(spec, { offline: true })).agents;
   }
   const rows = await agentRows(chosen);
   if (json) {

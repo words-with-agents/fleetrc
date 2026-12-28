@@ -228,6 +228,29 @@ async function addExtendedSources(
   }
 }
 
+/** How a manifest's repositories are read, the root's and those it extends alike. */
+const loadOptions = (
+  spec: string,
+  { cacheRoot, offline = false, readOnly = false, checkout }: LocateOptions,
+) => ({
+  cacheRoot,
+  offline,
+  readOnly,
+  checkout:
+    checkout ?? (cacheRoot === undefined ? manifestCheckoutRoute(spec).checkout : undefined),
+});
+
+/**
+ * The root manifest alone, for a command that uses none of its sources: each manifest it extends
+ * costs a lookup, and each of their git sources a git process.
+ */
+export async function loadRootManifest(
+  spec: string,
+  options: LocateOptions = {},
+): Promise<Manifest> {
+  return readManifestFile(await locateManifest(spec, loadOptions(spec, options)));
+}
+
 /**
  * Loads the root manifest and everything it extends. Extended manifests add sources only:
  * their hooks, fleet, hub and report are dropped, so a team manifest cannot run commands
@@ -235,17 +258,10 @@ async function addExtendedSources(
  */
 export async function loadManifest(
   spec: string,
-  { cacheRoot, offline = false, readOnly = false, checkout }: LocateOptions = {},
+  options: LocateOptions = {},
 ): Promise<LoadedManifest> {
-  const options = {
-    cacheRoot,
-    offline,
-    readOnly,
-    checkout:
-      checkout ?? (cacheRoot === undefined ? manifestCheckoutRoute(spec).checkout : undefined),
-  };
-  const rootFile = await locateManifest(spec, options);
-  return loadExtended(readManifestFile(rootFile), options);
+  const resolved = loadOptions(spec, options);
+  return loadExtended(await loadRootManifest(spec, resolved), resolved);
 }
 
 /** The sources of an already parsed root manifest and of everything it extends, as `loadManifest` reads them. */

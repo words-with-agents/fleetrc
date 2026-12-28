@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { gitUrl, isRecord, type Places, repoKey, UserError } from "skillrc/io";
 import { editManifest } from "./manifest/load.ts";
 import { type LoadedManifest, remoteManifest } from "./manifest/locate.ts";
-import { defaultSourceId } from "./manifest/parse.ts";
+import { defaultSourceId, type Manifest } from "./manifest/parse.ts";
 import type { ForkChange, PlanEdit } from "skillrc/sync";
 
 /** The file a command changes: the root manifest, or a working clone of the repository it is in. */
@@ -23,14 +23,14 @@ export interface ManifestTarget {
  */
 export function manifestToEdit(
   places: Places,
-  loaded: LoadedManifest,
+  root: Manifest,
   spec: string,
   change: string,
 ): ManifestTarget {
   const remote = remoteManifest(spec);
-  if (!remote) return { file: loaded.root.file, push: false };
+  if (!remote) return { file: root.file, push: false };
   const key = repoKey(remote.repo);
-  for (const source of loaded.root.sources)
+  for (const source of root.sources)
     if (source.kind === "clone" && repoKey(source.git) === key) {
       const file = join(source.path, remote.path);
       if (existsSync(file)) return { file, push: true };
@@ -76,7 +76,7 @@ export function manifestForkEdits(
         }
       };
     }
-    const target = manifestToEdit(places, loaded, spec, upstream);
+    const target = manifestToEdit(places, loaded.root, spec, upstream);
     return {
       ...target,
       check: () => editManifest(target.file, edit, { dryRun: true }),
