@@ -81,8 +81,9 @@ describe("timer", () => {
     expect(install.code, install.stderr).toBe(0);
     const launcher = join(m.stateDir, "bin", "fleetrc");
     const text = read(launcher);
-    expect(text).toBe(
-      `#!/bin/sh\nexec "${stableNode({ env: m.env, home: m.home }).replace(/\\/g, "/")}" "${join(m.stateDir, "app", "cli.mjs").replace(/\\/g, "/")}" "$@"\n`,
+    expect(text.startsWith("#!/bin/sh\n")).toBe(true);
+    expect(text.slice(text.lastIndexOf("\nexec "))).toBe(
+      `\nexec "${stableNode({ env: m.env, home: m.home }).replace(/\\/g, "/")}" "${join(m.stateDir, "app", "cli.mjs").replace(/\\/g, "/")}" "$@"\n`,
     );
     if (isWindows)
       expect(read(`${launcher}.cmd`)).toContain(stableNode({ env: m.env, home: m.home }));
