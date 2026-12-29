@@ -6,7 +6,9 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -17,8 +19,13 @@ import { fleet, resolveFleet } from "../src/fleet.ts";
 import { formatFleet, type HostResult, markBehind } from "../src/fleet-report.ts";
 import { type InitSetup, remoteScript, unpublished } from "../src/fleet-script.ts";
 import { recordedHosts, recordHosts, shCommand } from "fleethosts";
-import { places } from "../src/paths.ts";
-import { recordConfiguredFleet, writeConfig } from "../src/manifest/config.ts";
+import { paths, places } from "../src/paths.ts";
+import {
+  readConfig,
+  recordConfiguredFleet,
+  updateConfig,
+  writeConfig,
+} from "../src/manifest/config.ts";
 import { loadManifest } from "../src/manifest/load.ts";
 import {
   hostManifestSpec,
@@ -2031,6 +2038,41 @@ if (process.env.FAKE_ANSWER === "mismatch") {
       ],
     ])
       expect.soft(sameManifest(a!, b!), `${a} ≠ ${b}`).toBe(false);
+  });
+
+  it("keeps unchanged settings and recorded hosts in place across offline syncs", async () => {
+    const m = machine();
+    vi.stubEnv("XDG_CONFIG_HOME", m.env.XDG_CONFIG_HOME);
+    vi.stubEnv("XDG_STATE_HOME", m.env.XDG_STATE_HOME);
+    try {
+      const manifest = m.manifest({ sources: [] });
+      writeConfig({ manifest, copy: true });
+      const record = (hosts: string[]) =>
+        recordConfiguredFleet(manifest, manifest, hosts, { offline: true });
+      await record(["one", "two"]);
+      const files = [paths.config(), paths.hosts()];
+      for (const file of files) {
+        chmodSync(file, 0o600);
+        utimesSync(file, 1000, 1000);
+      }
+      const stamps = () =>
+        files.map((file) => {
+          const { ino, mtimeMs, mode } = statSync(file);
+          return { ino, mtimeMs, mode };
+        });
+      const before = stamps();
+      updateConfig({ copy: true });
+      writeConfig({ manifest });
+      await record(["one", "two"]);
+      expect(stamps()).toEqual(before);
+
+      updateConfig({ copy: false });
+      await record(["two", "one"]);
+      expect(readConfig()).toEqual({ manifest, copy: false });
+      expect(recordedHosts(places())).toEqual(["two", "one"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("compares two manifest specs as this machine's git rewrites them", async () => {
