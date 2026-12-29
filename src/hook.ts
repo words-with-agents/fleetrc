@@ -6,12 +6,12 @@
 import {
   closeSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   openSync,
   readFileSync,
   renameSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -39,6 +39,20 @@ function recent(at: number, windowMs: number): boolean {
   return age >= 0 && age < windowMs;
 }
 
+/** A file of the state folder; one that is not a regular file, such as a pipe, is never opened. */
+function readOwn(file: string): string {
+  if (!lstatSync(file).isFile()) throw new Error(`${file} is not a file`);
+  return readFileSync(file, "utf8");
+}
+
+/** Replaces a file of the state folder by a rename, writing through no link at either name. */
+function replaceOwn(file: string, text: string) {
+  const temp = `${file}.${process.pid}.tmp`;
+  rmSync(temp, { force: true });
+  writeFileSync(temp, text, { flag: "wx" });
+  renameSync(temp, file);
+}
+
 /**
  * Whether the last attempt is recent. The stamp holds the time of the attempt, not of a finished
  * sync: a sync that fails (offline, a manifest that does not fetch) is tried again only once it is
@@ -47,7 +61,7 @@ function recent(at: number, windowMs: number): boolean {
 function attemptedRecently(): boolean {
   let at: number;
   try {
-    at = Number(readFileSync(paths.hookAttempt(), "utf8"));
+    at = Number(readOwn(paths.hookAttempt()));
   } catch {
     return false;
   }
@@ -134,13 +148,14 @@ function startSync(why: string, self: typeof import("./selfinstall.ts")) {
 function markRan(agent: HookAgent) {
   const file = paths.hookRan(agent);
   try {
-    const { mtimeMs } = statSync(file);
-    if (recent(mtimeMs, 60 * 60_000) && mtimeMs > statSync(paths.hookAttempt()).mtimeMs) return;
+    const mark = lstatSync(file);
+    const afterAttempt = mark.mtimeMs > lstatSync(paths.hookAttempt()).mtimeMs;
+    if (mark.isFile() && afterAttempt && recent(mark.mtimeMs, 60 * 60_000)) return;
   } catch {
     // No mark or no attempt yet: write the mark.
   }
   mkdirSync(stateDir(), { recursive: true });
-  writeFileSync(file, String(Date.now()));
+  replaceOwn(file, String(Date.now()));
 }
 
 /** How many recent run durations the hook keeps per agent. */
@@ -155,7 +170,7 @@ const hookDurationsFile = (agent: HookAgent) => join(stateDir(), `hook-ms-${agen
  */
 export function readHookDurations(agent: HookAgent): number[] {
   try {
-    return readFileSync(hookDurationsFile(agent), "utf8")
+    return readOwn(hookDurationsFile(agent))
       .split("\n")
       .filter(Boolean)
       .map(Number)
@@ -177,9 +192,7 @@ function recordDuration(agent: HookAgent) {
   const ms = Math.round(process.uptime() * 1000);
   const kept = [...readHookDurations(agent), ms].slice(-KEPT_RUNS);
   mkdirSync(stateDir(), { recursive: true });
-  const temp = `${hookDurationsFile(agent)}.${process.pid}.tmp`;
-  writeFileSync(temp, kept.join("\n") + "\n");
-  renameSync(temp, hookDurationsFile(agent));
+  replaceOwn(hookDurationsFile(agent), kept.join("\n") + "\n");
 }
 
 /**
@@ -199,9 +212,7 @@ async function syncIfStale(why: string) {
     if (hold > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, hold);
     // Another hook may have attempted between the first look and the claim.
     if (attemptedRecently()) return;
-    const stamp = `${paths.hookAttempt()}.${process.pid}.tmp`;
-    writeFileSync(stamp, String(Date.now()));
-    renameSync(stamp, paths.hookAttempt());
+    replaceOwn(paths.hookAttempt(), String(Date.now()));
     // A running sync brings the skills up to date itself.
     if (!syncRunning(places())) startSync(why, self);
   } finally {

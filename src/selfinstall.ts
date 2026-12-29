@@ -60,16 +60,27 @@ const dqQuote = (path: string) => `"${path.replace(/[$`"\\]/g, "\\$&")}"`;
  * too, so whatever it can't read exactly (a stamp that is not 13 digits, another state folder, a
  * threshold set for tests, no GNU-style date) goes to node, which decides.
  *
- * It starts one program, date by its absolute path. `-nt` compares the marks' times in the shell,
- * and /proc times the run from the start of the process, to 10 ms. Text from a file or a program
- * reaches `$((…))` only as digits without a leading zero, which sh would read as octal.
+ * It starts two programs, by absolute paths: find, which follows no link and gives exact sizes
+ * (`read` drops NUL bytes), and date. `-nt` compares the marks' times in the shell, and /proc times
+ * the run from the start of the process, to 10 ms. Text from a file or a program reaches `$((…))`
+ * only as digits without a leading zero, which sh would read as octal.
+ *
+ * `config` is where config.json is for the installing shell. Where the hook's is elsewhere, node
+ * decides.
  */
 const idleHook = (
   state: string,
+  config: string,
 ) => `digits() { case $1 in "" | 0* | *[!0123456789]*) return 1 ;; esac; }
 idle() {
   [ -z "\${FLEETRC_HOOK_STALE_MS-}" ] || return 1
   case \${XDG_STATE_HOME-} in "" | "\${state%/*}") ;; *) return 1 ;; esac
+  [ -f "$config" ] || return 1
+  # Both regular files, the stamp of 13 bytes and the timings short: a run in node cuts them to 20.
+  case $(/usr/bin/find "$state/hook-attempt" "$timed" -type f -size -4097c -printf "%s ") in
+  "13 "[123456789]*) ;;
+  *) return 1 ;;
+  esac
   at=
   # read fails at the end of a file without a newline, which is how hook.ts writes the stamp.
   IFS= read -r at <"$state/hook-attempt" && return 1
@@ -78,11 +89,18 @@ idle() {
   # now; then this agent's hook left its mark, and was timed.
   [ "$state/hook-attempt" -nt "$state/hook-env.json" ] || return 1
   [ "$state/hook-ran-$1" -nt "$state/hook-attempt" ] || return 1
-  [ "$state/hook-ms-$1" -nt "$state/hook-ran-$1" ] || return 1
+  [ "$timed" -nt "$state/hook-ran-$1" ] || return 1
+  waited || return 1
+  before=$ms
   now=$(/usr/bin/date +%s%3N) || return 1
   digits "$now" && [ "\${#now}" -eq 13 ] || return 1
   age=$((now - at))
   [ "$age" -ge 0 ] && [ "$age" -lt ${STALE_AFTER_MS} ]
+}
+# The agent may take its time to close stdin, and the attempt may go stale meanwhile.
+still_idle() { waited && [ $((age + ms - before + 10)) -lt ${STALE_AFTER_MS} ]; }
+record() {
+  [ -f "$timed" ] && [ ! -h "$timed" ] && echo "$ms" >>"$timed"
 }
 waited() {
   read -r stat <"/proc/$$/stat" && read -r up rest </proc/uptime || return 1
@@ -95,12 +113,18 @@ waited() {
 case "$#:\${1-}:\${2-}:\${3-}" in
 3:hook:run:claude-code | 3:hook:run:codex)
   state=${dqQuote(state)}
-  if { idle "$3" && waited; } 2>/dev/null; then
-    {
-      while read -r rest; do :; done
-      waited && echo "$ms" >>"$state/hook-ms-$3"
-    } 2>/dev/null
-    exit 0
+  config=${dqQuote(config)}
+  timed=$state/hook-ms-$3
+  if idle "$3" 2>/dev/null; then
+    input=
+    while IFS= read -r line; do input="$input$line "; done 2>/dev/null
+    if still_idle 2>/dev/null; then
+      record 2>/dev/null
+      exit 0
+    fi
+    exec <<EOF
+$input$line
+EOF
   fi
   ;;
 esac
@@ -136,7 +160,7 @@ export function launchers(
   const run = (dir: string) => `@"${cmdNode(dir)}" "${dir}..\\app\\cli.mjs" %*`;
   const psNode = `'${node.replace(/['\u2018\u2019\u201A\u201B]/g, "$&$&")}'`;
   return {
-    sh: `#!/bin/sh\n${process.platform === "linux" ? idleHook(dirname(dirname(cli))) : ""}exec ${dqQuote(posix(node))} ${dqQuote(posix(cli))} "$@"\n`,
+    sh: `#!/bin/sh\n${process.platform === "linux" ? idleHook(dirname(dirname(cli)), paths.config()) : ""}exec ${dqQuote(posix(node))} ${dqQuote(posix(cli))} "$@"\n`,
     cmd: [
       `@if not exist "%~dp0..\\app\\cli.mjs" goto path`,
       run("%~dp0"),

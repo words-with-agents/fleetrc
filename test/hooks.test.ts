@@ -393,6 +393,13 @@ describe.skipIf(process.platform !== "linux")("the Linux launcher", () => {
     expect(existsSync(m.at("pwned"))).toBe(false);
     const unclear: Record<string, () => void> = {
       "leading zero": () => stamp("hook-attempt", -5, `0${now().slice(1)}`),
+      "NUL bytes after the digits": () => stamp("hook-attempt", -5, `${now()}\0\0`),
+      "a linked stamp": () => {
+        stamp("elsewhere", -5, now());
+        rmSync(file("hook-attempt"));
+        symlinkSync(file("elsewhere"), file("hook-attempt"));
+      },
+      "timings past their bound": () => stamp("hook-ms-claude-code", -3, "0\n".repeat(3000)),
       "a newline at the end": () => stamp("hook-attempt", -5, `${now()}\n`),
       "no run timed yet": () => rmSync(file("hook-ms-claude-code")),
       "no mark": () => rmSync(file("hook-ran-claude-code")),
@@ -438,6 +445,60 @@ describe.skipIf(process.platform !== "linux")("the Linux launcher", () => {
     expect(run(undefined, { env: { PATH: `${bin}:${m.env.PATH}` } }).node).toBe(false);
     expect(existsSync(join(m.root, "asked"))).toBe(false);
   });
+
+  it("opens no link or pipe in place of its files, and puts a file back", async () => {
+    const { m, file, reset, run } = await idle();
+    const other = join(m.root, "other-file");
+    for (const name of ["hook-attempt", "hook-ran-claude-code", "hook-ms-claude-code"])
+      for (const kind of ["link", "pipe"]) {
+        reset();
+        writeFileSync(other, "kept");
+        rmSync(file(name));
+        if (kind === "link") symlinkSync(other, file(name));
+        else spawnSync("mkfifo", [file(name)]);
+        expect(run(), `${name} as a ${kind}`).toEqual({ code: 0, out: "", node: true });
+        expect(lstatSync(file(name)).isFile(), `${name} as a ${kind}`).toBe(true);
+        expect(read(other)).toBe("kept");
+      }
+    // The bound on the timings, back to the last 20 after a run in node.
+    reset();
+    writeFileSync(file("hook-ms-claude-code"), "0\n".repeat(3000));
+    expect(run().node).toBe(true);
+    expect(read(file("hook-ms-claude-code")).trim().split("\n")).toHaveLength(20);
+    expect(readdirSync(m.stateDir).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+  });
+
+  it("records nothing once config.json is gone", async () => {
+    const { m, file, run } = await idle();
+    rmSync(m.at(".config", "fleetrc", "config.json"));
+    expect(run()).toEqual({ code: 0, out: "", node: true });
+    expect(read(file("hook-ms-claude-code"))).toBe("40\n");
+  });
+
+  it.each(SHELLS)(
+    "hands node the input when the attempt goes stale before stdin closes (%s)",
+    async (...shell) => {
+      const { m, file, stamp, reset } = await idle();
+      const slow = async (event: string) => {
+        reset();
+        stamp("hook-attempt", -15 + 1.5 / 60);
+        const attempt = read(file("hook-attempt"));
+        const child = spawn(
+          shell[0]!,
+          [...shell.slice(1), file("bin/fleetrc"), "hook", "run", "claude-code"],
+          { env: m.env },
+        );
+        const closed = new Promise((done) => child.on("close", done));
+        // Over two lines, the second without an end.
+        child.stdin.write('{ "cwd": "$HOME `pwd`",\n');
+        setTimeout(() => child.stdin.end(`"hook_event_name": "${event}" }`), 2500);
+        expect(await closed).toBe(0);
+        return read(file("hook-attempt")) !== attempt;
+      };
+      expect(await slow("SessionStart")).toBe(true);
+      expect(await slow("Stop")).toBe(false);
+    },
+  );
 
   it("times what the agent waited for, its input included, and doctor reads the last 20", async () => {
     const { m, file } = await idle();
