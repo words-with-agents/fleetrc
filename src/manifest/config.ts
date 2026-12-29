@@ -76,6 +76,7 @@ export function configHasTimer(): boolean {
 }
 
 function saveConfig(config: Config | undefined, change: Partial<Config>) {
+  // SAFETY: Both callers pass settings literals containing only Config fields.
   const keys = Object.keys(change) as (keyof Config)[];
   if (config && keys.every((key) => config[key] === change[key])) return;
   writeJson(paths.config(), { ...config, ...change });
