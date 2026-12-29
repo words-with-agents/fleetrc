@@ -37,6 +37,7 @@ import {
   writeFiles,
 } from "./fixture.ts";
 import { places } from "../src/paths.ts";
+import { launcherNode, stableNode } from "../src/selfinstall.ts";
 
 const SESSION = JSON.stringify({ session_id: "s1", hook_event_name: "SessionStart" });
 
@@ -297,6 +298,179 @@ child.on("exit", (code) => process.exit(code ?? 1));`;
     await waitFor("the hook's sync", () => lastRun(m).finishedAt > before);
     expect(lastRun(m).ok).toBe(true);
     expect(existsSync(m.at(".claude", "skills", "third", "SKILL.md"))).toBe(true);
+  });
+});
+
+// The Linux launcher ends a hook with nothing to do in the shell. Its node here notes each start, so
+// a case says who decided, and the launcher runs in every sh a distribution may have.
+const SHELLS = [["/bin/sh"], ["/usr/bin/bash", "--posix"], ["/usr/bin/busybox", "sh"]].filter(
+  ([shell]) => existsSync(shell!),
+);
+
+describe.skipIf(process.platform !== "linux")("the Linux launcher", () => {
+  /** A machine whose last hook left nothing to do, 5 minutes ago. */
+  async function idle() {
+    const { m } = await hooked({ scheduler: "empty" });
+    const file = (name: string) => join(m.stateDir, name);
+    const launcher = file("bin/fleetrc");
+    const nodeRuns = join(m.root, "node-runs");
+    const node = join(m.root, "node-shim");
+    writeFileSync(node, `#!/bin/sh\necho run >>"${nodeRuns}"\nexec "${process.execPath}" "$@"\n`, {
+      mode: 0o755,
+    });
+    const text = read(launcher);
+    expect(launcherNode(text)).toBe(stableNode());
+    writeFileSync(launcher, text.replace(/^exec "[^"]*"/m, `exec "${node}"`));
+    const stamp = (name: string, minutes: number, content?: string) => {
+      const at = new Date(Date.now() + minutes * 60_000);
+      writeFileSync(file(name), content ?? String(at.getTime()));
+      utimesSync(file(name), at, at);
+    };
+    const env = read(file("hook-env.json"));
+    const reset = () => {
+      rmSync(nodeRuns, { force: true });
+      rmSync(log(m), { force: true });
+      stamp("hook-env.json", -60, env);
+      stamp("hook-attempt", -5);
+      for (const agent of ["claude-code", "codex"]) {
+        stamp(`hook-ran-${agent}`, -4);
+        stamp(`hook-ms-${agent}`, -3, "40\n");
+      }
+    };
+    reset();
+    // A sync that holds the lock keeps the cases from running real ones: a due hook stamps instead.
+    writeFileSync(file("sync.lock"), lockText());
+    const run = (
+      args = ["hook", "run", "claude-code"],
+      { shell = ["/bin/sh"], env = {} }: { shell?: string[]; env?: NodeJS.ProcessEnv } = {},
+    ) => {
+      const before = existsSync(nodeRuns) ? read(nodeRuns) : "";
+      const result = spawnSync(shell[0]!, [...shell.slice(1), launcher, ...args], {
+        env: { ...m.env, ...env },
+        cwd: m.home,
+        input: SESSION,
+        encoding: "utf8",
+      });
+      return {
+        code: result.status,
+        out: result.stdout + result.stderr,
+        node: (existsSync(nodeRuns) ? read(nodeRuns) : "") !== before,
+      };
+    };
+    return { m, file, stamp, reset, run };
+  }
+
+  it.each(SHELLS)("skips node only when hook.ts would do nothing (%s)", async (...shell) => {
+    const { m, file, stamp, reset, run } = await idle();
+    const quiet = { code: 0, out: "" };
+    // busybox compares times by the second, so right after an attempt it still asks node.
+    const fresh = shell.includes("sh") ? expect.any(Boolean) : false;
+    for (const agent of ["claude-code", "codex"]) {
+      expect(run(["hook", "run", agent], { shell })).toEqual({ ...quiet, node: false });
+      expect(read(file(`hook-ms-${agent}`))).toMatch(/^40\n\d+\n$/);
+    }
+    const now = () => String(Date.now() - 60_000);
+    const due: Record<string, () => void> = {
+      "16 minutes old": () => stamp("hook-attempt", -16),
+      future: () => stamp("hook-attempt", 5),
+      missing: () => rmSync(file("hook-attempt")),
+      empty: () => stamp("hook-attempt", -5, ""),
+      words: () => stamp("hook-attempt", -5, "a[$(touch pwned)]"),
+      partial: () => stamp("hook-attempt", -5, now().slice(0, 9)),
+      "two lines": () => stamp("hook-attempt", -5, `${now()}\n${now()}`),
+      "a digit too many": () => stamp("hook-attempt", -5, `${now()}0`),
+    };
+    for (const [name, change] of Object.entries(due)) {
+      reset();
+      change();
+      const start = Date.now();
+      expect(run(undefined, { shell }), name).toEqual({ ...quiet, node: true });
+      expect(Number(read(file("hook-attempt"))), name).toBeGreaterThanOrEqual(start);
+      // Files written in one kernel tick have equal times, which cost a run or two more in node.
+      for (let settle = 0; settle < 2; settle++) run(undefined, { shell });
+      expect(run(undefined, { shell }), `${name}, then fresh`).toEqual({ ...quiet, node: fresh });
+    }
+    expect(existsSync(m.at("pwned"))).toBe(false);
+    const unclear: Record<string, () => void> = {
+      "leading zero": () => stamp("hook-attempt", -5, `0${now().slice(1)}`),
+      "a newline at the end": () => stamp("hook-attempt", -5, `${now()}\n`),
+      "no run timed yet": () => rmSync(file("hook-ms-claude-code")),
+      "no mark": () => rmSync(file("hook-ran-claude-code")),
+      "an old mark that holds a new time": () => {
+        stamp("hook-ran-claude-code", -120, now());
+      },
+      "a mark from the future": () => {
+        stamp("hook-ran-claude-code", 5);
+      },
+      "a saved environment newer than the attempt": () =>
+        utimesSync(file("hook-env.json"), new Date(), new Date()),
+    };
+    for (const [name, change] of Object.entries(unclear)) {
+      reset();
+      change();
+      expect(run(undefined, { shell }), name).toEqual({ ...quiet, node: true });
+    }
+    // The mark's time counts, not what it holds.
+    reset();
+    stamp("hook-ran-claude-code", -4, "garbage");
+    expect(run(undefined, { shell })).toEqual({ ...quiet, node: false });
+  });
+
+  it("leaves other arguments and environments to node", async () => {
+    const { m, run } = await idle();
+    for (const args of [
+      ["hook", "run"],
+      ["hook", "run", "gemini"],
+      ["hook", "run", "claude-code", "--json"],
+      ["hook run", "claude-code"],
+      ["--version"],
+    ])
+      expect(run(args).node, args.join(" ")).toBe(true);
+    const state = dirname(m.stateDir);
+    expect(run(undefined, { env: { XDG_STATE_HOME: state } }).node).toBe(false);
+    expect(run(undefined, { env: { XDG_STATE_HOME: join(m.root, "other") } }).node).toBe(true);
+    expect(run(undefined, { env: { FLEETRC_HOOK_STALE_MS: "" } }).node).toBe(false);
+    expect(run(undefined, { env: { FLEETRC_HOOK_STALE_MS: "900000" } }).node).toBe(true);
+    // A date on the agent's PATH is not the one it asks.
+    const bin = join(m.root, "agent-bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "date"), `#!/bin/sh\ntouch "${m.root}/asked"\n`, { mode: 0o755 });
+    expect(run(undefined, { env: { PATH: `${bin}:${m.env.PATH}` } }).node).toBe(false);
+    expect(existsSync(join(m.root, "asked"))).toBe(false);
+  });
+
+  it("times what the agent waited for, its input included, and doctor reads the last 20", async () => {
+    const { m, file } = await idle();
+    const child = spawn(file("bin/fleetrc"), ["hook", "run", "claude-code"], { env: m.env });
+    const closed = new Promise((done) => child.on("close", done));
+    setTimeout(() => child.stdin.end(SESSION), 300);
+    expect(await closed).toBe(0);
+    const [, waited, ...rest] = read(file("hook-ms-claude-code")).trim().split("\n").map(Number);
+    expect(rest).toEqual([]);
+    expect(waited).toBeGreaterThanOrEqual(280);
+    writeFileSync(file("hook-ms-claude-code"), "9000\n" + "0\n".repeat(20));
+    expect((await m.run("doctor")).stdout).toMatch(
+      /Claude Code's ran within the last day \(median under 10 ms, slowest under 10 ms over 20 runs\)/,
+    );
+  });
+
+  it("starts one sync when many due hooks go through it at once", async () => {
+    const { m, file, stamp } = await idle();
+    rmSync(file("sync.lock"));
+    stamp("hook-attempt", -16);
+    const before = lastRun(m).finishedAt;
+    const codes = await Promise.all(
+      Array.from({ length: 20 }, (_, i) => {
+        const child = spawn(file("bin/fleetrc"), ["hook", "run", i % 2 ? "codex" : "claude-code"], {
+          env: m.env,
+        });
+        child.stdin.end(SESSION);
+        return new Promise((done) => child.on("close", done));
+      }),
+    );
+    expect(codes).toEqual(Array.from({ length: 20 }, () => 0));
+    expect(started(m)).toHaveLength(1);
+    await waitFor("the hook's sync", () => lastRun(m).finishedAt > before);
   });
 });
 

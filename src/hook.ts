@@ -22,10 +22,13 @@ import { adoptInstalledPlaces, paths, places, stateDir } from "./paths.ts";
 export const HOOK_AGENTS = ["claude-code", "codex"] as const;
 export type HookAgent = (typeof HOOK_AGENTS)[number];
 
-/** How long after one attempt the hook leaves syncing alone; FLEETRC_HOOK_STALE_MS sets it, for tests. */
+/** How long after one attempt the hook leaves syncing alone. */
+export const STALE_AFTER_MS = 15 * 60_000;
+
+/** STALE_AFTER_MS, or what FLEETRC_HOOK_STALE_MS sets, for tests. */
 function staleAfterMs(): number {
   const set = Number(process.env.FLEETRC_HOOK_STALE_MS);
-  return process.env.FLEETRC_HOOK_STALE_MS && set >= 0 ? set : 15 * 60_000;
+  return process.env.FLEETRC_HOOK_STALE_MS && set >= 0 ? set : STALE_AFTER_MS;
 }
 
 /** The timer's log, which syncs started by a hook append to as well. */
@@ -124,13 +127,17 @@ function startSync(why: string, self: typeof import("./selfinstall.ts")) {
   }
 }
 
-/** Notes that this agent's hook ran, at most once an hour, for `doctor`. */
+/**
+ * Notes that this agent's hook ran, for `doctor`: once after each attempt, and once an hour. The
+ * Linux launcher ends a hook without node only when the mark is newer than the attempt.
+ */
 function markRan(agent: HookAgent) {
   const file = paths.hookRan(agent);
   try {
-    if (recent(statSync(file).mtimeMs, 60 * 60_000)) return;
+    const { mtimeMs } = statSync(file);
+    if (recent(mtimeMs, 60 * 60_000) && mtimeMs > statSync(paths.hookAttempt()).mtimeMs) return;
   } catch {
-    // No mark yet, or one that does not read: write it.
+    // No mark or no attempt yet: write the mark.
   }
   mkdirSync(stateDir(), { recursive: true });
   writeFileSync(file, String(Date.now()));
@@ -142,14 +149,18 @@ const KEPT_RUNS = 20;
 /** The file holding an agent's last run durations, in milliseconds, one per line: nothing else. */
 const hookDurationsFile = (agent: HookAgent) => join(stateDir(), `hook-ms-${agent}`);
 
-/** The recent durations of an agent's hook runs, oldest first. */
+/**
+ * The recent durations of an agent's hook runs, oldest first. The Linux launcher only appends to
+ * the file, so it holds more than KEPT_RUNS until the next run in node.
+ */
 export function readHookDurations(agent: HookAgent): number[] {
   try {
     return readFileSync(hookDurationsFile(agent), "utf8")
       .split("\n")
       .filter(Boolean)
       .map(Number)
-      .filter(Number.isFinite);
+      .filter(Number.isFinite)
+      .slice(-KEPT_RUNS);
   } catch {
     // No run recorded yet.
     return [];
@@ -158,13 +169,17 @@ export function readHookDurations(agent: HookAgent): number[] {
 
 /**
  * Adds how long this hook process has run, node's start included, which is what the agent waited
- * for. A sync the hook started runs on its own and is not counted.
+ * for. A sync the hook started runs on its own and is not counted, nor is the launcher's look at
+ * the stamps before it started node, a few milliseconds. The rename keeps a line the launcher
+ * appends meanwhile from mixing with these.
  */
 function recordDuration(agent: HookAgent) {
   const ms = Math.round(process.uptime() * 1000);
   const kept = [...readHookDurations(agent), ms].slice(-KEPT_RUNS);
   mkdirSync(stateDir(), { recursive: true });
-  writeFileSync(hookDurationsFile(agent), kept.join("\n") + "\n");
+  const temp = `${hookDurationsFile(agent)}.${process.pid}.tmp`;
+  writeFileSync(temp, kept.join("\n") + "\n");
+  renameSync(temp, hookDurationsFile(agent));
 }
 
 /**
@@ -226,14 +241,15 @@ export async function runHook(agent: HookAgent) {
     const name = isRecord(parsed) ? parsed.hook_event_name : undefined;
     if (name !== undefined && name !== "SessionStart") return;
     try {
-      markRan(agent);
-    } catch {
-      // The mark is for doctor only; the sync below still runs.
-    }
-    try {
       await syncIfStale(`${agent} ${name ?? "a session hook"}`);
     } catch {
       // A hook never fails the agent's session; the sync's own log keeps its errors.
+    }
+    // After the attempt, which the mark has to be newer than.
+    try {
+      markRan(agent);
+    } catch {
+      // The mark is for doctor only.
     }
   } catch {
     // The agent shows a hook's failure to the user, and the hook is the agent's, not fleetrc's.
