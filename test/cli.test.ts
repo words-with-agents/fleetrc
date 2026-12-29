@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { cli, machine, remote, skills, version } from "./fixture.ts";
+import { cli, machine, remote, skills, version, writeFiles } from "./fixture.ts";
 
 describe("fleetrc", () => {
   it("is built", () => {
@@ -37,10 +37,42 @@ describe("fleetrc", () => {
       expect(stdout).toContain(`  ${command}`);
   });
 
-  it("bare fleetrc syncs, and says how to start when there is no manifest", async () => {
-    const { code, stderr } = await machine().run();
+  it("gives a preview command without creating state on first run", async () => {
+    const m = machine();
+    const { code, stderr } = await m.run();
     expect(code).toBe(1);
-    expect(stderr).toBe("fleetrc: no manifest yet: run `fleetrc init <manifest>` first\n");
+    expect(stderr).toContain("npx fleetrc init OWNER/REPO --dry-run");
+    expect(existsSync(m.stateDir)).toBe(false);
+  });
+
+  it("points to the enclosing manifest before setup", async () => {
+    const m = machine();
+    writeFiles(m.root, { ".fleetrc/manifest.json": '{"sources":[]}' });
+    const cwd = join(m.root, "docs");
+    mkdirSync(cwd);
+    const { code, stderr } = await m.runWith({ cwd });
+    expect(code).toBe(1);
+    expect(stderr).toContain("npx fleetrc init .. --dry-run");
+    expect(existsSync(m.stateDir)).toBe(false);
+  });
+
+  it("records the configured fleet only on apply, including on a bare invocation", async () => {
+    const m = machine();
+    writeFiles(m.root, skills("skills/", "first"));
+    const manifest = m.manifest({ sources: [{ id: "local", local: join(m.root, "skills") }] });
+    writeFiles(m.env.XDG_CONFIG_HOME!, { "fleetrc/config.json": JSON.stringify({ manifest }) });
+    const hosts = join(m.stateDir, "hosts.json");
+
+    const preview = await m.run("sync", "--dry-run");
+    expect(preview.code, preview.stdout + preview.stderr).toBe(0);
+    expect(existsSync(hosts)).toBe(false);
+    expect(existsSync(m.at(".claude", "skills", "first"))).toBe(false);
+    expect(m.schedulerCalls()).toEqual([]);
+
+    const sync = await m.run();
+    expect(sync.code, sync.stdout + sync.stderr).toBe(0);
+    expect(existsSync(hosts)).toBe(true);
+    expect(existsSync(m.at(".claude", "skills", "first"))).toBe(true);
   });
 
   it("rejects an unknown command and an invalid manifest", async () => {

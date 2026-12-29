@@ -34,7 +34,7 @@ const MANIFEST_DIR = ".fleetrc";
  * The manifest file a repository or folder holds when a spec names only the repository or folder,
  * as in `init owner/repo` or `init .`.
  */
-const DEFAULT_MANIFEST = `${MANIFEST_DIR}/manifest.json`;
+export const DEFAULT_MANIFEST = `${MANIFEST_DIR}/manifest.json`;
 
 /** GitHub's `owner/repo` shorthand. */
 const GITHUB_SHORTHAND = /^[\w-][\w.-]*\/[\w.-]+$/;

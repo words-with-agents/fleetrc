@@ -1,9 +1,14 @@
+import { existsSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
 import { type Report } from "skillrc/sync";
 import { LockHeldError } from "skillrc/io";
+import { ManifestError } from "../errors.ts";
+import { commandLine } from "../fleet-script.ts";
 import { readConfig, updateConfig } from "../manifest/config.ts";
+import { DEFAULT_MANIFEST } from "../manifest/locate.ts";
 import { formatReport } from "../report-format.ts";
 import { syncManifest, type SyncOptions } from "../run-sync.ts";
-import { dryRun, emit, json, usageError, values } from "./args.ts";
+import { argv, dryRun, emit, json, usageError, values } from "./args.ts";
 
 /** --copy and --no-copy for this run, else the choice config.json remembers. */
 export function copyMode(): boolean {
@@ -48,6 +53,7 @@ export async function syncReport({
 }
 
 export async function runSync(options: { only?: string; apply?: string } = {}) {
+  if (!argv.length && !readConfig()) throw new ManifestError(setupHint(process.cwd()));
   let report: Report;
   try {
     report = await syncReport(options);
@@ -60,4 +66,16 @@ export async function runSync(options: { only?: string; apply?: string } = {}) {
   if (json) emit(report);
   else console.log(reportText(report));
   return report.ok ? 0 : 1;
+}
+
+function setupHint(cwd: string): string {
+  for (let folder = cwd; ; folder = dirname(folder)) {
+    if (existsSync(join(folder, DEFAULT_MANIFEST))) {
+      const path = relative(cwd, folder).split(sep).join("/") || ".";
+      const preview = commandLine(["fleetrc", "init", path, "--dry-run"]);
+      return `found ${join(path, DEFAULT_MANIFEST)}. Run \`${preview}\` to preview setup.`;
+    }
+    if (folder === dirname(folder) || existsSync(join(folder, ".git"))) break;
+  }
+  return "no manifest configured. Run `npx fleetrc init OWNER/REPO --dry-run` with your manifest repository.";
 }
