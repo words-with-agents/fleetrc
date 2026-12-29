@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, isAbsolute, join, parse, relative } from "node:path";
+import { basename, dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import { cloneAt, confine, isFileKind, type SourceResult } from "skillrc/sync";
 import {
   errorMessage,
@@ -188,6 +188,24 @@ function resolutionPaths(path: string): { paths: string[]; directories: Set<stri
   }
 }
 
+/**
+ * The paths that replacements in use resolve through. POSIX compares paths byte for byte, so each is
+ * kept with its parents and one lookup finds what a folder holds. Windows ignores case and has
+ * several roots, so there each path is compared.
+ */
+function protectedPaths() {
+  const kept = new Set<string>();
+  const windows = process.platform === "win32";
+  return {
+    add(path: string) {
+      if (windows) kept.add(path);
+      else for (let at = resolve(path); !kept.has(at); at = dirname(at)) kept.add(at);
+    },
+    anyInside: (root: string) =>
+      windows ? [...kept].some((path) => inside(root, path)) : kept.has(resolve(root)),
+  };
+}
+
 /** Back up matching copies only when live sync still provides the expected replacement. */
 export function applySkillBackups(
   plan: InitPlan,
@@ -200,7 +218,7 @@ export function applySkillBackups(
   const files = results.flatMap((result) =>
     result.files.map((entry) => ({ entry, result, resolution: resolutionPaths(entry.file) })),
   );
-  const protectedPaths: string[] = [];
+  const inUse = protectedPaths();
   const protectedDirectories = new Set<string>();
   let moved = false;
   const backupRoot = join(paths.backup(), new Date().toISOString().replace(/[:.]/g, "-"));
@@ -256,15 +274,15 @@ export function applySkillBackups(
       filesReplaced &&
       (identity === undefined ||
         (!protectedDirectories.has(identity) && !winnerPaths.directories.has(identity))) &&
-      ![...protectedPaths, ...winnerPaths.paths].some(
-        (path) => inside(backup.path, path) || inside(real, path),
-      ) &&
+      !inUse.anyInside(backup.path) &&
+      !inUse.anyInside(real) &&
+      !winnerPaths.paths.some((path) => inside(backup.path, path) || inside(real, path)) &&
       treeSignature(real) === replacement.localTree
     ) {
       checkMoves([backup]);
       done.push(backUp(backup.path, backupRoot));
       for (const { paths, directories } of [winnerPaths, ...replacementFiles]) {
-        protectedPaths.push(...paths);
+        for (const path of paths) inUse.add(path);
         for (const directory of directories) protectedDirectories.add(directory);
       }
       moved = true;
