@@ -240,6 +240,29 @@ describe("agent folders that link to one another", () => {
         expect(doctor.stdout).not.toMatch(/^ok\s+agents agree/m);
       },
     );
+
+  it.skipIf(isWindows)(
+    "doctor follows a relative link from a linked agent home to where it really leads",
+    async () => {
+      const m = machine({ scheduler: "empty" });
+      const vendor = remote(m, "vendor", skills("skills/", "tool"));
+      const manifest = m.manifest({
+        agents: ["claude-code", "codex"],
+        sources: [{ id: "vendor", git: vendor.url }],
+      });
+      relink(m, ".claude", m.at("dotfiles/shared/claude"));
+      mkdirSync(m.at("dotfiles/shared/claude"), { recursive: true });
+      expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
+      // As text it names the skill in ~/.codex/skills; from the dotfiles folder it leads nowhere.
+      mkdirSync(m.at(".codex/skills/tool"), { recursive: true });
+      writeFileSync(m.at(".codex/skills/tool/SKILL.md"), skillMd("tool"));
+      rmSync(m.at(".claude/skills/tool"));
+      symlinkSync("../../.codex/skills/tool", m.at(".claude/skills/tool"));
+      const doctor = await m.run("doctor");
+      expect(doctor.stdout).toMatch(/^FAIL duplicate skills: Codex reads tool/m);
+      expect(doctor.stdout).toMatch(/^ok\s+agents agree/m);
+    },
+  );
 });
 
 describe("links pasted from a browser", () => {
