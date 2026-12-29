@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
-import { delimiter, dirname, join, sep } from "node:path";
+import { delimiter, dirname, join, resolve, sep } from "node:path";
 import { AGENT_NAMES, agentHome, describeTrigger, installedHooks } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexDeprecatedDir } from "./agents.ts";
 import { type HookAgent, readHookDurations } from "./hook.ts";
@@ -84,8 +84,6 @@ function skillFolders(dir: string, known: Map<string, boolean>): Map<string, str
   let entries;
   try {
     entries = readdirSync(dir, { withFileTypes: true });
-    // Below a linked parent, a relative link leads elsewhere than its text says.
-    if (realpathSync(dir) !== dir) known = new Map();
   } catch {
     return folders;
   }
@@ -93,15 +91,26 @@ function skillFolders(dir: string, known: Map<string, boolean>): Map<string, str
     if (entry.name.startsWith(".")) continue;
     const path = join(dir, entry.name);
     let folder = path;
-    try {
-      if (entry.isSymbolicLink()) folder = linkTarget(path);
-    } catch {
-      // A folder that can be listed but not searched: the lookup below finds no skill either.
+    let target: string | undefined;
+    if (entry.isSymbolicLink()) {
+      try {
+        if (process.platform === "win32") folder = linkTarget(path);
+        else {
+          const raw = readlinkSync(path);
+          folder = resolve(dir, raw);
+          // Relative links depend on their parent. Even absolute links can break at missing/..
+          // so only identical, unmodified absolute targets can share a lookup.
+          if (raw.startsWith("/")) target = raw;
+        }
+      } catch {
+        // The link disappeared or its parent cannot be searched.
+        continue;
+      }
     }
-    let isSkill = known.get(folder);
+    let isSkill = target ? known.get(target) : undefined;
     if (isSkill === undefined) {
       isSkill = existsSync(join(path, "SKILL.md"));
-      known.set(folder, isSkill);
+      if (target) known.set(target, isSkill);
     }
     if (isSkill) folders.set(entry.name, folder);
   }
