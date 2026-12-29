@@ -199,11 +199,18 @@ async function addExtendedSources(
     warnings: string[];
   },
 ) {
+  if (team.sources.length === 0) return;
+  // Merged once for all the sources, since nested diamonds reach a manifest by thousands of paths.
+  const excludeSources = new Set<string>();
+  const exclude = new Set<string>();
+  for (const filter of through) {
+    for (const id of filter.excludeSources) excludeSources.add(id);
+    for (const skill of filter.exclude) exclude.add(skill);
+  }
   for (const source of team.sources) {
-    if (through.some((filter) => filter.excludeSources.has(nameKey(source.id)))) continue;
+    if (excludeSources.has(nameKey(source.id))) continue;
     source.via = through[0]!.via;
-    const exclude = through.flatMap((filter) => filter.exclude);
-    if (exclude.length > 0) source.exclude = [...new Set([...(source.exclude ?? []), ...exclude])];
+    if (exclude.size > 0) source.exclude = [...new Set([...(source.exclude ?? []), ...exclude])];
     if (source.kind === "clone" || source.kind === "local") {
       warnings.push(
         `extends ${parent}: ignored source "${source.id}"; only the root manifest can name a folder on this machine (${source.kind === "clone" ? "path" : "local"})`,
