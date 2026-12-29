@@ -767,18 +767,23 @@ describe("the manifest: extends objects, team git hosts, the in-place editor", (
           });
       }
       write(`r5-diamonds/${depth}.json`, {
-        sources: ["a-0", "b-0", `b-${depth - 1}`, "keep"].map((id) => ({
+        sources: ["a-0", "B-0", `b-${depth - 1}`, "keep", "own"].map((id) => ({
           id,
           index: `https://${id}.example.com`,
+          ...(id === "own" ? { exclude: ["mine", "b0"] } : {}),
         })),
       });
       const file = write("r5-diamonds/me.json", { extends: ["./0.json"] });
       const loaded = await loadManifest(file, { offline: true });
       expect(loaded.warnings).toEqual([]);
-      expect(loaded.sources.map((source) => source.id)).toEqual(["keep"]);
-      expect(loaded.sources[0]!.exclude).toEqual([
-        ...levels.map((i) => `a${i}`),
-        ...levels.toReversed().map((i) => `b${i}`),
+      expect(loaded.sources.map((source) => source.id)).toEqual(["keep", "own"]);
+      const reached = [...levels.map((i) => `a${i}`), ...levels.toReversed().map((i) => `b${i}`)];
+      expect(loaded.sources[0]!.exclude).toEqual(reached);
+      // A source's own exclusions come first, and stay its own.
+      expect(loaded.sources[1]!.exclude).toEqual([
+        "mine",
+        "b0",
+        ...reached.filter((skill) => skill !== "b0"),
       ]);
     });
 
