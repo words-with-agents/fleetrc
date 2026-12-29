@@ -50,7 +50,7 @@ const EDIT_OPTIONS: Option[] = ["dry-run", "json", "manifest", "offline", "copy"
 export const COMMANDS: Record<string, Command> = {
   sync: {
     usage: "sync [source]",
-    summary: "Fetch sources and link skills (the default command)",
+    summary: "Fetch sources and link skills",
     details:
       "With a source id, fetch only that source; the others are linked from what is already on disk.",
     options: SYNC_OPTIONS,
@@ -196,6 +196,7 @@ const usageText = () =>
     `Usage: ${cliName()} [command] [options]`,
     "",
     "Keeps the same skills in every agent's skills folder, from the sources a manifest lists.",
+    `Run ${cliName()} without arguments to preview sync or get setup instructions.`,
     "",
     "Commands:",
     ...Object.values(COMMANDS).map((entry) =>

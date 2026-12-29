@@ -70,8 +70,10 @@ export function manifestHost(
   options: Pick<SyncOptions, "manifest" | "loaded" | "skipTimerCheck"> = {},
 ): SyncHost & { loaded?: LoadedManifest; spec?: string } {
   let offlineManifest = false;
+  let preview = false;
   const host: SyncHost & { loaded?: LoadedManifest; spec?: string } = {
     async load({ offline, dryRun, cacheRoot, only, warnings, signal }) {
+      preview = dryRun;
       offlineManifest = offline || options.loaded !== undefined;
       // A remote manifest's file is a cache copy (a scratch one in a dry run), so reports name its spec.
       const savedSpec =
@@ -116,7 +118,7 @@ export function manifestHost(
       return drift ? [drift] : [];
     },
     async beforeReport(_plan, signal) {
-      if (host.loaded && host.spec !== undefined)
+      if (!preview && host.loaded && host.spec !== undefined)
         await recordConfiguredFleet(host.spec, host.loaded.root.file, host.loaded.root.fleet, {
           offline: offlineManifest,
           signal,

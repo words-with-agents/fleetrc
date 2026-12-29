@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { cli, machine, remote, skills, version } from "./fixture.ts";
+import { cli, machine, remote, skills, version, writeFiles } from "./fixture.ts";
 
 describe("fleetrc", () => {
   it("is built", () => {
@@ -37,10 +37,26 @@ describe("fleetrc", () => {
       expect(stdout).toContain(`  ${command}`);
   });
 
-  it("bare fleetrc syncs, and says how to start when there is no manifest", async () => {
-    const { code, stderr } = await machine().run();
+  it("gives a preview command without creating state on first run", async () => {
+    const m = machine();
+    const { code, stdout } = await m.run();
     expect(code).toBe(1);
-    expect(stderr).toBe("fleetrc: no manifest yet: run `fleetrc init <manifest>` first\n");
+    expect(stdout).toContain("npx fleetrc init OWNER/REPO --dry-run");
+    expect(existsSync(m.stateDir)).toBe(false);
+  });
+
+  it("previews the configured manifest without installing skills or recording state", async () => {
+    const m = machine();
+    writeFiles(m.root, skills("skills/", "first"));
+    const manifest = m.manifest({ sources: [{ id: "local", local: join(m.root, "skills") }] });
+    writeFiles(m.env.XDG_CONFIG_HOME!, { "fleetrc/config.json": JSON.stringify({ manifest }) });
+    const result = await m.run();
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/dry.run/i);
+    expect(result.stdout).toContain("first");
+    expect(existsSync(m.at(".claude", "skills"))).toBe(false);
+    expect(existsSync(m.stateDir)).toBe(false);
+    expect(m.schedulerCalls()).toEqual([]);
   });
 
   it("rejects an unknown command and an invalid manifest", async () => {

@@ -6,7 +6,7 @@ navigation.group: Concepts
 icon: i-lucide-refresh-cw
 ---
 
-Running `fleetrc` alone runs `sync`, matching this machine to the manifest.
+Running `fleetrc` alone previews the configured sync offline. Run `fleetrc sync` to apply the changes.
 
 ## Steps of a sync
 

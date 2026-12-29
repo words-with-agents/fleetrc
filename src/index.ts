@@ -77,5 +77,5 @@ async function runCli(argv: readonly string[]) {
     return;
   }
   const { cli } = await import("./cli.ts");
-  await cli();
+  await cli(argv.length === 0);
 }

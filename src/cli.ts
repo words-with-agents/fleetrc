@@ -24,7 +24,11 @@ if (copiesLog) process.on("exit", () => appendFileSync(copiesLog, `${copiedFiles
 
 const NO_ARGUMENTS = new Set(["status", "list", "agents", "doctor", "self-install"]);
 
-async function main(): Promise<number> {
+async function main(firstRun: boolean): Promise<number> {
+  if (firstRun) {
+    const { previewSync } = await import("./cli/sync.ts");
+    return previewSync();
+  }
   const entry = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
   if (!entry) {
     const { closest } = await import("./manifest/parse.ts");
@@ -187,8 +191,8 @@ async function explain(error: unknown): Promise<{ message: string; expected: boo
   return { message: error instanceof Error ? error.message : String(error), expected: false };
 }
 
-export async function cli(): Promise<void> {
-  await main().then(
+export async function cli(firstRun: boolean): Promise<void> {
+  await main(firstRun).then(
     (code) => {
       process.exitCode = code;
     },
@@ -203,6 +207,7 @@ export async function cli(): Promise<void> {
         console.error(
           `${at}${cliName()}: unexpected error: ${message}\n  run again with FLEETRC_DEBUG=1 for the stack trace, and report it at https://github.com/words-with-agents/fleetrc/issues`,
         );
+      if (firstRun) console.error("After fixing it, run npx fleetrc sync --dry-run.");
       process.exitCode = 1;
     },
   );

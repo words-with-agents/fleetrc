@@ -5,13 +5,13 @@ navigation.order: 1
 icon: i-lucide-terminal
 ---
 
-`fleetrc` alone runs `sync`. Run `fleetrc <command> --help` for one command's options. Node.js older than 22.12 exits `1` before any command runs.
+`fleetrc` alone previews the configured sync offline or prints the setup command. It exits `1` when setup or a fix is needed. Run `fleetrc <command> --help` for one command's options. Node.js older than 22.12 exits `1` before any command runs.
 
 ## Commands
 
 | Command | Dry run | Exit | What it does |
 | --- | --- | --- | --- |
-| `sync [source]` | yes | `0`, `1` | Fetch all sources, or only `source`, and link skills, files, MCP, and agent hooks. Default. |
+| `sync [source]` | yes | `0`, `1` | Fetch all sources, or only `source`, and link skills, files, MCP, and agent hooks. |
 | `init [manifest]` | yes | `0`, `1` | Point this machine at a manifest, migrate skills, sync, install launcher and hooks, keep timer; exits `1` unchanged if skills would be lost. |
 | `status` | no | `0` | Show manifest, last run, held updates, forks, conflicts, trigger, timer, stale Codex sessions. Offline. |
 | `list` | no | `0` | List linked skills, files, and config entries with source and path. Local state only. |
