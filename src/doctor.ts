@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
-import { delimiter, dirname, join, sep } from "node:path";
+import { delimiter, dirname, join, resolve, sep } from "node:path";
 import { AGENT_NAMES, agentHome, describeTrigger, installedHooks } from "./agenthooks.ts";
 import { agentTargets, aliasOf, codexDeprecatedDir } from "./agents.ts";
 import { type HookAgent, readHookDurations } from "./hook.ts";
@@ -75,15 +75,46 @@ function remoteOf(source: Source): string | undefined {
   return undefined;
 }
 
-/** Names in `dir` that are skills, following links. */
-function skillNames(dir: string): string[] {
+/**
+ * The skills in `dir` by name, each with the folder it is or links to. Agent folders link the same
+ * skills, so `known` keeps whether each link's target has a SKILL.md, for the next folder.
+ */
+function skillFolders(dir: string, known: Map<string, boolean>): Map<string, string> {
+  const folders = new Map<string, string>();
+  let entries;
   try {
-    return readdirSync(dir).filter(
-      (name) => !name.startsWith(".") && existsSync(join(dir, name, "SKILL.md")),
-    );
+    entries = readdirSync(dir, { withFileTypes: true });
   } catch {
-    return [];
+    return folders;
   }
+  for (const entry of entries) {
+    if (entry.name.startsWith(".")) continue;
+    const path = join(dir, entry.name);
+    let folder = path;
+    let target: string | undefined;
+    if (entry.isSymbolicLink()) {
+      try {
+        if (process.platform === "win32") folder = linkTarget(path);
+        else {
+          const raw = readlinkSync(path);
+          folder = resolve(dir, raw);
+          // Relative links depend on their parent. Even absolute links can break at missing/..
+          // so only identical, unmodified absolute targets can share a lookup.
+          if (raw.startsWith("/")) target = raw;
+        }
+      } catch {
+        // The link disappeared or its parent cannot be searched.
+        continue;
+      }
+    }
+    let isSkill = target ? known.get(target) : undefined;
+    if (isSkill === undefined) {
+      isSkill = existsSync(join(path, "SKILL.md"));
+      if (target) known.set(target, isSkill);
+    }
+    if (isSkill) folders.set(entry.name, folder);
+  }
+  return folders;
 }
 
 /**
@@ -466,10 +497,11 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
 
   // Codex reads both of its folders, so one name in both shows twice.
   const codexDirs = [join(homedir(), ".agents", "skills"), codexDeprecatedDir()];
-  const [shared, deprecated] = codexDirs.map(skillNames);
+  const known = new Map<string, boolean>();
+  const [shared, deprecated] = codexDirs.map((dir) => skillFolders(dir, known));
   // One folder linked to the other is one folder.
   const sameFolder = codexDirs.some((dir) => aliasOf(dir));
-  const both = sameFolder ? [] : shared!.filter((name) => deprecated!.includes(name));
+  const both = sameFolder ? [] : [...shared!.keys()].filter((name) => deprecated!.has(name));
   checks.push({
     name: "duplicate skills",
     ok: both.length === 0,
@@ -490,11 +522,8 @@ export async function doctor(manifest?: string, mcp = false): Promise<Check[]> {
       continue;
     }
     if (!stat) continue;
-    for (const name of skillNames(target.dir)) {
-      const path = join(target.dir, name);
-      const resolved = lstat(path)?.isSymbolicLink() ? linkTarget(path) : path;
-      pointsTo.set(name, (pointsTo.get(name) ?? new Set()).add(resolved));
-    }
+    for (const [name, folder] of skillFolders(target.dir, known))
+      pointsTo.set(name, (pointsTo.get(name) ?? new Set()).add(folder));
   }
   const split = [...pointsTo].filter(([, dirs]) => dirs.size > 1).map(([name]) => name);
   const problems = [

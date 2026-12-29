@@ -240,6 +240,35 @@ describe("agent folders that link to one another", () => {
         expect(doctor.stdout).not.toMatch(/^ok\s+agents agree/m);
       },
     );
+
+  it.skipIf(isWindows).each(["relative", "absolute"])(
+    "doctor ignores a broken %s link even when its normalized path names a skill",
+    async (kind) => {
+      const m = machine({ scheduler: "empty" });
+      const vendor = remote(m, "vendor", skills("skills/", "tool"));
+      const manifest = m.manifest({
+        agents: ["claude-code", "codex"],
+        sources: [{ id: "vendor", git: vendor.url }],
+      });
+      if (kind === "relative") {
+        relink(m, ".claude", m.at("dotfiles/shared/claude"));
+        mkdirSync(m.at("dotfiles/shared/claude"), { recursive: true });
+      }
+      expect((await m.run("init", manifest, "--no-hooks")).code).toBe(0);
+      // Both links normalize to the existing Codex skill, but neither reaches it.
+      mkdirSync(m.at(".codex/skills/tool"), { recursive: true });
+      writeFileSync(m.at(".codex/skills/tool/SKILL.md"), skillMd("tool"));
+      rmSync(m.at(".claude/skills/tool"));
+      const broken =
+        kind === "relative"
+          ? "../../.codex/skills/tool"
+          : m.at("missing") + "/../.codex/skills/tool";
+      symlinkSync(broken, m.at(".claude/skills/tool"));
+      const doctor = await m.run("doctor");
+      expect(doctor.stdout).toMatch(/^FAIL duplicate skills: Codex reads tool/m);
+      expect(doctor.stdout).toMatch(/^ok\s+agents agree/m);
+    },
+  );
 });
 
 describe("links pasted from a browser", () => {
