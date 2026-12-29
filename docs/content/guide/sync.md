@@ -56,7 +56,7 @@ Codex: added fleetrc's hook to ~/.codex/hooks.json, run when a session starts; C
 
 Both keep other hooks. Each hook runs `fleetrc hook run <agent>` via the launcher, loading only hook code. It skips syncing only when `hook_event_name` in stdin JSON names another event. Empty stdin, non-JSON, or no event name still triggers it.
 
-When no sync was tried in 15 minutes (from the last attempt, not last success) and none is running, it spawns `fleetrc sync` in the background. That run uses the saved `PATH` and the session's `SSH_AUTH_SOCK`, and logs to `logs/fleetrc-sync.log`. The hook itself makes no network call, prints nothing, and always exits `0`.
+When no sync was tried in 15 minutes (from the last attempt, not last success) and none is running, it spawns `fleetrc sync` in the background. That run uses the saved `PATH` and the session's `SSH_AUTH_SOCK`, and logs to `logs/fleetrc-sync.log`. The hook itself makes no network call, prints nothing, and always exits `0`. On Linux, the launcher ends a hook with nothing to do before it starts Node.js.
 
 > [!NOTE]
 > Codex runs a hook only after `/hooks` approval. Because Codex hashes each hook, fleetrc updates its entry in place and leaves a no-op when a removed hook precedes others.

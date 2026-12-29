@@ -191,7 +191,9 @@ function triggerCheck(
 const HOOK_MEDIAN_LIMIT_MS = 1000;
 const HOOK_SLOWEST_LIMIT_MS = 5000;
 
-const formatMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
+/** The Linux launcher times a run to 10 ms, so less than that says no more than so. */
+const formatMs = (ms: number) =>
+  ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : ms < 10 ? "under 10 ms" : `${ms} ms`;
 
 /** The typical and worst duration of recent hook runs, as a suffix for the doctor line. */
 function describeDurations(runs: readonly number[]): { text: string; slow: boolean } {
