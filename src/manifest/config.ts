@@ -57,8 +57,11 @@ export async function recordConfiguredFleet(
         .catch(() => false)))
   ) {
     signal?.throwIfAborted();
-    const { recordHosts } = await import("fleethosts");
-    recordHosts(places(), fleet);
+    const { recordedHosts, recordHosts } = await import("fleethosts");
+    const where = places();
+    const saved = recordedHosts(where);
+    if (saved?.length === fleet.length && saved.every((host, i) => host === fleet[i])) return;
+    recordHosts(where, fleet);
   }
 }
 
@@ -72,6 +75,12 @@ export function configHasTimer(): boolean {
   }
 }
 
+function saveConfig(config: Config | undefined, change: Partial<Config>) {
+  const keys = Object.keys(change) as (keyof Config)[];
+  if (config && keys.every((key) => config[key] === change[key])) return;
+  writeJson(paths.config(), { ...config, ...change });
+}
+
 /** Changes config.json, keeping the settings `change` does not name. */
 export function writeConfig(change: Partial<Config> & { manifest: string }) {
   let config: Config | undefined;
@@ -80,13 +89,13 @@ export function writeConfig(change: Partial<Config> & { manifest: string }) {
   } catch {
     // A config.json that does not read is written anew from `change`.
   }
-  writeJson(paths.config(), { ...config, ...change });
+  saveConfig(config, change);
 }
 
 /** Changes settings of an existing config.json; without one, there is nothing to remember them in. */
 export function updateConfig(change: Partial<Omit<Config, "manifest">>) {
   const config = readConfig();
-  if (config) writeJson(paths.config(), { ...config, ...change });
+  if (config) saveConfig(config, change);
 }
 
 /** The manifest spec a command reads: `override`, or the one config.json names. */
