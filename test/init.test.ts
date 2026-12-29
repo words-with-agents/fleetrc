@@ -1011,6 +1011,75 @@ describe("init", () => {
     expect(read(m.at(".claude/skills/tool/SKILL.md"))).toBe(skillMd("tool"));
   });
 
+  it.skipIf(isWindows)(
+    "keeps a copy that an earlier replacement links through, and moves its sibling",
+    async () => {
+      const m = machine({ scheduler: "empty" });
+      const all = ["first", "second", "second-extra"];
+      const external = m.at("external/SKILL.md");
+      writeFiles(m.home, { "external/SKILL.md": skillMd("first") });
+      const upstream = remote(m, "upstream", skills("skills/", ...all));
+      const locked = all.map((name) => [
+        name,
+        { source: upstream.url, skillPath: `skills/${name}/SKILL.md` },
+      ]);
+      const personal = remote(m, "personal", {
+        ...skills("skills/", ...all),
+        "skills-lock.json": JSON.stringify({ version: 1, skills: Object.fromEntries(locked) }),
+      });
+      for (const repo of [upstream, personal]) {
+        symlinkSync(external, join(repo.work, "skills/second/bridge.md"));
+        repo.commit({});
+      }
+      const work = clone(m, personal, "code/skills");
+      const manifest = m.manifest({
+        agents: ["claude-code"],
+        sources: [
+          { id: "personal", git: personal.url, path: work, skills: "skills/*", adopt: true },
+          {
+            id: "upstream",
+            git: upstream.url,
+            path: m.at("code/upstream"),
+            skills: "skills/*",
+            followLinks: true,
+          },
+        ],
+      });
+      const hooks = m.at("git-hooks");
+      writeFiles(hooks, {
+        "post-checkout": `#!/bin/sh\ncase "$PWD" in */code/upstream) ln -sf "${join(work, "skills/second/bridge.md")}" skills/first/SKILL.md;; esac\n`,
+      });
+      chmodSync(join(hooks, "post-checkout"), 0o755);
+      m.git(work, "config", "--global", "core.hooksPath", hooks);
+
+      // Without inode numbers, only the path check can protect the earlier replacement.
+      const preload = join(m.root, "no-inodes.mjs");
+      writeFileSync(
+        preload,
+        `
+        import fs from "node:fs";
+        import { syncBuiltinESMExports } from "node:module";
+        const stat = fs.lstatSync;
+        fs.lstatSync = (path, options) => {
+          const result = stat(path, options);
+          if (options?.bigint && result?.isDirectory()) result.ino = 0n;
+          return result;
+        };
+        syncBuiltinESMExports();
+        `,
+      );
+      const init = await m.runWith(
+        { env: { NODE_OPTIONS: `${m.env.NODE_OPTIONS} --import=${pathToFileURL(preload).href}` } },
+        "init",
+        manifest,
+        "--no-hooks",
+      );
+      expect(init.code, init.stdout + init.stderr).toBe(0);
+      expect(readdirSync(join(work, "skills"))).toEqual(["second"]);
+      expect(read(m.at(".claude/skills/first/SKILL.md"))).toBe(skillMd("first"));
+    },
+  );
+
   it.each([true, false])(
     "backs up a matching copy only if its commands are replaced (%s)",
     async (replaceCommands) => {
