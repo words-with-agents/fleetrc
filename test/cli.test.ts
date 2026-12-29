@@ -1,6 +1,7 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import { cli, machine, remote, skills, version, writeFiles } from "./fixture.ts";
 
@@ -54,6 +55,21 @@ describe("fleetrc", () => {
     expect(code).toBe(1);
     expect(stderr).toContain("npx fleetrc init .. --dry-run");
     expect(existsSync(m.stateDir)).toBe(false);
+  });
+
+  it("names the embedding command in both setup hints", () => {
+    const m = machine();
+    const entry = pathToFileURL("dist/index.mjs").href;
+    const script = `import { run } from "${entry}"; await run([], "loadsheet fleet");`;
+    const hint = () =>
+      spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+        cwd: m.root,
+        env: m.env,
+        encoding: "utf8",
+      }).stderr;
+    expect(hint()).toContain("loadsheet fleet init OWNER/REPO --dry-run");
+    writeFiles(m.root, { ".fleetrc/manifest.json": '{"sources":[]}' });
+    expect(hint()).toContain("loadsheet fleet init . --dry-run");
   });
 
   it("records the configured fleet only on apply, including on a bare invocation", async () => {

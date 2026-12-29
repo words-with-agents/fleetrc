@@ -3,9 +3,9 @@ import { dirname, join, relative, sep } from "node:path";
 import { type Report } from "skillrc/sync";
 import { LockHeldError } from "skillrc/io";
 import { ManifestError } from "../errors.ts";
-import { commandLine } from "../fleet-script.ts";
 import { readConfig, updateConfig } from "../manifest/config.ts";
 import { DEFAULT_MANIFEST } from "../manifest/locate.ts";
+import { cliName } from "../name.ts";
 import { formatReport } from "../report-format.ts";
 import { syncManifest, type SyncOptions } from "../run-sync.ts";
 import { argv, dryRun, emit, json, usageError, values } from "./args.ts";
@@ -69,13 +69,14 @@ export async function runSync(options: { only?: string; apply?: string } = {}) {
 }
 
 function setupHint(cwd: string): string {
+  const command = cliName() === "fleetrc" ? "npx fleetrc" : cliName();
   for (let folder = cwd; ; folder = dirname(folder)) {
     if (existsSync(join(folder, DEFAULT_MANIFEST))) {
       const path = relative(cwd, folder).split(sep).join("/") || ".";
-      const preview = commandLine(["fleetrc", "init", path, "--dry-run"]);
+      const preview = `${command} init ${path} --dry-run`;
       return `found ${join(path, DEFAULT_MANIFEST)}. Run \`${preview}\` to preview setup.`;
     }
     if (folder === dirname(folder) || existsSync(join(folder, ".git"))) break;
   }
-  return "no manifest configured. Run `npx fleetrc init OWNER/REPO --dry-run` with your manifest repository.";
+  return `no manifest configured. Run \`${command} init OWNER/REPO --dry-run\` with your manifest repository.`;
 }
