@@ -55,6 +55,17 @@ describe("packed tarball", () => {
     expect(readdirSync(join(dist, "third-party")).sort()).toEqual(["nostics", "skills", "yaml"]);
     expect(agentTable).toHaveLength(1);
 
+    // tar, smol-toml and cron-schedule stay deduplicated to one ESM copy each.
+    const bundled = readdirSync(dist)
+      .filter((file) => file.endsWith(".mjs"))
+      .map((file) => readFileSync(join(dist, file), "utf8"))
+      .join("\n");
+    expect(bundled).not.toContain("/tar/dist/commonjs/");
+    expect(bundled).not.toContain("/smol-toml/dist/index.cjs");
+    expect(new Set([...bundled.matchAll(/cron-schedule@([\d.]+)/g)].map((m) => m[1]))).toHaveLength(
+      1,
+    );
+
     const npx = (...args: string[]) => npm(project, "exec", "--offline", "--", "fleetrc", ...args);
     expect(npx("--version").trim()).toBe(version);
     const consumer = join(project, "consumer.mjs");
