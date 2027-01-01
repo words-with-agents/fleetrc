@@ -70,23 +70,35 @@ function coreNotices() {
 /**
  * skillrc loads tar, smol-toml and jsonc-parser on first use, through a `require` it makes with
  * `createRequire`. The bundler leaves those calls alone, and dist/ runs without node_modules.
- * Without that line they are plain `require` calls, which it bundles.
+ * Rewriting tar and smol-toml to ESM imports avoids bundling their CommonJS copies alongside the
+ * ESM copies that skills and doctor-mcp already import.
  */
 function bundleLazyRequires() {
   return {
     name: "fleetrc-lazy-requires",
     transform(code: string, id: string) {
       if (!/[\\/]skillrc[\\/]dist[\\/]io[\\/]/.test(id)) return;
-      return code.replace("const require = createRequire(import.meta.url);", "");
+      let next = code.replace("const require = createRequire(import.meta.url);", "");
+      if (next.includes('require("tar")')) {
+        next = 'import * as __tar from "tar";\n' + next.replaceAll('require("tar")', "__tar");
+      }
+      if (next.includes('require("smol-toml")')) {
+        next =
+          'import * as __smolToml from "smol-toml";\n' +
+          next.replaceAll('require("smol-toml")', "__smolToml");
+      }
+      return next;
     },
   };
 }
 
 /**
- * A module of skillrc's or fleethosts' build, such as skillrc/dist/io/lock.mjs, or of a package
- * skillrc vendors in dist/vendor, and its path below dist. The two packages share no path.
+ * A module of skillrc's or fleethosts' build, such as skillrc/dist/io/lock.mjs, and its path below
+ * dist. Vendored libraries under `skillrc/dist/vendor/` stay grouped per library instead of
+ * emitting one chunk per internal file.
  */
-const CORE_MODULE = /[\\/](?:skillrc|fleethosts)[\\/]dist[\\/](.+)\.mjs$/;
+const VENDOR_LIBRARY = /[\\/]skillrc[\\/]dist[\\/]vendor[\\/]([^\\/]+)[\\/]/;
+const CORE_MODULE = /[\\/](?:skillrc|fleethosts)[\\/]dist[\\/](?!vendor[\\/])(.+)\.mjs$/;
 
 /** A module of a package skillrc or fleethosts depends on, such as tar, and that package's name. */
 const CORE_DEPENDENCY = (() => {
@@ -143,12 +155,16 @@ export default defineConfig({
     outputOptions: {
       codeSplitting: {
         groups: [
+          { test: CORE_DEPENDENCY, name: (id) => CORE_DEPENDENCY.exec(id)![1]! },
+          {
+            test: VENDOR_LIBRARY,
+            name: (id) => `vendor-${VENDOR_LIBRARY.exec(id)![1]!}`,
+          },
           {
             test: CORE_MODULE,
             name: (id) => CORE_MODULE.exec(id)![1]!.replaceAll(/[\\/]/g, "-"),
             includeDependenciesRecursively: false,
           },
-          { test: CORE_DEPENDENCY, name: (id) => CORE_DEPENDENCY.exec(id)![1]! },
         ],
       },
     },
